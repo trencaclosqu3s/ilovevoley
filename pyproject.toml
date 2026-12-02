@@ -27,7 +27,7 @@ dependencies = [
     "gunicorn==27.0.1",
     "django-ical==1.9.2",
     "pypdf>=6.21.4",
-    "sentry-sdk[django]==2.75.0",
+    "sentry-sdk[django]==3.0.0",
     "django-ratelimit==4.1.0",
     "pywebpush==2.5.0",
 ]
