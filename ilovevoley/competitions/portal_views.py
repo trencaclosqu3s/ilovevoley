@@ -1,13 +1,13 @@
 from functools import wraps
 
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, HttpResponseGone
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from ilovevoley.competitions.models import Standing
+from ilovevoley.competitions.models import Match, Standing
 from ilovevoley.competitions.services.public_portal import (
     jsonld_script_payload,
     public_leagues,
@@ -173,7 +173,16 @@ def _public_set_scores(match):
 
 @brand_portal_required
 def match_detail(request, match_id):
-    match = get_object_or_404(public_matches(None), pk=match_id)
+    match = public_matches(None).filter(pk=match_id).first()
+    if match is None:
+        # Un equipo que se retira arrastra a 'withdrawn' partidos que ya estaban indexados:
+        # 410 para que los buscadores los den de baja en vez de reintentar el 404 a diario.
+        withdrawn = Match.all_objects.filter(
+            pk=match_id, status='withdrawn', league__in=public_leagues(None),
+        )
+        if withdrawn.exists():
+            return HttpResponseGone()
+        raise Http404
     jsonld = sports_event_jsonld(
         match,
         build_absolute_url(reverse('portal:match_detail', args=[match.pk]), request=request),
