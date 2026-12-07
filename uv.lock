@@ -796,7 +796,7 @@ requires-dist = [
     { name = "pywebpush", specifier = "==2.5.0" },
     { name = "redis", specifier = "==8.2.0" },
     { name = "requests", specifier = "==2.34.2" },
-    { name = "sentry-sdk", extras = ["django"], specifier = "==3.0.1" },
+    { name = "sentry-sdk", specifier = "==3.0.1" },
     { name = "unidecode", specifier = "==1.4.0" },
 ]
 
