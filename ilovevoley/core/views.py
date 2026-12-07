@@ -1078,6 +1078,10 @@ def weekend_home(request):
 
     overview = weekend_overview(request.user, request.tenant)
     overview['club_wide'] = not has_follow_preferences(request.user, request.tenant)
+    # «Hoy» y «Mañana» se leen más rápido en la grada que una fecha absoluta.
+    today = timezone.localdate()
+    overview['today'] = today.isoformat()
+    overview['tomorrow'] = (today + timedelta(days=1)).isoformat()
     return render(request, 'core/weekend.html', overview)
 
 

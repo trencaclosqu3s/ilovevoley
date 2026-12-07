@@ -62,7 +62,7 @@
     <a href="{% url 'competitions:match_detail' match.id %}"
        class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
         <div class="flex items-center justify-between gap-2 text-xs text-muted">
-            <span class="font-medium">{{ match.match_date|date:"D d/m/Y" }}</span>
+            <span class="font-medium">{{ match.match_date|date:"D j/n/Y" }}</span>
             {% if match.outcome == 'win' %}
             <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-bold text-green-800 dark:bg-green-900/40 dark:text-green-200">{% trans "Victoria" %}</span>
             {% elif match.outcome == 'loss' %}

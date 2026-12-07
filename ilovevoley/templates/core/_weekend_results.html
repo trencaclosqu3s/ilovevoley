@@ -7,7 +7,7 @@
         <a href="{% url 'competitions:match_detail' match.id %}"
            class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
             <div class="flex items-center justify-between gap-2 text-xs text-muted">
-                <span class="font-medium">{{ match.match_date|date:"D d/m" }}{% if match.round_number %} · {% blocktrans with round=match.round_number %}Jornada {{ round }}{% endblocktrans %}{% endif %}</span>
+                <span class="font-medium">{{ match.match_date|date:"D j/n" }}{% if match.round_number %} · {% blocktrans with round=match.round_number %}Jornada {{ round }}{% endblocktrans %}{% endif %}</span>
                 {% if match.outcome == 'win' %}
                 <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-bold text-green-800 dark:bg-green-900/40 dark:text-green-200">{% trans "Victoria" %}</span>
                 {% elif match.outcome == 'loss' %}
@@ -27,6 +27,6 @@
         {% endfor %}
     </div>
     <div class="mt-3 text-center">
-        <a href="{% url 'competitions:results_view' %}" class="text-sm font-semibold text-brand-text hover:underline">{% trans "Ver todos los resultados" %}</a>
+        <a href="{% url 'competitions:results_view' %}" class="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-brand-text hover:underline">{% trans "Ver todos los resultados" %}</a>
     </div>
 </section>

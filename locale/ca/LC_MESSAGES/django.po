@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VideosVoley 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 00:50+0100\n"
+"POT-Creation-Date: 2026-12-08 00:52+0100\n"
 "PO-Revision-Date: 2025-10-17 23:58+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1312,7 +1312,7 @@ msgstr "Resultats"
 #: ilovevoley/competitions/templates/competitions/portal/base_portal.html:32
 #: ilovevoley/competitions/templates/competitions/portal/calendar.html:9
 #: ilovevoley/competitions/templates/competitions/portal/match_detail.html:30
-#: ilovevoley/templates/base.html:342 ilovevoley/templates/core/weekend.html:21
+#: ilovevoley/templates/base.html:342 ilovevoley/templates/core/weekend.html:18
 #: ilovevoley/templates/includes/navbar_competition_dropdown.html:40
 #: ilovevoley/templates/includes/navbar_competition_mobile.html:30
 #: ilovevoley/templates/users/profile.html:48
@@ -2314,6 +2314,7 @@ msgid "Otros equipos"
 msgstr "Altres equips"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:243
+#: ilovevoley/templates/core/weekend.html:77
 msgid "Hoy"
 msgstr "Avui"
 
@@ -2325,7 +2326,7 @@ msgstr "Avui"
 #: ilovevoley/competitions/templates/competitions/portal/_match_table.html:17
 #: ilovevoley/competitions/templates/competitions/portal/match_detail.html:48
 #: ilovevoley/competitions/views.py:115
-#: ilovevoley/templates/core/weekend.html:72
+#: ilovevoley/templates/core/weekend.html:79
 msgid "Sin horario confirmado"
 msgstr "Sense horari confirmat"
 
@@ -2646,7 +2647,7 @@ msgstr "Totes les jornades"
 #: ilovevoley/competitions/templates/competitions/league_detail.html:99
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:104
 #: ilovevoley/templates/core/_weekend_results.html:10
-#: ilovevoley/templates/core/weekend.html:80
+#: ilovevoley/templates/core/weekend.html:87
 #, python-format
 msgid "Jornada %(round)s"
 msgstr "Jornada %(round)s"
@@ -3436,7 +3437,7 @@ msgid "Ver todas las ligas"
 msgstr "Veure totes les lligues"
 
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:59
-#: ilovevoley/templates/core/weekend.html:56
+#: ilovevoley/templates/core/weekend.html:63
 msgid "Próximos partidos"
 msgstr "Propers partits"
 
@@ -3569,7 +3570,8 @@ msgstr "No s'han trobat dades de classificació per als filtres seleccionats."
 
 #: ilovevoley/competitions/templates/competitions/standings.html:182
 #: ilovevoley/templates/core/_weekend_offseason.html:17
-#: ilovevoley/templates/core/weekend.html:43
+#: ilovevoley/templates/core/weekend.html:42
+#: ilovevoley/templates/core/weekend.html:48
 msgid "Ver calendario"
 msgstr "Veure calendari"
 
@@ -5096,7 +5098,7 @@ msgstr "Tornar a l'àlbum"
 #: ilovevoley/content/templates/content/image_tag_bulk.html:37
 #: ilovevoley/core/views.py:365 ilovevoley/core/views.py:366
 #: ilovevoley/rosters/templates/rosters/_tagged_photos.html:14
-#: ilovevoley/templates/core/weekend.html:111
+#: ilovevoley/templates/core/weekend.html:118
 #: ilovevoley/templates/includes/bottom_nav.html:15
 msgid "Fotos"
 msgstr "Fotos"
@@ -10212,7 +10214,7 @@ msgid "No hay fotos recientes"
 msgstr "No hi ha fotos recents"
 
 #: ilovevoley/templates/base.html:271
-#: ilovevoley/templates/core/weekend.html:121
+#: ilovevoley/templates/core/weekend.html:128
 msgid "Ver galería completa"
 msgstr "Veure galeria completa"
 
@@ -10388,7 +10390,7 @@ msgid "Derrota"
 msgstr "Derrota"
 
 #: ilovevoley/templates/core/_weekend_offseason.html:84
-#: ilovevoley/templates/core/weekend.html:115
+#: ilovevoley/templates/core/weekend.html:122
 #, python-format
 msgid "Foto %(n)s de %(total)s"
 msgstr "Foto %(n)s de %(total)s"
@@ -10406,79 +10408,87 @@ msgid "Fuera de temporada"
 msgstr "Fora de temporada"
 
 #: ilovevoley/templates/core/weekend.html:13
-msgid "Sin partidos este finde: lo que viene en los próximos 7 días"
-msgstr "Sense partits aquest cap de setmana: el que ve els propers 7 dies"
+msgid "Sin partidos este finde"
+msgstr "Sense partits aquest cap de setmana"
 
 #: ilovevoley/templates/core/weekend.html:14
-msgid "Este fin de semana en juego"
-msgstr "Aquest cap de setmana en joc"
-
-#: ilovevoley/templates/core/weekend.html:15
 msgid "Resumen del fin de semana"
 msgstr "Resum del cap de setmana"
 
-#: ilovevoley/templates/core/weekend.html:16
-msgid "Lo que viene este fin de semana"
-msgstr "El que ve aquest cap de setmana"
-
-#: ilovevoley/templates/core/weekend.html:27
+#: ilovevoley/templates/core/weekend.html:24
 msgid "Estás viendo los partidos de todo el club."
 msgstr "Estàs veient els partits de tot el club."
 
-#: ilovevoley/templates/core/weekend.html:28
+#: ilovevoley/templates/core/weekend.html:25
 msgid "Sigue a tu equipo para verlo primero"
 msgstr "Segueix el teu equip per veure'l primer"
 
-#: ilovevoley/templates/core/weekend.html:30
+#: ilovevoley/templates/core/weekend.html:27
 msgid "Según los equipos y categorías que sigues."
 msgstr "Segons els equips i categories que segueixes."
 
-#: ilovevoley/templates/core/weekend.html:31
-msgid "Cambiar"
-msgstr "Canviar"
+#: ilovevoley/templates/core/weekend.html:28
+msgid "Elegir equipos"
+msgstr "Triar equips"
 
-#: ilovevoley/templates/core/weekend.html:40
+#: ilovevoley/templates/core/weekend.html:38
+msgid "Este finde el club no juega."
+msgstr "Aquest cap de setmana el club no juga."
+
+#: ilovevoley/templates/core/weekend.html:39
+msgid "Sigue a tu equipo y aquí verás sus partidos, resultados y fotos."
+msgstr "Segueix el teu equip i aquí veuràs els seus partits, resultats i fotos."
+
+#: ilovevoley/templates/core/weekend.html:41
+msgid "Sigue a tu equipo"
+msgstr "Segueix el teu equip"
+
+#: ilovevoley/templates/core/weekend.html:45
 msgid "Este finde no hay partidos ni fotos de los tuyos."
 msgstr "Aquest cap de setmana no hi ha partits ni fotos dels teus."
 
-#: ilovevoley/templates/core/weekend.html:41
+#: ilovevoley/templates/core/weekend.html:46
 msgid "Mira el calendario o la galería del club."
 msgstr "Consulta el calendari o la galeria del club."
 
-#: ilovevoley/templates/core/weekend.html:44
+#: ilovevoley/templates/core/weekend.html:49
 msgid "Ver galería"
 msgstr "Veure galeria"
 
-#: ilovevoley/templates/core/weekend.html:54
+#: ilovevoley/templates/core/weekend.html:61
 msgid "Próximos 7 días"
 msgstr "Propers 7 dies"
 
-#: ilovevoley/templates/core/weekend.html:55
+#: ilovevoley/templates/core/weekend.html:62
 msgid "El próximo finde"
 msgstr "El proper cap de setmana"
 
-#: ilovevoley/templates/core/weekend.html:65
+#: ilovevoley/templates/core/weekend.html:72
 msgid "Marcador:"
 msgstr "Marcador:"
 
-#: ilovevoley/templates/core/weekend.html:66
+#: ilovevoley/templates/core/weekend.html:73
 #, python-format
 msgid "Sets %(home)s-%(away)s"
 msgstr "Sets %(home)s-%(away)s"
 
-#: ilovevoley/templates/core/weekend.html:78
+#: ilovevoley/templates/core/weekend.html:77
+msgid "Mañana"
+msgstr "Demà"
+
+#: ilovevoley/templates/core/weekend.html:85
 msgid "En juego"
 msgstr "En joc"
 
-#: ilovevoley/templates/core/weekend.html:90
+#: ilovevoley/templates/core/weekend.html:97
 msgid "(abre el mapa)"
 msgstr "(obre el mapa)"
 
-#: ilovevoley/templates/core/weekend.html:93
+#: ilovevoley/templates/core/weekend.html:100
 msgid "Pabellón por confirmar"
 msgstr "Pavelló per confirmar"
 
-#: ilovevoley/templates/core/weekend.html:98
+#: ilovevoley/templates/core/weekend.html:105
 msgid "En directo · Ver"
 msgstr "En directe · Veure"
 
@@ -14497,6 +14507,15 @@ msgid ""
 msgstr ""
 "Arguments amb nom en JSON vàlid, per exemple {\"delay\": 2.0}. Han de "
 "coincidir amb la signatura de la tasca."
+
+#~ msgid "Sin partidos este finde: lo que viene en los próximos 7 días"
+#~ msgstr "Sense partits aquest cap de setmana: el que ve els propers 7 dies"
+
+#~ msgid "Lo que viene este fin de semana"
+#~ msgstr "El que ve aquest cap de setmana"
+
+#~ msgid "Cambiar"
+#~ msgstr "Canviar"
 
 #, python-format
 #~ msgid "[Aviso de Partido] Modificación federativa: %(home)s vs %(away)s"

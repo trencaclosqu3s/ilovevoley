@@ -193,6 +193,23 @@ class WeekendHomeViewTests(TestCase):
         self.assertContains(response, 'Sets 1-0')
         self.assertContains(response, 'En juego')
 
+    def test_relative_day_uses_local_date(self):
+        # Justificación: «Hoy/Mañana» se calcula en hora local; a las 00:30 del sábado
+        # (aún viernes en UTC) el partido de esa mañana es «Hoy», no «Mañana».
+        tz = ZoneInfo('Europe/Madrid')
+        friday_night = datetime(2026, 10, 24, 0, 30, tzinfo=tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.ours])
+        Match.objects.create(
+            home_team=self.ours, away_team=self.rival, league=self.league,
+            match_date=datetime(2026, 10, 24, 10, 0, tzinfo=tz), status='scheduled',
+        )
+
+        with patch('django.utils.timezone.now', return_value=friday_night):
+            response = self.client.get(reverse('weekend'), HTTP_HOST=HOST)
+
+        self.assertContains(response, '>Hoy</span>')
+
     def test_results_say_category_and_side(self):
         # Justificación: con varios equipos del club, el lunes cada resultado tiene
         # que decir de quién es (categoría) y si fue en casa.
