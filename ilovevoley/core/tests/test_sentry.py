@@ -7,6 +7,8 @@ pinned here.
 """
 from unittest.mock import patch
 
+from sentry_sdk.client import _get_options
+
 from django.test import SimpleTestCase
 
 from config import sentry
@@ -21,13 +23,18 @@ class SentryConfigureTest(SimpleTestCase):
                 dsn=DSN,
                 debug=False,
                 traces_sample_rate=0.1,
-                profiles_sample_rate=0.1,
+                profile_session_sample_rate=0.1,
                 monitor_beat_tasks=True,
             )
 
         options = mock_init.call_args.kwargs
-        self.assertEqual(options['traces_sample_rate'], 0.1)
-        self.assertEqual(options['profiles_sample_rate'], 0.1)
+        # The SDK's own option validation: a removed option (as in the 2.x -> 3.x
+        # jump) raises TypeError here instead of crashing settings in production.
+        resolved = _get_options(**options)
+        self.assertEqual(resolved['traces_sample_rate'], 0.1)
+        self.assertEqual(resolved['profile_session_sample_rate'], 0.1)
+        self.assertFalse(resolved['data_collection']['user_info'])
+        self.assertEqual(resolved['data_collection']['http_bodies'], [])
         integrations = {type(i).__name__: i for i in options['integrations']}
         self.assertTrue(integrations['CeleryIntegration'].monitor_beat_tasks)
 
