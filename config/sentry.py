@@ -13,7 +13,8 @@ PRIVATE_DATA_COLLECTION = {
     'queues': False,
     'stack_frame_variables': {'mode': 'denylist'},
     'http_headers': {'request': {'mode': 'denylist', 'terms': _PII_TERMS}},
-    'cookies': {'mode': 'denylist', 'terms': _PII_TERMS},
+    # Stricter than the guide's denylist: 2.x without PII sent no cookies at all.
+    'cookies': {'mode': 'off'},
     'url_query_params': {'mode': 'denylist', 'terms': _PII_TERMS},
 }
 
