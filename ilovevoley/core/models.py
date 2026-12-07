@@ -216,15 +216,18 @@ class Organization(models.Model):
     HOME_VIDEOS       = 'videos'
     HOME_IMAGES       = 'images'
     HOME_COMPETITIONS = 'competitions'
+    HOME_WEEKEND      = 'weekend'
     HOME_CHOICES = [
         (HOME_VIDEOS, _('Vídeos')),
         (HOME_IMAGES, _('Imágenes')),
         (HOME_COMPETITIONS, _('Ligas y partidos')),
+        (HOME_WEEKEND, _('Este finde')),
     ]
     HOME_URL_NAMES = {
         HOME_VIDEOS: 'content:video_list',
         HOME_IMAGES: 'content:image_gallery',
         HOME_COMPETITIONS: 'competitions:league_list',
+        HOME_WEEKEND: 'weekend',
     }
 
     slug            = models.CharField(max_length=50, unique=True)

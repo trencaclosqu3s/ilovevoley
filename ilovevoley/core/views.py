@@ -1064,8 +1064,8 @@ def weekend_home(request):
 
     Reúne de un vistazo los próximos partidos del fin de semana del usuario
     (según sus equipos/categorías de interés), el resumen del último finde y
-    fotos recientes del club. El `default_home` del tenant no se altera: se
-    llega aquí por enlace (card del sidebar, pestaña inferior, shortcut PWA).
+    fotos recientes del club. Se llega por enlace (card del sidebar, pestaña
+    inferior, shortcut PWA) o como portada si el tenant lo elige en `default_home`.
 
     Sin equipos ni categorías seguidas no hay nada personalizado que mostrar, así
     que se conserva el destino anterior del shortcut PWA: el calendario.
