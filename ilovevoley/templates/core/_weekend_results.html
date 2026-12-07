@@ -5,13 +5,23 @@
     <div class="space-y-3">
         {% for match in results %}
         <a href="{% url 'competitions:match_detail' match.id %}"
-           class="block bg-surface rounded-2xl border border-line p-4 shadow-sm hover:border-brand-text transition-colors">
+           class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors">
             <div class="flex items-center justify-between gap-2 text-xs text-muted">
-                <span class="font-medium">{{ match.match_date|date:"D d/m" }}</span>
-                {% if match.round_number %}<span>J{{ match.round_number }}</span>{% endif %}
+                <span class="font-medium">{{ match.match_date|date:"D d/m" }}{% if match.round_number %} · J{{ match.round_number }}{% endif %}</span>
+                {% if match.outcome == 'win' %}
+                <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-bold text-green-800 dark:bg-green-900/40 dark:text-green-200">{% trans "Victoria" %}</span>
+                {% elif match.outcome == 'loss' %}
+                <span class="rounded-full bg-red-100 px-2.5 py-0.5 font-bold text-red-800 dark:bg-red-900/40 dark:text-red-200">{% trans "Derrota" %}</span>
+                {% endif %}
             </div>
-            <p class="mt-2 font-semibold text-ink break-words">{{ match.home_team_display }} <span class="text-muted font-normal">vs</span> {{ match.away_team_display }}</p>
-            <p class="mt-1 text-sm font-bold text-brand-text">{{ match.result_display }}</p>
+            <div class="mt-2 flex items-center justify-between gap-4">
+                <div class="min-w-0">{% include 'core/_weekend_teams.html' %}</div>
+                {% if match.home_score is not None and match.away_score is not None %}
+                <p class="shrink-0 font-display text-3xl font-bold leading-none tabular-nums text-ink">{{ match.home_score }}<span class="px-0.5 text-muted">-</span>{{ match.away_score }}</p>
+                {% else %}
+                <p class="shrink-0 text-sm text-muted">{{ match.result_display }}</p>
+                {% endif %}
+            </div>
         </a>
         {% endfor %}
     </div>

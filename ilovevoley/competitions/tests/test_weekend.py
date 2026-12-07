@@ -356,6 +356,23 @@ class WeekendServicesDataTests(TestCase):
         )
         self.assertFalse(weekend_overview(self.user, self.org, now=wednesday)['window_expanded'])
 
+    def test_weekend_overview_outcome_uses_our_side_when_playing_away(self):
+        # Justificación: el marcador va en orden local-visitante; si «los tuyos» juegan
+        # fuera, un 1-3 es victoria y la marca no puede leerse desde el local.
+        monday = datetime(2026, 10, 19, 10, 0, tzinfo=self.tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.team_senior_a])
+        self._match(
+            self.team_external, self.team_senior_a, self.league_senior,
+            datetime(2026, 10, 17, 18, 0, tzinfo=self.tz),
+            status='finished', home_score=1, away_score=3,
+        )
+
+        [result] = weekend_overview(self.user, self.org, now=monday)['results']
+
+        self.assertEqual(result.our_side, 'away')
+        self.assertEqual(result.outcome, 'win')
+
     def test_weekend_overview_has_content_ignores_filler_photos(self):
         # Justificación: Protege la regla de negocio de has_content: las fotos de relleno
         # del club no activan has_content si no hay partidos ni fotos relevantes del usuario.

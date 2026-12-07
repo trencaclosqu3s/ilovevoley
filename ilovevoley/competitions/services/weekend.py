@@ -324,6 +324,41 @@ def _prime_entry_cache(user, organization, payload: dict[str, Any], now: datetim
     )
 
 
+def _mark_our_side(matches, user, organization) -> None:
+    """Anota en cada partido qué lado es «de los tuyos» y, si terminó, si se ganó.
+
+    ``our_side`` es 'home', 'away' o None: primero un equipo seguido y, si no, un
+    equipo del club (FK ``Team.club``). Los equipos casados solo por nombre
+    (``club_team_names``, datos históricos sin club) quedan sin lado y sin marca.
+    ``outcome`` es 'win', 'loss' o None (sin marcador o sin lado propio).
+    """
+    teams, _categories = _follow_targets(user, organization)
+    followed_ids = set(teams.values_list('pk', flat=True))
+    club_id = organization.club_id
+
+    def is_ours(team):
+        return team is not None and (
+            team.pk in followed_ids or (club_id is not None and team.club_id == club_id)
+        )
+
+    for match in matches:
+        if is_ours(match.home_team):
+            match.our_side = 'home'
+        elif is_ours(match.away_team):
+            match.our_side = 'away'
+        else:
+            match.our_side = None
+
+        match.outcome = None
+        if match.our_side and match.home_score is not None and match.away_score is not None:
+            ours, theirs = (
+                (match.home_score, match.away_score) if match.our_side == 'home'
+                else (match.away_score, match.home_score)
+            )
+            if ours != theirs:
+                match.outcome = 'win' if ours > theirs else 'loss'
+
+
 def weekend_overview(user, organization, now: datetime | None = None) -> dict[str, Any]:
     """Vista agregada completa de la pantalla «Este finde».
 
@@ -340,6 +375,7 @@ def weekend_overview(user, organization, now: datetime | None = None) -> dict[st
     upcoming = list(upcoming_matches(user, organization, now=current_now))
     results = list(recent_results(user, organization, now=current_now))
     photos = recent_photos(user, organization, limit=PHOTOS_LIMIT)
+    _mark_our_side(upcoming + results, user, organization)
 
     # El relleno de fotos no cuenta para has_content; solo las relevantes y recientes.
     has_content = bool(

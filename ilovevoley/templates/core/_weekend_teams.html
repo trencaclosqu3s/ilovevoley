@@ -1,0 +1,2 @@
+{# Local vs visitante con «los tuyos» (match.our_side) en peso fuerte y el rival en peso normal. #}
+<p class="font-semibold text-ink break-words"><span class="{% if match.our_side == 'away' %}font-normal{% endif %}">{{ match.home_team_display }}</span> <span class="text-muted font-normal">vs</span> <span class="{% if match.our_side == 'home' %}font-normal{% endif %}">{{ match.away_team_display }}</span></p>

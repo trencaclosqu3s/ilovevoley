@@ -144,6 +144,24 @@ class WeekendHomeViewTests(TestCase):
         self.assertEqual(html.count('id="weekend-results"'), 1)
         self.assertLess(html.index('id="weekend-results"'), html.index('id="weekend-upcoming"'))
 
+    def test_live_own_match_offers_stream_link(self):
+        # Justificación: «Directo desde la grada»; un partido de los tuyos con
+        # retransmisión en curso debe ofrecer el directo desde la portada.
+        tz = ZoneInfo('Europe/Madrid')
+        saturday = datetime(2026, 10, 24, 10, 20, tzinfo=tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.ours])
+        Match.objects.create(
+            home_team=self.ours, away_team=self.rival, league=self.league,
+            match_date=datetime(2026, 10, 24, 10, 0, tzinfo=tz), status='in_progress',
+            stream_url='https://www.youtube.com/watch?v=directo',
+        )
+
+        with patch('django.utils.timezone.now', return_value=saturday):
+            response = self.client.get(reverse('weekend'), HTTP_HOST=HOST)
+
+        self.assertContains(response, 'href="https://www.youtube.com/watch?v=directo"')
+
     def test_weekend_entry_none_without_follow_preferences(self):
         # Justificación: producto «solo con preferencias y contenido»; sin seguimiento
         # no hay entrada en navegación (weekend_entry = None).

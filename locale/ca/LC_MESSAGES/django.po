@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VideosVoley 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 00:15+0100\n"
+"POT-Creation-Date: 2026-12-08 00:20+0100\n"
 "PO-Revision-Date: 2025-10-17 23:58+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3446,7 +3446,7 @@ msgid "Ver calendario completo"
 msgstr "Veure el calendari complet"
 
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:88
-#: ilovevoley/templates/core/_weekend_results.html:19
+#: ilovevoley/templates/core/_weekend_results.html:29
 msgid "Ver todos los resultados"
 msgstr "Veure tots els resultats"
 
@@ -5091,7 +5091,7 @@ msgstr "Tornar a l'àlbum"
 #: ilovevoley/content/templates/content/image_tag_bulk.html:37
 #: ilovevoley/core/views.py:365 ilovevoley/core/views.py:366
 #: ilovevoley/rosters/templates/rosters/_tagged_photos.html:14
-#: ilovevoley/templates/core/weekend.html:76
+#: ilovevoley/templates/core/weekend.html:87
 #: ilovevoley/templates/includes/bottom_nav.html:15
 msgid "Fotos"
 msgstr "Fotos"
@@ -10204,7 +10204,7 @@ msgstr "Galeria del Club"
 msgid "No hay fotos recientes"
 msgstr "No hi ha fotos recents"
 
-#: ilovevoley/templates/base.html:271 ilovevoley/templates/core/weekend.html:85
+#: ilovevoley/templates/base.html:271 ilovevoley/templates/core/weekend.html:96
 msgid "Ver galería completa"
 msgstr "Veure galeria completa"
 
@@ -10337,6 +10337,14 @@ msgstr "Acceptar"
 msgid "Resultados del finde"
 msgstr "Resultats del cap de setmana"
 
+#: ilovevoley/templates/core/_weekend_results.html:12
+msgid "Victoria"
+msgstr "Victòria"
+
+#: ilovevoley/templates/core/_weekend_results.html:14
+msgid "Derrota"
+msgstr "Derrota"
+
 #: ilovevoley/templates/core/weekend.html:12
 msgid "Sin partidos este finde: lo que viene en los próximos 7 días"
 msgstr "Sense partits aquest cap de setmana: el que ve els propers 7 dies"
@@ -10372,6 +10380,14 @@ msgstr "Propers 7 dies"
 #: ilovevoley/templates/core/weekend.html:41
 msgid "El próximo finde"
 msgstr "El proper cap de setmana"
+
+#: ilovevoley/templates/core/weekend.html:57
+msgid "En juego"
+msgstr "En joc"
+
+#: ilovevoley/templates/core/weekend.html:74
+msgid "En directo · Ver"
+msgstr "En directe · Veure"
 
 #: ilovevoley/templates/emails/404_alert.html:4
 #, python-format
