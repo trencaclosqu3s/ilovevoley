@@ -169,6 +169,64 @@ class WeekendHomeViewTests(TestCase):
 
         self.assertContains(response, 'href="https://www.youtube.com/watch?v=directo"')
 
+    def test_live_scoreboard_replaces_kickoff_time(self):
+        # Justificación: en la grada se busca «¿cómo va?»; con el marcador de grada
+        # emitiendo, la tarjeta muestra puntos y sets en lugar de la hora.
+        from ilovevoley.competitions.scoreboard_api import live_state_key
+
+        tz = ZoneInfo('Europe/Madrid')
+        saturday = datetime(2026, 10, 24, 10, 20, tzinfo=tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.ours])
+        match = Match.objects.create(
+            home_team=self.ours, away_team=self.rival, league=self.league,
+            match_date=datetime(2026, 10, 24, 10, 0, tzinfo=tz), status='scheduled',
+        )
+        cache.set(live_state_key(match.pk), {
+            'home_points': 17, 'away_points': 12, 'home_sets': 1, 'away_sets': 0,
+            'sets_history': [[25, 20]], 'serve': 'home', 'visible': True,
+        })
+
+        with patch('django.utils.timezone.now', return_value=saturday):
+            response = self.client.get(reverse('weekend'), HTTP_HOST=HOST)
+
+        self.assertContains(response, 'Sets 1-0')
+        self.assertContains(response, 'En juego')
+
+    def test_results_say_category_and_side(self):
+        # Justificación: con varios equipos del club, el lunes cada resultado tiene
+        # que decir de quién es (categoría) y si fue en casa.
+        tz = ZoneInfo('Europe/Madrid')
+        monday = datetime(2026, 10, 19, 10, 0, tzinfo=tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.ours])
+        Match.objects.create(
+            home_team=self.ours, away_team=self.rival, league=self.league,
+            match_date=datetime(2026, 10, 17, 18, 0, tzinfo=tz),
+            status='finished', home_score=3, away_score=1,
+        )
+
+        with patch('django.utils.timezone.now', return_value=monday):
+            html = self.client.get(reverse('weekend'), HTTP_HOST=HOST).content.decode()
+
+        results = html[html.index('id="weekend-results"'):html.index('Ver todos los resultados')]
+        self.assertIn('>Senior</span>', results)
+        self.assertIn('En casa', results)
+
+    def test_weekend_tab_fixed_when_club_home_is_weekend(self):
+        # Justificación: si «Este finde» es la portada del club, la barra inferior
+        # siempre lleva a ella, aunque el usuario no siga equipos.
+        self.org.default_home = Organization.HOME_WEEKEND
+        self.org.save(update_fields=['default_home'])
+
+        response = self.client.get(reverse('competitions:league_list'), HTTP_HOST=HOST)
+
+        self.assertIsNone(response.context['weekend_entry'])
+        html = response.content.decode()
+        bottom_nav = html[html.index('Navegación principal'):]
+        bottom_nav = bottom_nav[:bottom_nav.index('</nav>')]
+        self.assertIn(f'href="{reverse("weekend")}"', bottom_nav)
+
     def test_weekend_entry_none_without_follow_preferences(self):
         # Justificación: producto «solo con preferencias y contenido»; sin seguimiento
         # no hay entrada en navegación (weekend_entry = None).

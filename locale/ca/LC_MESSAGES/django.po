@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VideosVoley 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 00:40+0100\n"
+"POT-Creation-Date: 2026-12-08 00:50+0100\n"
 "PO-Revision-Date: 2025-10-17 23:58+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -506,12 +506,14 @@ msgstr "En voleibol no pot haver-hi empat. Revisa els marcadors."
 #: ilovevoley/competitions/models/callups.py:10
 #: ilovevoley/competitions/models/competitions.py:105
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:27
+#: ilovevoley/templates/core/_weekend_offseason.html:44
 msgid "Vóley Playa"
 msgstr "Vòlei Platja"
 
 #: ilovevoley/competitions/models/callups.py:11
 #: ilovevoley/competitions/models/competitions.py:106
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:27
+#: ilovevoley/templates/core/_weekend_offseason.html:44
 msgid "Vóley Pista"
 msgstr "Vòlei Pista"
 
@@ -2323,7 +2325,7 @@ msgstr "Avui"
 #: ilovevoley/competitions/templates/competitions/portal/_match_table.html:17
 #: ilovevoley/competitions/templates/competitions/portal/match_detail.html:48
 #: ilovevoley/competitions/views.py:115
-#: ilovevoley/templates/core/weekend.html:66
+#: ilovevoley/templates/core/weekend.html:72
 msgid "Sin horario confirmado"
 msgstr "Sense horari confirmat"
 
@@ -2644,7 +2646,7 @@ msgstr "Totes les jornades"
 #: ilovevoley/competitions/templates/competitions/league_detail.html:99
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:104
 #: ilovevoley/templates/core/_weekend_results.html:10
-#: ilovevoley/templates/core/weekend.html:73
+#: ilovevoley/templates/core/weekend.html:80
 #, python-format
 msgid "Jornada %(round)s"
 msgstr "Jornada %(round)s"
@@ -3448,7 +3450,7 @@ msgid "Ver calendario completo"
 msgstr "Veure el calendari complet"
 
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:88
-#: ilovevoley/templates/core/_weekend_results.html:29
+#: ilovevoley/templates/core/_weekend_results.html:30
 msgid "Ver todos los resultados"
 msgstr "Veure tots els resultats"
 
@@ -5094,7 +5096,7 @@ msgstr "Tornar a l'àlbum"
 #: ilovevoley/content/templates/content/image_tag_bulk.html:37
 #: ilovevoley/core/views.py:365 ilovevoley/core/views.py:366
 #: ilovevoley/rosters/templates/rosters/_tagged_photos.html:14
-#: ilovevoley/templates/core/weekend.html:110
+#: ilovevoley/templates/core/weekend.html:111
 #: ilovevoley/templates/includes/bottom_nav.html:15
 msgid "Fotos"
 msgstr "Fotos"
@@ -5925,7 +5927,7 @@ msgstr "Lligues i partits"
 
 #: ilovevoley/core/models.py:224 ilovevoley/templates/core/weekend.html:4
 #: ilovevoley/templates/core/weekend.html:10
-#: ilovevoley/templates/includes/bottom_nav.html:34
+#: ilovevoley/templates/includes/bottom_nav.html:36
 msgid "Este finde"
 msgstr "Aquest cap de setmana"
 
@@ -8183,7 +8185,7 @@ msgstr "Wrapped"
 #: ilovevoley/teams/templates/teams/team_roster.html:416
 #: ilovevoley/teams/templates/teams/team_roster.html:495
 #: ilovevoley/teams/templates/teams/team_roster.html:558
-#: ilovevoley/templates/includes/bottom_nav.html:48
+#: ilovevoley/templates/includes/bottom_nav.html:50
 #: ilovevoley/templates/includes/navbar.html:153
 #: ilovevoley/templates/includes/navbar.html:154
 #: ilovevoley/templates/includes/navbar.html:324
@@ -8259,7 +8261,7 @@ msgstr "Encara no tens rols registrats"
 
 #: ilovevoley/rosters/templates/rosters/person_card.html:4
 #: ilovevoley/rosters/templates/rosters/person_card.html:11
-#: ilovevoley/templates/core/_weekend_offseason.html:47
+#: ilovevoley/templates/core/_weekend_offseason.html:49
 #, python-format
 msgid "Cromo de %(name)s"
 msgstr "Cromo de %(name)s"
@@ -8789,7 +8791,7 @@ msgstr "Afegir Equip"
 
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:4
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:12
-#: ilovevoley/templates/core/_weekend_offseason.html:43
+#: ilovevoley/templates/core/_weekend_offseason.html:44
 #, python-format
 msgid "Wrapped de %(name)s"
 msgstr "Wrapped de %(name)s"
@@ -9263,7 +9265,7 @@ msgstr "Plantilla buida"
 
 #: ilovevoley/teams/templates/teams/team_roster.html:4
 #: ilovevoley/templates/admin/competitions/matchactaphoto/_roster_side.html:17
-#: ilovevoley/templates/includes/bottom_nav.html:41
+#: ilovevoley/templates/includes/bottom_nav.html:43
 msgid "Plantilla"
 msgstr "Plantilles"
 
@@ -10210,7 +10212,7 @@ msgid "No hay fotos recientes"
 msgstr "No hi ha fotos recents"
 
 #: ilovevoley/templates/base.html:271
-#: ilovevoley/templates/core/weekend.html:120
+#: ilovevoley/templates/core/weekend.html:121
 msgid "Ver galería completa"
 msgstr "Veure galeria completa"
 
@@ -10339,6 +10341,14 @@ msgstr ""
 msgid "Aceptar"
 msgstr "Acceptar"
 
+#: ilovevoley/templates/core/_weekend_meta.html:3
+msgid "En casa"
+msgstr "A casa"
+
+#: ilovevoley/templates/core/_weekend_meta.html:4
+msgid "Fuera"
+msgstr "Fora"
+
 #: ilovevoley/templates/core/_weekend_offseason.html:7
 #, python-format
 msgid "Vuelve el %(date)s"
@@ -10363,27 +10373,27 @@ msgstr "La teva temporada %(season)s"
 msgid "%(wins)s victorias, %(losses)s derrotas"
 msgstr "%(wins)s victòries, %(losses)s derrotes"
 
-#: ilovevoley/templates/core/_weekend_offseason.html:59
+#: ilovevoley/templates/core/_weekend_offseason.html:61
 msgid "Último partido"
 msgstr "Darrer partit"
 
-#: ilovevoley/templates/core/_weekend_offseason.html:65
+#: ilovevoley/templates/core/_weekend_offseason.html:67
 #: ilovevoley/templates/core/_weekend_results.html:12
 msgid "Victoria"
 msgstr "Victòria"
 
-#: ilovevoley/templates/core/_weekend_offseason.html:67
+#: ilovevoley/templates/core/_weekend_offseason.html:69
 #: ilovevoley/templates/core/_weekend_results.html:14
 msgid "Derrota"
 msgstr "Derrota"
 
-#: ilovevoley/templates/core/_weekend_offseason.html:81
-#: ilovevoley/templates/core/weekend.html:114
+#: ilovevoley/templates/core/_weekend_offseason.html:84
+#: ilovevoley/templates/core/weekend.html:115
 #, python-format
 msgid "Foto %(n)s de %(total)s"
 msgstr "Foto %(n)s de %(total)s"
 
-#: ilovevoley/templates/core/_weekend_offseason.html:87
+#: ilovevoley/templates/core/_weekend_offseason.html:90
 msgid "Ver las fotos del partido"
 msgstr "Veure les fotos del partit"
 
@@ -10447,27 +10457,28 @@ msgstr "Propers 7 dies"
 msgid "El próximo finde"
 msgstr "El proper cap de setmana"
 
-#: ilovevoley/templates/core/weekend.html:71
+#: ilovevoley/templates/core/weekend.html:65
+msgid "Marcador:"
+msgstr "Marcador:"
+
+#: ilovevoley/templates/core/weekend.html:66
+#, python-format
+msgid "Sets %(home)s-%(away)s"
+msgstr "Sets %(home)s-%(away)s"
+
+#: ilovevoley/templates/core/weekend.html:78
 msgid "En juego"
 msgstr "En joc"
 
-#: ilovevoley/templates/core/weekend.html:77
-msgid "En casa"
-msgstr "A casa"
-
-#: ilovevoley/templates/core/weekend.html:78
-msgid "Fuera"
-msgstr "Fora"
-
-#: ilovevoley/templates/core/weekend.html:89
+#: ilovevoley/templates/core/weekend.html:90
 msgid "(abre el mapa)"
 msgstr "(obre el mapa)"
 
-#: ilovevoley/templates/core/weekend.html:92
+#: ilovevoley/templates/core/weekend.html:93
 msgid "Pabellón por confirmar"
 msgstr "Pavelló per confirmar"
 
-#: ilovevoley/templates/core/weekend.html:97
+#: ilovevoley/templates/core/weekend.html:98
 msgid "En directo · Ver"
 msgstr "En directe · Veure"
 

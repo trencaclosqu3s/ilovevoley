@@ -529,7 +529,13 @@ class WeekendOffseasonTests(TestCase):
 
         offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
 
-        self.assertEqual(set(offseason['wrappeds']), expected)
+        self.assertEqual(
+            {w for entry in offseason['wrappeds'] for w in entry['wrappeds']}, expected,
+        )
+        # Un bloque por ficha: el cromo no se repite por cada modalidad.
+        SeasonWrapped.objects.create(person=child, season=self.season, modality='beach')
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+        self.assertEqual(len(offseason['wrappeds']), 2)
 
     def test_next_match_beyond_preview_window_leads_offseason(self):
         # Justificación: «Vuelve el…» tiene que encontrar el primer partido aunque

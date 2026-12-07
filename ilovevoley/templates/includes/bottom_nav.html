@@ -24,8 +24,10 @@
     #522: con contenido relevante «Este finde» ocupa el sitio de «Plantilla» para no
     añadir una sexta pestaña en móvil. Decisión de producto: Plantilla sigue accesible
     desde el navbar y el menú hamburguesa.
+    Si el club tiene «Este finde» como portada, la pestaña es fija: es la única forma de
+    volver a ella desde la barra, haya partidos o no.
     {% endcomment %}
-    {% if weekend_entry and weekend_entry.has_content %}
+    {% if weekend_entry and weekend_entry.has_content or request.tenant.default_home == 'weekend' %}
     <a href="{% url 'weekend' %}"
        class="flex-1 min-h-[52px] rounded-[20px] flex flex-col items-center justify-center gap-0.5 text-[11px] touch-manipulation {% if name == 'weekend' %}bg-tint text-brand-text font-bold{% else %}text-muted font-medium{% endif %}"
        {% if name == 'weekend' %}aria-current="page"{% endif %}>

@@ -60,26 +60,27 @@
             <div class="bg-surface rounded-2xl border border-line overflow-hidden hover:border-brand-text transition-colors">
                 <a href="{% url 'competitions:match_detail' match.id %}" class="block rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
                     <div class="flex items-start justify-between gap-3">
+                        {% if match.live_state %}
+                        <p class="font-display text-2xl font-bold leading-tight tabular-nums text-ink">
+                            <span class="sr-only">{% trans "Marcador:" %}</span>{{ match.live_state.home_points }}<span class="px-0.5 text-muted">-</span>{{ match.live_state.away_points }}
+                            <span class="block text-sm font-sans font-semibold text-muted">{% blocktrans with home=match.live_state.home_sets away=match.live_state.away_sets %}Sets {{ home }}-{{ away }}{% endblocktrans %}</span>
+                        </p>
+                        {% else %}
                         <p class="font-display text-2xl font-bold leading-tight tabular-nums text-ink">
                             <span class="text-base font-semibold text-muted">{{ match.match_date|date:"D d/m" }}</span>
                             {% if match.match_date|date:"H:i" == "00:00" %}
                             <span class="block text-sm font-sans font-semibold text-yellow-800 dark:text-yellow-300">{% trans "Sin horario confirmado" %}</span>
                             {% else %}{{ match.match_date|date:"H:i" }}{% endif %}
                         </p>
-                        {% if match.status == 'in_progress' %}
+                        {% endif %}
+                        {% if match.status == 'in_progress' or match.live_state %}
                         <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800 dark:bg-red-900/40 dark:text-red-200">
                             <span class="h-1.5 w-1.5 rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true"></span>{% trans "En juego" %}
                         </span>
                         {% elif match.round_number %}<span class="shrink-0 pt-1 text-xs text-muted">{% blocktrans with round=match.round_number %}Jornada {{ round }}{% endblocktrans %}</span>{% endif %}
                     </div>
                     <div class="mt-2">{% include 'core/_weekend_teams.html' %}</div>
-                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-                        {% if match.our_side == 'home' %}<span class="font-semibold text-ink">{% trans "En casa" %}</span>
-                        {% elif match.our_side == 'away' %}<span class="font-semibold text-ink">{% trans "Fuera" %}</span>{% endif %}
-                        {% for category in match.league.categories.all %}
-                        <span class="rounded-full bg-tint px-2.5 py-0.5 font-medium text-brand-text">{{ category.name }}</span>
-                        {% endfor %}
-                    </div>
+                    {% include 'core/_weekend_meta.html' %}
                 </a>
                 {% if match.venue or match.city %}
                 <a href="https://www.google.com/maps/search/?api=1&amp;query={{ match.venue|default:''|urlencode }}%20{{ match.city|default:''|urlencode }}"

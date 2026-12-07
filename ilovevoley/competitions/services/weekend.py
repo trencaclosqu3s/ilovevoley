@@ -387,7 +387,8 @@ def _offseason_overview(user, organization, now: datetime) -> dict[str, Any]:
       («Vuelve el…»); None si la temporada nueva aún no tiene calendario.
     - ``season`` y ``season_rows``: balance V-D por equipo propio en la última
       temporada con partidos terminados de los tuyos.
-    - ``wrappeds``: Wrapped de esa temporada de tus fichas vinculadas (tú o tus hijos/as).
+    - ``wrappeds``: por cada ficha vinculada (tú o tus hijos/as), ``{person, wrappeds}``
+      con sus Wrapped de esa temporada, uno por modalidad.
     - ``last_match`` y ``last_match_photos``: fotos aprobadas del último partido jugado.
     """
     from ilovevoley.rosters.models import Person, SeasonWrapped
@@ -428,10 +429,14 @@ def _offseason_overview(user, organization, now: datetime) -> dict[str, Any]:
     wrappeds = []
     if season is not None:
         people = Person.objects.filter(Q(user=user) | Q(parents=user)).distinct()
-        wrappeds = list(
+        # Agrupado por persona: el cromo es uno por ficha y el Wrapped uno por modalidad.
+        for wrapped in (
             SeasonWrapped.objects.filter(person__in=people, season=season)
-            .select_related('person').order_by('person__first_name', 'modality')
-        )
+            .select_related('person').order_by('person__first_name', 'person_id', 'modality')
+        ):
+            if not wrappeds or wrappeds[-1]['person'].pk != wrapped.person_id:
+                wrappeds.append({'person': wrapped.person, 'wrappeds': []})
+            wrappeds[-1]['wrappeds'].append(wrapped)
 
     last_match_photos = []
     if last_match is not None:
@@ -454,6 +459,21 @@ def _offseason_overview(user, organization, now: datetime) -> dict[str, Any]:
     }
 
 
+def _attach_live_state(matches) -> None:
+    """Marcador del marcador de grada (#578) en ``match.live_state`` si está visible.
+
+    Es la misma caché que lee la ficha del partido; la portada no se refresca sola,
+    así que muestra el marcador del momento en que se abrió.
+    """
+    from ilovevoley.competitions.scoreboard_api import live_state_key
+
+    live = [match for match in matches if match.is_live_window]
+    states = cache.get_many([live_state_key(match.pk) for match in live]) if live else {}
+    for match in matches:
+        state = states.get(live_state_key(match.pk))
+        match.live_state = state if state and state.get('visible') else None
+
+
 def weekend_overview(user, organization, now: datetime | None = None) -> dict[str, Any]:
     """Vista agregada completa de la pantalla «Este finde».
 
@@ -474,6 +494,7 @@ def weekend_overview(user, organization, now: datetime | None = None) -> dict[st
     results = list(recent_results(user, organization, now=current_now))
     photos = recent_photos(user, organization, limit=PHOTOS_LIMIT)
     _mark_our_side(upcoming + results, user, organization)
+    _attach_live_state(upcoming)
 
     # El relleno de fotos no cuenta para has_content; solo las relevantes y recientes.
     has_content = bool(
