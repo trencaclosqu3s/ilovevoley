@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VideosVoley 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 00:37+0100\n"
+"POT-Creation-Date: 2026-12-08 00:40+0100\n"
 "PO-Revision-Date: 2025-10-17 23:58+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -5094,7 +5094,7 @@ msgstr "Tornar a l'àlbum"
 #: ilovevoley/content/templates/content/image_tag_bulk.html:37
 #: ilovevoley/core/views.py:365 ilovevoley/core/views.py:366
 #: ilovevoley/rosters/templates/rosters/_tagged_photos.html:14
-#: ilovevoley/templates/core/weekend.html:101
+#: ilovevoley/templates/core/weekend.html:110
 #: ilovevoley/templates/includes/bottom_nav.html:15
 msgid "Fotos"
 msgstr "Fotos"
@@ -10210,7 +10210,7 @@ msgid "No hay fotos recientes"
 msgstr "No hi ha fotos recents"
 
 #: ilovevoley/templates/base.html:271
-#: ilovevoley/templates/core/weekend.html:110
+#: ilovevoley/templates/core/weekend.html:120
 msgid "Ver galería completa"
 msgstr "Veure galeria completa"
 
@@ -10377,7 +10377,13 @@ msgstr "Victòria"
 msgid "Derrota"
 msgstr "Derrota"
 
-#: ilovevoley/templates/core/_weekend_offseason.html:86
+#: ilovevoley/templates/core/_weekend_offseason.html:81
+#: ilovevoley/templates/core/weekend.html:114
+#, python-format
+msgid "Foto %(n)s de %(total)s"
+msgstr "Foto %(n)s de %(total)s"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:87
 msgid "Ver las fotos del partido"
 msgstr "Veure les fotos del partit"
 
@@ -10453,11 +10459,15 @@ msgstr "A casa"
 msgid "Fuera"
 msgstr "Fora"
 
-#: ilovevoley/templates/core/weekend.html:82
+#: ilovevoley/templates/core/weekend.html:89
+msgid "(abre el mapa)"
+msgstr "(obre el mapa)"
+
+#: ilovevoley/templates/core/weekend.html:92
 msgid "Pabellón por confirmar"
 msgstr "Pavelló per confirmar"
 
-#: ilovevoley/templates/core/weekend.html:88
+#: ilovevoley/templates/core/weekend.html:97
 msgid "En directo · Ver"
 msgstr "En directe · Veure"
 

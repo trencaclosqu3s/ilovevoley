@@ -4,7 +4,7 @@
 {% block title %}{% trans "Este finde" %} · {% if tenant %}{{ tenant.name }}{% else %}I Love Voley{% endif %}{% endblock %}
 
 {% block content %}
-<div class="space-y-8">
+<div class="mx-auto max-w-2xl space-y-8">
     <header class="flex items-start justify-between gap-4">
         <div>
             <h1 class="font-display text-3xl font-bold tracking-tight text-ink">{% trans "Este finde" %}</h1>
@@ -58,12 +58,12 @@
         <div class="space-y-3">
             {% for match in upcoming %}
             <div class="bg-surface rounded-2xl border border-line overflow-hidden hover:border-brand-text transition-colors">
-                <a href="{% url 'competitions:match_detail' match.id %}" class="block p-4">
+                <a href="{% url 'competitions:match_detail' match.id %}" class="block rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
                     <div class="flex items-start justify-between gap-3">
                         <p class="font-display text-2xl font-bold leading-tight tabular-nums text-ink">
                             <span class="text-base font-semibold text-muted">{{ match.match_date|date:"D d/m" }}</span>
                             {% if match.match_date|date:"H:i" == "00:00" %}
-                            <span class="block text-sm font-sans font-semibold text-orange-600 dark:text-orange-400">{% trans "Sin horario confirmado" %}</span>
+                            <span class="block text-sm font-sans font-semibold text-yellow-800 dark:text-yellow-300">{% trans "Sin horario confirmado" %}</span>
                             {% else %}{{ match.match_date|date:"H:i" }}{% endif %}
                         </p>
                         {% if match.status == 'in_progress' %}
@@ -77,11 +77,20 @@
                         {% if match.our_side == 'home' %}<span class="font-semibold text-ink">{% trans "En casa" %}</span>
                         {% elif match.our_side == 'away' %}<span class="font-semibold text-ink">{% trans "Fuera" %}</span>{% endif %}
                         {% for category in match.league.categories.all %}
-                        <span class="bg-tint px-2 py-1 rounded">{{ category.name }}</span>
+                        <span class="rounded-full bg-tint px-2.5 py-0.5 font-medium text-brand-text">{{ category.name }}</span>
                         {% endfor %}
-                        <span class="inline-flex items-center gap-1">{% icon 'map-pin' 'w-3.5 h-3.5' %}{% if match.venue or match.city %}{{ match.venue|default:"" }}{% if match.venue and match.city %} - {% endif %}{{ match.city|default:"" }}{% else %}{% trans "Pabellón por confirmar" %}{% endif %}</span>
                     </div>
                 </a>
+                {% if match.venue or match.city %}
+                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ match.venue|default:''|urlencode }}%20{{ match.city|default:''|urlencode }}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="-mt-4 flex min-h-[44px] items-center gap-1.5 rounded-b-2xl px-4 pb-1 text-xs text-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+                    {% icon 'map-pin' 'w-3.5 h-3.5' %}<span class="underline underline-offset-2">{{ match.venue|default:"" }}{% if match.venue and match.city %} - {% endif %}{{ match.city|default:"" }}</span>
+                    <span class="sr-only">{% trans "(abre el mapa)" %}</span>
+                </a>
+                {% else %}
+                <p class="-mt-4 flex min-h-[44px] items-center gap-1.5 px-4 pb-1 text-xs text-muted">{% icon 'map-pin' 'w-3.5 h-3.5' %}{% trans "Pabellón por confirmar" %}</p>
+                {% endif %}
                 {% if match.our_side and match.is_live %}
                 <a href="{{ match.stream_url }}" target="_blank" rel="noopener noreferrer"
                    class="flex min-h-[44px] items-center justify-center gap-2 bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 touch-manipulation">
@@ -101,8 +110,9 @@
         <h2 id="weekend-photos" class="font-display text-xl font-bold tracking-tight text-ink mb-3">{% trans "Fotos" %}</h2>
         <div class="grid grid-cols-3 gap-2">
             {% for photo in photos %}
-            <a href="{% url 'content:image_detail' photo.id %}" class="block aspect-square overflow-hidden rounded-xl">
-                {% include 'content/_thumbnail.html' with image=photo css_class="w-full h-full object-cover" sizes="(min-width: 768px) 25vw, 33vw" %}
+            <a href="{% url 'content:image_detail' photo.id %}" class="block aspect-square overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+               aria-label="{% blocktrans with n=forloop.counter total=photos|length %}Foto {{ n }} de {{ total }}{% endblocktrans %}">
+                {% include 'content/_thumbnail.html' with image=photo decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 768px) 25vw, 33vw" %}
             </a>
             {% endfor %}
         </div>
@@ -114,3 +124,6 @@
     {% endif %}
 </div>
 {% endblock %}
+
+{# La galería del lateral repetía las fotos de la propia página: la portada va a una columna. #}
+{% block sidebar %}{% endblock %}

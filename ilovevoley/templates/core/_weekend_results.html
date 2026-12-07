@@ -5,7 +5,7 @@
     <div class="space-y-3">
         {% for match in results %}
         <a href="{% url 'competitions:match_detail' match.id %}"
-           class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors">
+           class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
             <div class="flex items-center justify-between gap-2 text-xs text-muted">
                 <span class="font-medium">{{ match.match_date|date:"D d/m" }}{% if match.round_number %} · {% blocktrans with round=match.round_number %}Jornada {{ round }}{% endblocktrans %}{% endif %}</span>
                 {% if match.outcome == 'win' %}

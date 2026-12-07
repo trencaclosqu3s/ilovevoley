@@ -6,6 +6,7 @@ Parámetros:
 - sizes: atributo sizes del srcset (por defecto 100vw)
 - css_class: clases del <img>
 - alt: texto alternativo (por defecto el título de la imagen)
+- decorative: alt vacío cuando el enlace que la contiene ya la nombra
 - loading: lazy (por defecto) o eager
 - lightbox: si es true, añade el onclick del visor con la imagen a resolución completa
 
@@ -19,7 +20,7 @@ El <picture> usa display:contents para no alterar el layout previo del <img>.
     <source type="image/webp" srcset="{{ image.thumbnail_srcset }}" sizes="{{ sizes|default:'100vw' }}">
     {% endif %}
     <img src="{{ image.thumbnail_url }}"
-         alt="{{ alt|default:image.title }}"
+         alt="{% if not decorative %}{{ alt|default:image.title }}{% endif %}"
          loading="{{ loading|default:'lazy' }}"
          decoding="async"{% if css_class %} class="{{ css_class }}"{% endif %}{% if lightbox %} data-call="openLightbox" data-call-args='["{{ image.image.url|escapejs }}", "{{ image.title|escapejs }}", {{ image.id }}]'{% endif %}>
 </picture>

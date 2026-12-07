@@ -58,7 +58,7 @@
 <section aria-labelledby="offseason-last">
     <h2 id="offseason-last" class="font-display text-xl font-bold tracking-tight text-ink mb-3">{% trans "Último partido" %}</h2>
     <a href="{% url 'competitions:match_detail' match.id %}"
-       class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors">
+       class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
         <div class="flex items-center justify-between gap-2 text-xs text-muted">
             <span class="font-medium">{{ match.match_date|date:"D d/m/Y" }}</span>
             {% if match.outcome == 'win' %}
@@ -77,8 +77,9 @@
     {% if offseason.last_match_photos %}
     <div class="mt-3 grid grid-cols-3 gap-2">
         {% for photo in offseason.last_match_photos %}
-        <a href="{% url 'content:image_detail' photo.id %}" class="block aspect-square overflow-hidden rounded-xl">
-            {% include 'content/_thumbnail.html' with image=photo css_class="w-full h-full object-cover" sizes="(min-width: 768px) 25vw, 33vw" %}
+        <a href="{% url 'content:image_detail' photo.id %}" class="block aspect-square overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+           aria-label="{% blocktrans with n=forloop.counter total=offseason.last_match_photos|length %}Foto {{ n }} de {{ total }}{% endblocktrans %}">
+            {% include 'content/_thumbnail.html' with image=photo decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 768px) 25vw, 33vw" %}
         </a>
         {% endfor %}
     </div>
