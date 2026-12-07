@@ -1067,18 +1067,17 @@ def weekend_home(request):
     fotos recientes del club. Se llega por enlace (card del sidebar, pestaña
     inferior, shortcut PWA) o como portada si el tenant lo elige en `default_home`.
 
-    Sin equipos ni categorías seguidas no hay nada personalizado que mostrar, así
-    que se conserva el destino anterior del shortcut PWA: el calendario.
+    Sin equipos ni categorías seguidas se muestra el finde del club entero, con una
+    invitación a seguir a su equipo: si el club la tiene como portada, nadie
+    aterriza en una pantalla vacía ni en otra sección sin explicación.
     """
     from ilovevoley.competitions.services.weekend import (
         has_follow_preferences,
         weekend_overview,
     )
 
-    if not has_follow_preferences(request.user, request.tenant):
-        return redirect('competitions:calendar_view')
-
     overview = weekend_overview(request.user, request.tenant)
+    overview['club_wide'] = not has_follow_preferences(request.user, request.tenant)
     return render(request, 'core/weekend.html', overview)
 
 

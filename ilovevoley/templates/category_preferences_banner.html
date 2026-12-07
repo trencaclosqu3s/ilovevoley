@@ -1,4 +1,4 @@
-{% load i18n %}{% if user.is_authenticated and request.resolver_match.url_name != 'profile' and request.resolver_match.url_name != 'profile_edit' %}
+{% load i18n %}{% if user.is_authenticated and request.resolver_match.url_name != 'profile' and request.resolver_match.url_name != 'profile_edit' and request.resolver_match.url_name != 'weekend' %}
 {% if not preferred_categories and not has_preferred_categories %}
 <div id="category-preferences-banner" class="bg-gradient-to-r from-purple-100 to-yellow-100 dark:from-purple-900/30 dark:to-yellow-900/30 border-l-4 border-csj-purple dark:border-csj-purple-dark rounded-lg p-4 mb-6">
     <div class="flex items-start">

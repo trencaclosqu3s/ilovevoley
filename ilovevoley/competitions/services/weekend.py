@@ -54,16 +54,18 @@ def _match_filter_from_targets(teams, categories, organization) -> Q:
     """Q de partidos para objetivos de seguimiento ya resueltos.
 
     Regla (idéntica a ``UserMatchesFeed``): los equipos mandan; si no hay equipos, se
-    usan las categorías de interés del club más los amistosos del club.
+    usan las categorías de interés del club más los amistosos del club. Sin ninguna
+    de las dos, todos los partidos del club: «Este finde» puede ser la portada y quien
+    aún no sigue a nadie ve el finde del club entero.
     """
     if teams.exists():
         return Q(home_team__in=teams) | Q(away_team__in=teams)
 
+    team_filter = get_club_team_filter(organization)
     if categories.exists():
-        team_filter = get_club_team_filter(organization)
         return (Q(league__categories__in=categories) | Q(is_friendly=True)) & team_filter
 
-    return Q(pk__in=[])
+    return team_filter
 
 
 def _valid_follow_context(user, organization) -> bool:
@@ -89,7 +91,7 @@ def following_match_filter(user, organization) -> Q:
 
     - Equipos seguidos -> partidos donde juega alguno de ellos (local o visitante).
     - Sin equipos, categorías de interés -> ligas de esas categorías más amistosos del club.
-    - Sin preferencias -> ``Q(pk__in=[])`` (no casa nada).
+    - Sin preferencias -> partidos de los equipos del club.
     """
     if not _valid_follow_context(user, organization):
         return Q(pk__in=[])
@@ -142,8 +144,8 @@ def weekend_variant(now: datetime | None = None) -> str:
 def _upcoming_matches_queryset(user, organization, now: datetime | None = None) -> QuerySet[Match]:
     """QuerySet base no acotado para próximos partidos programados o en progreso.
 
-    Sin preferencias de seguimiento ``following_match_filter`` no casa nada, así que
-    no hace falta un guardia previo con su propia consulta.
+    Sin preferencias de seguimiento ``following_match_filter`` cae a los equipos del
+    club, así que no hace falta un guardia previo con su propia consulta.
     """
     current_now = _resolve_local_datetime(now)
     start_dt, end_dt = weekend_bounds(current_now)

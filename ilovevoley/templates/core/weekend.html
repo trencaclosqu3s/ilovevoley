@@ -22,6 +22,13 @@
         </a>
     </header>
 
+    {% if club_wide %}
+    <p class="-mt-4 text-sm text-muted">
+        {% trans "Estás viendo los partidos de todo el club." %}
+        <a href="{% url 'profile' %}?tab=avisos" class="font-semibold text-brand-text underline underline-offset-2">{% trans "Sigue a tu equipo para verlo primero" %}</a>
+    </p>
+    {% endif %}
+
     {% if variant == 'offseason' and has_content %}
     {% include 'core/_weekend_offseason.html' %}
     {% else %}

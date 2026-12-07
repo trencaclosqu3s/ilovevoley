@@ -111,13 +111,20 @@ class WeekendHomeViewTests(TestCase):
         self.assertNotIn(other_match, upcoming)
         self.assertNotIn(other_photo, photos)
 
-    def test_weekend_without_follow_preferences_redirects_to_calendar(self):
-        # Justificación: sin equipos ni categorías seguidas no hay nada personalizado
-        # que mostrar; el shortcut PWA conserva su destino anterior (calendario) en
-        # lugar de aterrizar en una pantalla vacía.
+    def test_weekend_without_follow_preferences_shows_club_weekend(self):
+        # Justificación: «Este finde» puede ser la portada del club; quien aún no sigue
+        # a nadie ve los partidos del club (y solo los de su club) con la invitación a
+        # seguir a su equipo, en vez de acabar en otra sección o en una pantalla vacía.
+        ours_match = self._match_in_weekend_window(self.ours, self.rival)
+        other_match = self._match_in_weekend_window(self.other_org_team, self.rival)
+
         response = self.client.get(reverse('weekend'), HTTP_HOST=HOST)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse('competitions:calendar_view'))
+
+        self.assertEqual(response.status_code, 200)
+        upcoming = list(response.context['upcoming'])
+        self.assertIn(ours_match, upcoming)
+        self.assertNotIn(other_match, upcoming)
+        self.assertContains(response, 'Sigue a tu equipo para verlo primero')
 
     def test_summary_variant_shows_results_before_next_weekend(self):
         # Justificación: el lunes la pantalla promete «Resumen del fin de semana»;
