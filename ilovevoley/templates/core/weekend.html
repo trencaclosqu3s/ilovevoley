@@ -9,7 +9,8 @@
         <div>
             <h1 class="font-display text-3xl font-bold tracking-tight text-ink">{% trans "Este finde" %}</h1>
             <p class="mt-1 text-sm text-muted">
-                {% if window_expanded and variant != 'summary' %}{% trans "Sin partidos este finde: lo que viene en los próximos 7 días" %}
+                {% if variant == 'offseason' %}{% trans "Fuera de temporada" %}
+                {% elif window_expanded and variant != 'summary' %}{% trans "Sin partidos este finde: lo que viene en los próximos 7 días" %}
                 {% elif variant == 'live' %}{% trans "Este fin de semana en juego" %}
                 {% elif variant == 'summary' %}{% trans "Resumen del fin de semana" %}
                 {% else %}{% trans "Lo que viene este fin de semana" %}{% endif %}
@@ -21,6 +22,9 @@
         </a>
     </header>
 
+    {% if variant == 'offseason' and has_content %}
+    {% include 'core/_weekend_offseason.html' %}
+    {% else %}
     {% if not has_content %}
     <section class="bg-surface rounded-3xl border border-line p-6 text-center">
         <p class="text-ink font-semibold">{% trans "Este finde no hay partidos ni fotos de los tuyos." %}</p>
@@ -96,6 +100,7 @@
             <a href="{% url 'content:image_gallery' %}" class="text-sm font-semibold text-brand-text hover:underline">{% trans "Ver galería completa" %}</a>
         </div>
     </section>
+    {% endif %}
     {% endif %}
 </div>
 {% endblock %}
