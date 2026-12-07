@@ -328,7 +328,11 @@ def weekend_overview(user, organization, now: datetime | None = None) -> dict[st
     """Vista agregada completa de la pantalla «Este finde».
 
     Devuelve un diccionario con exactamente las claves:
-    variant, has_content, upcoming_count, upcoming, results, photos, window_start, window_end.
+    variant, has_content, upcoming_count, upcoming, results, photos, window_start,
+    window_end, window_expanded.
+
+    ``window_expanded`` indica que el finde no tenía partidos y ``upcoming`` viene
+    de los próximos 7 días, para que la plantilla no lo rotule como «este finde».
     """
     current_now = _resolve_local_datetime(now)
     window_start, window_end = weekend_bounds(current_now)
@@ -342,6 +346,9 @@ def weekend_overview(user, organization, now: datetime | None = None) -> dict[st
         upcoming or results or _has_relevant_photos(user, organization, current_now)
     )
     upcoming_count = len(upcoming)
+    window_expanded = any(
+        not (window_start <= match.match_date <= window_end) for match in upcoming
+    )
 
     variant = weekend_variant(current_now)
     if variant == 'summary' and not results:
@@ -358,6 +365,7 @@ def weekend_overview(user, organization, now: datetime | None = None) -> dict[st
         'photos': photos,
         'window_start': window_start,
         'window_end': window_end,
+        'window_expanded': window_expanded,
     }
     _prime_entry_cache(user, organization, payload, current_now)
     return payload

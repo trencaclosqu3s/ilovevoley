@@ -1,4 +1,6 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -116,6 +118,31 @@ class WeekendHomeViewTests(TestCase):
         response = self.client.get(reverse('weekend'), HTTP_HOST=HOST)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse('competitions:calendar_view'))
+
+    def test_summary_variant_shows_results_before_next_weekend(self):
+        # Justificación: el lunes la pantalla promete «Resumen del fin de semana»;
+        # los resultados deben ir antes que la previa del finde siguiente.
+        tz = ZoneInfo('Europe/Madrid')
+        monday = datetime(2026, 10, 19, 10, 0, tzinfo=tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.ours])
+        Match.objects.create(
+            home_team=self.ours, away_team=self.rival, league=self.league,
+            match_date=datetime(2026, 10, 17, 18, 0, tzinfo=tz),
+            status='finished', home_score=3, away_score=1,
+        )
+        Match.objects.create(
+            home_team=self.ours, away_team=self.rival, league=self.league,
+            match_date=datetime(2026, 10, 24, 18, 0, tzinfo=tz), status='scheduled',
+        )
+
+        with patch('django.utils.timezone.now', return_value=monday):
+            response = self.client.get(reverse('weekend'), HTTP_HOST=HOST)
+
+        html = response.content.decode()
+        self.assertEqual(response.context['variant'], 'summary')
+        self.assertEqual(html.count('id="weekend-results"'), 1)
+        self.assertLess(html.index('id="weekend-results"'), html.index('id="weekend-upcoming"'))
 
     def test_weekend_entry_none_without_follow_preferences(self):
         # Justificación: producto «solo con preferencias y contenido»; sin seguimiento

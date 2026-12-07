@@ -337,6 +337,25 @@ class WeekendServicesDataTests(TestCase):
         self.assertTrue(overview['has_content'])
         self.assertIn(next_match, overview['upcoming'])
 
+    def test_weekend_overview_flags_window_expanded_beyond_weekend(self):
+        # Justificación: si el finde está vacío y la previa trae un partido de entre
+        # semana, la pantalla no puede rotularlo como «este fin de semana».
+        wednesday = datetime(2026, 10, 21, 10, 0, tzinfo=self.tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.team_senior_a])
+        self._match(
+            self.team_senior_a, self.team_external, self.league_senior,
+            datetime(2026, 10, 22, 18, 0, tzinfo=self.tz),
+        )
+
+        self.assertTrue(weekend_overview(self.user, self.org, now=wednesday)['window_expanded'])
+
+        self._match(
+            self.team_senior_a, self.team_external, self.league_senior,
+            datetime(2026, 10, 24, 18, 0, tzinfo=self.tz),
+        )
+        self.assertFalse(weekend_overview(self.user, self.org, now=wednesday)['window_expanded'])
+
     def test_weekend_overview_has_content_ignores_filler_photos(self):
         # Justificación: Protege la regla de negocio de has_content: las fotos de relleno
         # del club no activan has_content si no hay partidos ni fotos relevantes del usuario.
