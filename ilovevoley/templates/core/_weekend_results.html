@@ -7,7 +7,7 @@
         <a href="{% url 'competitions:match_detail' match.id %}"
            class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors">
             <div class="flex items-center justify-between gap-2 text-xs text-muted">
-                <span class="font-medium">{{ match.match_date|date:"D d/m" }}{% if match.round_number %} · J{{ match.round_number }}{% endif %}</span>
+                <span class="font-medium">{{ match.match_date|date:"D d/m" }}{% if match.round_number %} · {% blocktrans with round=match.round_number %}Jornada {{ round }}{% endblocktrans %}{% endif %}</span>
                 {% if match.outcome == 'win' %}
                 <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-bold text-green-800 dark:bg-green-900/40 dark:text-green-200">{% trans "Victoria" %}</span>
                 {% elif match.outcome == 'loss' %}

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n icons %}
 
-{% block title %}{% trans "Este finde" %} - I Love Voley{% endblock %}
+{% block title %}{% trans "Este finde" %} · {% if tenant %}{{ tenant.name }}{% else %}I Love Voley{% endif %}{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
@@ -22,12 +22,15 @@
         </a>
     </header>
 
-    {% if club_wide %}
     <p class="-mt-4 text-sm text-muted">
+        {% if club_wide %}
         {% trans "Estás viendo los partidos de todo el club." %}
         <a href="{% url 'profile' %}?tab=avisos" class="font-semibold text-brand-text underline underline-offset-2">{% trans "Sigue a tu equipo para verlo primero" %}</a>
+        {% else %}
+        {% trans "Según los equipos y categorías que sigues." %}
+        <a href="{% url 'profile' %}?tab=avisos" class="font-semibold text-brand-text underline underline-offset-2">{% trans "Cambiar" %}</a>
+        {% endif %}
     </p>
-    {% endif %}
 
     {% if variant == 'offseason' and has_content %}
     {% include 'core/_weekend_offseason.html' %}
@@ -67,16 +70,16 @@
                         <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800 dark:bg-red-900/40 dark:text-red-200">
                             <span class="h-1.5 w-1.5 rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true"></span>{% trans "En juego" %}
                         </span>
-                        {% elif match.round_number %}<span class="shrink-0 pt-1 text-xs text-muted">J{{ match.round_number }}</span>{% endif %}
+                        {% elif match.round_number %}<span class="shrink-0 pt-1 text-xs text-muted">{% blocktrans with round=match.round_number %}Jornada {{ round }}{% endblocktrans %}</span>{% endif %}
                     </div>
                     <div class="mt-2">{% include 'core/_weekend_teams.html' %}</div>
                     <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+                        {% if match.our_side == 'home' %}<span class="font-semibold text-ink">{% trans "En casa" %}</span>
+                        {% elif match.our_side == 'away' %}<span class="font-semibold text-ink">{% trans "Fuera" %}</span>{% endif %}
                         {% for category in match.league.categories.all %}
                         <span class="bg-tint px-2 py-1 rounded">{{ category.name }}</span>
                         {% endfor %}
-                        {% if match.venue or match.city %}
-                        <span class="inline-flex items-center gap-1">{% icon 'map-pin' 'w-3.5 h-3.5' %}{{ match.venue|default:"" }}{% if match.venue and match.city %} - {% endif %}{{ match.city|default:"" }}</span>
-                        {% endif %}
+                        <span class="inline-flex items-center gap-1">{% icon 'map-pin' 'w-3.5 h-3.5' %}{% if match.venue or match.city %}{{ match.venue|default:"" }}{% if match.venue and match.city %} - {% endif %}{{ match.city|default:"" }}{% else %}{% trans "Pabellón por confirmar" %}{% endif %}</span>
                     </div>
                 </a>
                 {% if match.our_side and match.is_live %}
