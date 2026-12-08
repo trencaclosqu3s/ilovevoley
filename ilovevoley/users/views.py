@@ -285,10 +285,12 @@ def get_calendar_token(request):
             'calendar_url': calendar_url,
             'token': token
         })
-    except Exception as e:
+    except Exception:
+        # El detalle va al log, no al cliente: str(e) puede filtrar internos.
+        logger.exception('Error generando el token de calendario')
         return JsonResponse({
             'success': False,
-            'error': str(e)
+            'error': _('No se ha podido generar el enlace del calendario.')
         }, status=500)
 
 
@@ -438,10 +440,12 @@ def regenerate_calendar_token(request):
             'calendar_url': calendar_url,
             'token': request.user.calendar_token
         })
-    except Exception as e:
+    except Exception:
+        # El detalle va al log, no al cliente: str(e) puede filtrar internos.
+        logger.exception('Error generando el token de calendario')
         return JsonResponse({
             'success': False,
-            'error': str(e)
+            'error': _('No se ha podido generar el enlace del calendario.')
         }, status=500)
 
 

@@ -55,7 +55,7 @@ def normalize_season_name(raw):
     """
     if raw is None:
         return None
-    match = re.match(r'^(\d{4})\s*[-/ ]\s*(\d{2}|\d{4})$', str(raw).strip())
+    match = re.match(r'^(\d{4})(?:\s*[-/]\s*|\s+)(\d{2}|\d{4})$', str(raw).strip())
     if not match:
         return None
     start = int(match.group(1))

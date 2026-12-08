@@ -14555,3 +14555,7 @@ msgid ""
 msgstr ""
 "Arguments amb nom en JSON vàlid, per exemple {\"delay\": 2.0}. Han de "
 "coincidir amb la signatura de la tasca."
+
+#: ilovevoley/users/views.py
+msgid "No se ha podido generar el enlace del calendario."
+msgstr "No s'ha pogut generar l'enllaç del calendari."
