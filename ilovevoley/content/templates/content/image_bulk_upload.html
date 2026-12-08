@@ -349,12 +349,12 @@ function handleFiles(files) {
         const hasValidType = validTypes.includes(file.type);
         
         if (!hasValidType && !hasValidExtension) {
-            errors.push(`${escapeHtml(file.name)} {% trans "no es una imagen válida" as js_msg %}{{ js_msg|escapejs }}`);
+            errors.push(`${file.name} {% trans "no es una imagen válida" as js_msg %}{{ js_msg|escapejs }}`);
             return;
         }
         
         if (file.size > 25 * 1024 * 1024) {
-            errors.push(`${escapeHtml(file.name)} {% trans "es demasiado grande (máx 25MB)" as js_msg %}{{ js_msg|escapejs }}`);
+            errors.push(`${file.name} {% trans "es demasiado grande (máx 25MB)" as js_msg %}{{ js_msg|escapejs }}`);
             return;
         }
         
