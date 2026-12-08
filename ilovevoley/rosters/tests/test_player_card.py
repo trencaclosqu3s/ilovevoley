@@ -1,25 +1,21 @@
 import tempfile
 from datetime import timedelta
-from io import BytesIO
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
-from PIL import Image as PILImage
 
-from ilovevoley.competitions.models import League, Match
+from ilovevoley.competitions.models import Match
 from ilovevoley.content.models import Image
 from ilovevoley.competitions.services.lineups import store_match_lineups
 from ilovevoley.core import narrative
-from ilovevoley.core.models import Category, Organization, Season
+from ilovevoley.core.models import Season
 from ilovevoley.rosters.models import CardNarrative, Person, PlayerRole
 from ilovevoley.rosters.player_card import (
-    card_highlight,
     card_narrative_facts,
     card_photo_allowed,
     narrated_highlight,
@@ -27,86 +23,10 @@ from ilovevoley.rosters.player_card import (
     season_facts,
 )
 from ilovevoley.rosters.tasks import redact_pending_card_narratives_task
-from ilovevoley.teams.models import Club, Team
 from ilovevoley.teams.tests.helpers import identity_of
 from ilovevoley.users.models import Membership
 
-JERSEY = 7
-
-
-def _png():
-    buffer = BytesIO()
-    PILImage.new('RGB', (4, 4)).save(buffer, 'PNG')
-    return buffer.getvalue()
-
-
-def _entry(position, number, sub=None):
-    return {'position': position, 'number': number, 'sub': {'number': sub} if sub else None}
-
-
-def _lineup(with_player=True, sub_for=None):
-    """Seis en pista: con ``with_player`` el #7 es titular; con ``sub_for`` entra por ese dorsal."""
-    numbers = [JERSEY, 2, 3, 4, 5, 6] if with_player else [1, 2, 3, 4, 5, 6]
-    return [
-        _entry(pos, n, sub=JERSEY if n == sub_for else None)
-        for pos, n in zip(('I', 'II', 'III', 'IV', 'V', 'VI'), numbers)
-    ]
-
-
-class PlayerCardTestBase(TestCase):
-    def setUp(self):
-        cache.clear()
-        self.club = Club.objects.create(official_name='Club Test', federation_id='CLUB-T')
-        self.org = Organization.objects.create(
-            slug='testclub', name='Test Club', club=self.club,
-            club_team_names={'1': 'Test Club'}, is_active=True,
-        )
-        category = Category.objects.create(name='Cadete', is_active=True)
-        self.team = Team.objects.create(
-            name='Test Club Cadete', category=category, club=self.club, federation_id='TEAM-1', is_active=True,
-        )
-        self.rival = Team.objects.create(
-            name='Rival Cadete', category=category,
-            club=Club.objects.create(official_name='Rival', federation_id='CLUB-R'),
-            federation_id='TEAM-2', is_active=True,
-        )
-        self.season = Season.objects.resolve('2025-26')
-        self.league = League.objects.create(
-            name='Liga Cadete', federation_id='LEAGUE-T', season=self.season,
-            is_active=True, visibility_type='main', is_our_team_related=True,
-        )
-        self.person = Person.objects.create(first_name='Marc', last_name='Ferrer', birth_year=2011)
-        self.person.organizations.add(self.org)
-        PlayerRole.objects.create(
-            person=self.person, identity=identity_of(self.team), season=self.season,
-            jersey_number=JERSEY, position='setter', is_active=True,
-        )
-        self.round = 0
-
-    def play(self, sets):
-        """Partido en casa con acta. ``sets`` = [(nuestros, suyos, alineación), ...]."""
-        self.round += 1
-        won = sum(ours > theirs for ours, theirs, _ in sets)
-        match = Match.objects.create(
-            league=self.league, home_team=self.team, away_team=self.rival, round_number=self.round,
-            match_date=timezone.now() - timedelta(days=30 - self.round), status='finished',
-            home_score=won, away_score=len(sets) - won,
-        )
-        store_match_lineups(match, {
-            'home_team': self.team.name, 'away_team': self.rival.name,
-            'home_convocados': [f'{JERSEY} Marc Ferrer'], 'away_convocados': [],
-            'sets': [
-                {'title': f'Set {i}', 'teams': [
-                    {'name': self.team.name, 'points': ours, 'lineup': lineup},
-                    {'name': self.rival.name, 'points': theirs, 'lineup': _lineup(False)},
-                ]}
-                for i, (ours, theirs, lineup) in enumerate(sets, 1)
-            ],
-        })
-        return match
-
-    def highlight(self):
-        return card_highlight(self.person, [self.team], self.season)
+from ilovevoley.rosters.tests.helpers import JERSEY, PlayerCardTestBase, _lineup, _png
 
 
 class PlayerCardProfileTests(PlayerCardTestBase):
@@ -369,18 +289,50 @@ class CardNarrativeViewTests(CardNarrativeTestBase):
         with translation.override('es'):
             self.assertEqual(narrated_highlight(self.highlight(), self.person, self.season)['text'], rules_text)
 
-    def test_la_vista_del_cromo_pinta_el_texto_redactado(self):
+    def test_person_card_renders_narrated_text_in_png(self):
+        """Evita que la vista del cromo deje de pintar el texto redactado en CardNarrative."""
+        from io import BytesIO
+        from PIL import Image as PILImage
+
         self.make_talisman()
-        self.narrative_row()
-        user = get_user_model().objects.create_user(username='padre', password='pass')
-        Membership.objects.create(user=user, organization=self.org, is_approved=True)
-        user.children.add(self.person)
-        self.client.force_login(user)
+        parent = get_user_model().objects.create_user(username='padre_cromo', password='pass')
+        Membership.objects.create(user=parent, organization=self.org, is_approved=True)
+        parent.children.add(self.person)
+        self.client.force_login(parent)
+        url = reverse('rosters:person_card', args=[self.person.id])
 
-        with mock.patch('ilovevoley.rosters.views.render_player_card', return_value=_png()) as render:
-            self.client.get(reverse('rosters:person_card', args=[self.person.id]), HTTP_HOST='testclub.ilovevoley.es')
+        def highlight_pixels():
+            response = self.client.get(
+                url, HTTP_HOST='testclub.ilovevoley.es', HTTP_ACCEPT_LANGUAGE='es',
+            )
+            self.assertEqual(response['Content-Type'], 'image/png')
+            self.assertTrue(response.content.startswith(b'\x89PNG'))
+            # El fondo lleva dither aleatorio; localizamos la banda blanca sólida más alta
+            # de la mitad inferior (caja del perfil) para no acoplarnos a coordenadas fijas.
+            img = PILImage.open(BytesIO(response.content)).convert('RGB')
+            w, h = img.size
+            runs, start = [], None
+            for y in range(h // 2, h):
+                is_band = sum(img.getpixel((x, y)) == (255, 255, 255) for x in range(0, w, 10)) > w // 20
+                if is_band and start is None:
+                    start = y
+                elif not is_band and start is not None:
+                    runs.append((y - start, start, y - 1))
+                    start = None
+            if start is not None:
+                runs.append((h - start, start, h - 1))
+            self.assertTrue(runs)
+            _, top, bottom = max(runs)
+            top, bottom = top + 16, bottom - 16
+            white_cols = [x for x in range(w) if img.getpixel((x, top)) == (255, 255, 255)]
+            left, right = min(white_cols) + 16, max(white_cols) - 16
+            return img.crop((left, top, right, bottom)).tobytes()
 
-        self.assertEqual(render.call_args.kwargs['highlight']['text'], 'Marc es el talismán.')
+        rules_pixels = highlight_pixels()
+        self.assertEqual(rules_pixels, highlight_pixels())
+
+        self.narrative_row(text='{nombre} marca el ritmo en los finales apretados.')
+        self.assertNotEqual(highlight_pixels(), rules_pixels)
 
 
 @override_settings(LLM_NARRATIVE_ENABLED=True, LLM_NARRATIVE_API_KEY='k')

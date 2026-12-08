@@ -15,7 +15,8 @@
         var svg = button.querySelector('svg');
         if (svg) svg.classList.toggle('fill-current', favorited);
         var counter = button.querySelector('.image-favorite-count');
-        if (counter) counter.textContent = count;
+        // Un 0 es ruido sobre la foto: el contador solo aparece cuando hay favoritas.
+        if (counter) counter.textContent = count > 0 ? count : '';
     }
 
     function toggle(button) {

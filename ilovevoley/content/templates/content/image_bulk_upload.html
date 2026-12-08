@@ -469,7 +469,7 @@ async function displayPreviewsOptimized() {
             <div class="aspect-square rounded-lg overflow-hidden bg-tint flex items-center justify-center">
                 <i class="fas fa-spinner fa-spin text-muted"></i>
             </div>
-            <p class="text-xs text-muted mt-1 truncate" title="${file.name}">${file.name}</p>
+            <p class="text-xs text-muted mt-1 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
         `;
         imagesGrid.appendChild(previewDiv);
         
@@ -482,7 +482,7 @@ async function displayPreviewsOptimized() {
                 previewDiv.innerHTML = `
                     <div class="aspect-square rounded-lg overflow-hidden bg-tint">
                         <img src="${dataUrl}" 
-                             alt="${file.name}" 
+                             alt="${escapeHtml(file.name)}" 
                              class="w-full h-full object-cover"
                              loading="lazy">
                     </div>
@@ -493,7 +493,7 @@ async function displayPreviewsOptimized() {
                             <i class="fas fa-trash mr-1"></i>{% trans "Eliminar" as js_msg %}{{ js_msg|escapejs }}
                         </button>
                     </div>
-                    <p class="text-xs text-muted mt-1 truncate" title="${file.name}">${file.name}</p>
+                    <p class="text-xs text-muted mt-1 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
                 `;
             } catch (error) {
                 console.error('Error procesando preview:', error);
@@ -501,11 +501,19 @@ async function displayPreviewsOptimized() {
                     <div class="aspect-square rounded-lg overflow-hidden bg-tint flex items-center justify-center">
                         <i class="fas fa-exclamation-triangle text-red-400"></i>
                     </div>
-                    <p class="text-xs text-red-600 dark:text-red-400 mt-1 truncate" title="${file.name}">{% trans "Error" as js_msg %}{{ js_msg|escapejs }}</p>
+                    <p class="text-xs text-red-600 dark:text-red-400 mt-1 truncate" title="${escapeHtml(file.name)}">{% trans "Error" as js_msg %}{{ js_msg|escapejs }}</p>
                 `;
             }
         }, i * 50); // Delay de 50ms entre cada imagen para no bloquear la UI
     }
+}
+
+// Nombres de fichero y textos de opciones van a innerHTML: sin escapar, un
+// fichero llamado `<img onerror=…>.jpg` inyectaría HTML.
+function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value;
+    return div.innerHTML.replace(/"/g, '&quot;');
 }
 
 function getContextBaseTitle(index) {
@@ -560,7 +568,7 @@ function createIndividualFieldsOptimized() {
             <div class="flex items-start gap-3">
                 <div class="flex-shrink-0 w-12 h-12 bg-tint rounded overflow-hidden">
                     <img src="${URL.createObjectURL(file)}" 
-                         alt="${file.name}" 
+                         alt="${escapeHtml(file.name)}" 
                          class="w-full h-full object-cover"
                          loading="lazy">
                 </div>
@@ -571,7 +579,7 @@ function createIndividualFieldsOptimized() {
                         </label>
                         <input type="text" 
                                name="title_${index}" 
-                               value="${defaultTitle}"
+                               value="${escapeHtml(defaultTitle)}"
                                placeholder="{% trans "Título de la imagen" as js_msg %}{{ js_msg|escapejs }}"
                                class="w-full px-2 py-1 text-sm border border-line rounded focus:ring-1 focus:ring-accent focus:border-transparent">
                     </div>

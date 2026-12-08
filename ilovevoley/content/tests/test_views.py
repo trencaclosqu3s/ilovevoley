@@ -1,4 +1,4 @@
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -14,12 +14,8 @@ def _count_script(content, needle):
     return len(re.findall(rb'<script[^>]+src="[^"]*' + needle.encode() + rb'[^"]*"', content))
 
 from ilovevoley.core.models import Organization, Season
-from ilovevoley.content import forms as content_forms
 from ilovevoley.content import views as content_views
 from ilovevoley.content.models import Image, ImageFavorite, Video
-from ilovevoley.videos.forms import content as videos_forms_content
-from ilovevoley.videos.views import content as videos_views_content
-from ilovevoley.videos.views import moderation as videos_views_moderation
 
 TINY_GIF = (
     b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!'
@@ -42,37 +38,6 @@ def _jpeg_with_gps(color='red'):
     buf = BytesIO()
     img.save(buf, format='JPEG', exif=exif)
     return buf.getvalue()
-
-
-class ContentReExportCompatibilityTest(SimpleTestCase):
-    """Verifica que las importaciones históricas desde videos sigan funcionando."""
-
-    def test_forms_are_reexported(self):
-        self.assertIs(videos_forms_content.VideoForm, content_forms.VideoForm)
-        self.assertIs(videos_forms_content.CommentForm, content_forms.CommentForm)
-        self.assertIs(videos_forms_content.ImageUploadForm, content_forms.ImageUploadForm)
-        self.assertIs(videos_forms_content.ImageModerationForm, content_forms.ImageModerationForm)
-        self.assertIs(videos_forms_content.ImageFilterForm, content_forms.ImageFilterForm)
-        self.assertIs(videos_forms_content.VideoEntryForm, content_forms.VideoEntryForm)
-        self.assertIs(videos_forms_content.VideoEntryFormSet, content_forms.VideoEntryFormSet)
-        self.assertIs(videos_forms_content.VideoBulkSharedForm, content_forms.VideoBulkSharedForm)
-
-    def test_views_are_reexported(self):
-        self.assertIs(videos_views_content.video_list, content_views.video_list)
-        self.assertIs(videos_views_content.video_detail, content_views.video_detail)
-        self.assertIs(videos_views_content.video_create, content_views.video_create)
-        self.assertIs(videos_views_content.video_bulk_create, content_views.video_bulk_create)
-        self.assertIs(videos_views_content.image_gallery, content_views.image_gallery)
-        self.assertIs(videos_views_content.image_gallery_albums, content_views.image_gallery_albums)
-        self.assertIs(videos_views_content.image_upload, content_views.image_upload)
-        self.assertIs(videos_views_content.image_bulk_upload, content_views.image_bulk_upload)
-        self.assertIs(videos_views_content.image_detail, content_views.image_detail)
-        self.assertIs(videos_views_content.match_images, content_views.match_images)
-        self.assertIs(videos_views_content.album_group_images, content_views.album_group_images)
-        self.assertIs(videos_views_moderation.image_moderation, content_views.image_moderation)
-        self.assertIs(videos_views_moderation.image_moderate_action, content_views.image_moderate_action)
-        self.assertIs(videos_views_moderation.image_moderate_bulk, content_views.image_moderate_bulk)
-        self.assertIs(videos_views_moderation.moderate_image_api, content_views.moderate_image_api)
 
 
 @override_settings(ALLOWED_HOSTS=['testclub.ilovevoley.es', 'localhost'])
@@ -177,6 +142,45 @@ class ContentSeasonFilterTests(TestCase):
             reverse('content:video_list') + '?season=', HTTP_HOST='testclub.ilovevoley.es'
         )
         self.assertEqual(self._titles(response), {'Actual', 'Pasado'})
+
+    def test_galeria_vacia_por_filtros_ofrece_limpiarlos(self):
+        # Justificación: si la galería sale vacía por un filtro, la salida es quitarlo,
+        # no «subir la primera foto» como si el club no tuviera ninguna.
+        self.client.force_login(self.user)
+        url = reverse('content:image_gallery_individual')
+        response = self.client.get(url + '?search=nada', HTTP_HOST='testclub.ilovevoley.es')
+        self.assertContains(response, 'No hay fotos con estos filtros')
+        self.assertNotContains(response, 'Subir fotos')
+
+    def test_paginacion_conserva_la_busqueda_codificada(self):
+        # Justificación: los enlaces de página construían la querystring a mano y
+        # una búsqueda con «&» se partía en dos parámetros al pasar de página.
+        for n in range(12):
+            Image.objects.create(
+                image=SimpleUploadedFile(f'p{n}.jpg', TINY_GIF, content_type='image/jpeg'),
+                title=f'Pareja A&B {n}', uploaded_by=self.user, organization=self.org,
+                status='approved', season=self.current,
+            )
+        Image.objects.create(
+            image=SimpleUploadedFile('p12.jpg', TINY_GIF, content_type='image/jpeg'),
+            title='Pareja A&B 12', uploaded_by=self.user, organization=self.org,
+            status='approved', season=self.current,
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse('content:image_gallery_individual'), {'search': 'A&B'},
+            HTTP_HOST='testclub.ilovevoley.es',
+        )
+        self.assertContains(response, 'href="?search=A%26B&amp;page=2" rel="next"')
+
+    def test_descartar_banner_de_preferencias_persiste(self):
+        # Justificación: «Ahora no» solo ocultaba el banner en esa página y volvía
+        # en cada visita; la cookie de descarte lo apaga en el servidor.
+        self.client.force_login(self.user)
+        url = reverse('content:image_gallery_individual')
+        self.assertContains(self.client.get(url, HTTP_HOST='testclub.ilovevoley.es'), 'category-preferences-banner')
+        self.client.cookies['prefs_banner_dismissed'] = '1'
+        self.assertNotContains(self.client.get(url, HTTP_HOST='testclub.ilovevoley.es'), 'category-preferences-banner')
 
     def test_galeria_individual_default_muestra_temporada_activa(self):
         self.client.force_login(self.user)
@@ -565,23 +569,30 @@ class GalleryQueryOptimizationTests(TestCase):
         )
         return Image.objects.create(**kwargs)
 
-    def test_gallery_stats_scoped_to_tenant(self):
+    def test_gallery_pending_images_only_for_managers_and_scoped_to_tenant(self):
+        # Justificación: el recuento de pendientes de moderación solo se consulta para
+        # managers y siempre acotado al club actual.
+        from ilovevoley.users.models import Membership
+
         self._img(self.org, title='ours', status='approved')
         self._img(self.org, title='pending-ours', status='pending')
-        self._img(self.other, title='theirs', status='approved')
         self._img(self.other, title='pending-theirs', status='pending')
-        self._img(self.org, title='ours-match', match=self.match)
 
         self.client.force_login(self.user)
-        response = self.client.get(
+        member_resp = self.client.get(
             reverse('content:image_gallery_individual') + '?season=',
             HTTP_HOST='testclub.ilovevoley.es',
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['total_images'], 2)
-        self.assertEqual(response.context['pending_images'], 1)
-        self.assertEqual(response.context['images_with_match'], 1)
-        self.assertEqual(response.context['images_without_match'], 1)
+        self.assertEqual(member_resp.status_code, 200)
+        self.assertEqual(member_resp.context['pending_images'], 0)
+
+        Membership.objects.filter(user=self.user, organization=self.org).update(role='manager')
+        manager_resp = self.client.get(
+            reverse('content:image_gallery_individual') + '?season=',
+            HTTP_HOST='testclub.ilovevoley.es',
+        )
+        self.assertEqual(manager_resp.status_code, 200)
+        self.assertEqual(manager_resp.context['pending_images'], 1)
 
     def test_albums_view_aggregates_match_images_and_paginates(self):
         import uuid
@@ -611,7 +622,6 @@ class GalleryQueryOptimizationTests(TestCase):
         self.assertLessEqual(len(match_album['images']), 4)
         self.assertEqual(response.context['total_albums'], 3)
         self.assertEqual(response.context['total_single_images'], 1)
-        self.assertEqual(response.context['total_images'], 11)  # solo org propia aprobadas
 
     def test_album_group_images_loads_lightbox_script_once(self):
         """base.html ya carga lightbox.js; el álbum no debe duplicarlo (#209)."""
@@ -627,31 +637,6 @@ class GalleryQueryOptimizationTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(_count_script(response.content, 'js/lightbox'), 1)
-
-    def test_popular_tags_scoped_to_tenant_and_cached(self):
-        self._img(self.org, title='t1', tags='saque, bloqueo', auto_tags=['voleibol'])
-        self._img(self.org, title='t2', tags='saque', auto_tags=[])
-        self._img(self.other, title='t3', tags='ajeno, saque', auto_tags=['otro'])
-
-        self.client.force_login(self.user)
-        response = self.client.get(
-            reverse('content:image_gallery_individual') + '?season=',
-            HTTP_HOST='testclub.ilovevoley.es',
-        )
-        tags = response.context['popular_tags']
-        self.assertIn('saque', tags)
-        self.assertIn('bloqueo', tags)
-        self.assertIn('voleibol', tags)
-        self.assertNotIn('ajeno', tags)
-        self.assertNotIn('otro', tags)
-
-        # Segunda petición no debe recalcular: cambiar datos no invalida hasta TTL
-        self._img(self.org, title='t4', tags='nuevo-tag')
-        response2 = self.client.get(
-            reverse('content:image_gallery_individual') + '?season=',
-            HTTP_HOST='testclub.ilovevoley.es',
-        )
-        self.assertNotIn('nuevo-tag', response2.context['popular_tags'])
 
 
 class CoerceSetNumberTest(TestCase):

@@ -1,4 +1,4 @@
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import timedelta
 import logging
 import uuid
@@ -60,8 +60,6 @@ from .thumbnails import schedule_thumbnail_generation
 
 logger = logging.getLogger(__name__)
 
-POPULAR_TAGS_CACHE_TTL = 3600
-
 
 def _coerce_set_number(raw):
     """Convierte el valor de un formulario a un set válido (>=1) o None."""
@@ -72,42 +70,11 @@ def _coerce_set_number(raw):
     return value if value >= 1 else None
 
 
-def get_popular_tags(organization, limit=15):
-    """Top tags for suggestions; cached per tenant to avoid scanning images each request."""
-    cache_key = f'gallery:popular_tags:{organization.pk}'
-
-    def _compute():
-        qs = Image.objects.filter(organization=organization, status='approved')
-        manual_tags = []
-        for tags in qs.exclude(tags='').values_list('tags', flat=True):
-            manual_tags.extend(
-                [tag.strip().lower() for tag in tags.split(',') if tag.strip()]
-            )
-        auto_tags = []
-        for auto in qs.exclude(auto_tags=[]).values_list('auto_tags', flat=True):
-            if isinstance(auto, list):
-                auto_tags.extend([tag.lower() for tag in auto])
-        all_tags = manual_tags + auto_tags
-        if not all_tags:
-            return []
-        return [tag for tag, _count in Counter(all_tags).most_common(limit)]
-
-    return cache.get_or_set(cache_key, _compute, POPULAR_TAGS_CACHE_TTL)
-
-
-def gallery_image_stats(organization):
-    """Approved/pending/match counts scoped to the current tenant."""
-    stats = Image.objects.filter(organization=organization).aggregate(
-        total_images=Count('pk', filter=Q(status='approved')),
-        pending_images=Count('pk', filter=Q(status='pending')),
-        images_with_match=Count(
-            'pk', filter=Q(status='approved', match__isnull=False)
-        ),
-        images_without_match=Count(
-            'pk', filter=Q(status='approved', match__isnull=True)
-        ),
-    )
-    return stats
+def _pending_images_count(request):
+    """Pendientes de moderación del club, solo para managers (evita la consulta a socios)."""
+    if not user_is_tenant_manager(request.user, request.tenant):
+        return 0
+    return Image.objects.filter(organization=request.tenant, status='pending').count()
 
 
 def _covers_by(images_qs, field, ids, *, prefetch=(), user=None):
@@ -439,6 +406,22 @@ def video_detail(request, video_id):
     })
 
 
+# Parámetros que no son un filtro elegido por el usuario: navegar o ver todo no vacía la galería.
+_NON_FILTER_PARAMS = {'page', 'show_all'}
+
+
+def gallery_paging_context(request, page_obj):
+    """Paginación acotada y si hay filtros activos (decide el texto del estado vacío)."""
+    return {
+        'page_range': page_obj.paginator.get_elided_page_range(
+            page_obj.number, on_each_side=1, on_ends=1,
+        ),
+        'has_active_filters': any(
+            value for key, value in request.GET.items() if key not in _NON_FILTER_PARAMS
+        ),
+    }
+
+
 @tenant_access_required()
 def image_gallery(request):
     """Vista de galería de imágenes con filtros"""
@@ -534,24 +517,18 @@ def image_gallery(request):
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    stats = gallery_image_stats(request.tenant)
-    popular_tags = get_popular_tags(request.tenant)
-
     context = {
         'page_obj': page_obj,
         'filter_form': filter_form,
         'seasons': Season.objects.all(),
         'selected_season': selected_season,
-        'total_images': stats['total_images'],
-        'pending_images': stats['pending_images'],
-        'images_with_match': stats['images_with_match'],
-        'images_without_match': stats['images_without_match'],
-        'popular_tags': popular_tags,
-        'current_filters': request.GET.dict(),
+        'pending_images': _pending_images_count(request),
         'show_all': show_all,
         'has_preferences': request.user.has_preferred_categories(request.tenant),
         'view_mode': 'individual',
         'tagged_person': tagged_person,
+        'active_season': season_filter,
+        **gallery_paging_context(request, page_obj),
     }
 
     return render(request, 'content/image_gallery.html', context)
@@ -639,23 +616,19 @@ def image_gallery_albums(request):
     page_obj, total_albums, total_single_images = build_album_gallery_page(
         images, request.GET.get('page'), user=request.user
     )
-    stats = gallery_image_stats(request.tenant)
-    popular_tags = get_popular_tags(request.tenant)
-
     context = {
         'page_obj': page_obj,
         'filter_form': filter_form,
         'seasons': Season.objects.all(),
         'selected_season': selected_season,
-        'total_images': stats['total_images'],
-        'pending_images': stats['pending_images'],
+        'pending_images': _pending_images_count(request),
         'total_albums': total_albums,
         'total_single_images': total_single_images,
-        'popular_tags': popular_tags,
-        'current_filters': request.GET.dict(),
         'show_all': show_all,
         'has_preferences': request.user.has_preferred_categories(request.tenant),
         'view_mode': 'albums',
+        'active_season': season_filter,
+        **gallery_paging_context(request, page_obj),
     }
 
     return render(request, 'content/image_gallery.html', context)

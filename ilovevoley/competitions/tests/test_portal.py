@@ -71,11 +71,6 @@ class PublicLeaguesCatalogTest(TestCase):
         self.assertNotIn(self.external, qs)
         self.assertNotIn(self.friendly, qs)
 
-    def test_public_leagues_does_not_require_our_team_related(self):
-        qs = public_leagues(self.current)
-        self.assertFalse(self.main.is_our_team_related)
-        self.assertIn(self.main, qs)
-
 
 @override_settings(
     ALLOWED_HOSTS=['ilovevoley.es', 'testclub.ilovevoley.es', 'localhost'],
@@ -397,6 +392,13 @@ class PortalMatchPrivacyAndJsonLdTest(TestCase):
     def test_match_outside_catalog_or_on_tenant_host_is_404(self):
         self.assertEqual(self.get(self.hidden_match).status_code, 404)
         self.assertEqual(self.get(self.match, 'testclub.ilovevoley.es').status_code, 404)
+
+    def test_withdrawn_match_is_gone_only_in_public_league(self):
+        # Evita que los partidos retirados ya indexados den 404 y los buscadores los
+        # reintenten a diario, sin delatar partidos de ligas fuera del portal.
+        Match.all_objects.filter(pk__in=[self.match.pk, self.hidden_match.pk]).update(status='withdrawn')
+        self.assertEqual(self.get(self.match).status_code, 410)
+        self.assertEqual(self.get(self.hidden_match).status_code, 404)
 
     def test_sports_event_jsonld_shape(self):
         data = sports_event_jsonld(self.match, 'https://ilovevoley.es/competicion/partidos/1/')

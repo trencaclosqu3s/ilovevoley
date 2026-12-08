@@ -20,6 +20,10 @@ RELEVANT_PHOTOS_DAYS = 7
 # La navegación consulta el resumen en cada render: se cachea por (usuario, club, día)
 # unos minutos para no repetir el cálculo en cada página.
 ENTRY_CACHE_TTL = 300
+# Sin previa y sin resultados en este margen, «Este finde» pasa a modo fuera de
+# temporada: un parón de 10 días en plena liga no cuenta, un verano sí.
+OFFSEASON_DAYS = 21
+SEASON_SUMMARY_LIMIT = 4
 _CACHE_MISSING = object()
 
 
@@ -50,16 +54,18 @@ def _match_filter_from_targets(teams, categories, organization) -> Q:
     """Q de partidos para objetivos de seguimiento ya resueltos.
 
     Regla (idéntica a ``UserMatchesFeed``): los equipos mandan; si no hay equipos, se
-    usan las categorías de interés del club más los amistosos del club.
+    usan las categorías de interés del club más los amistosos del club. Sin ninguna
+    de las dos, todos los partidos del club: «Este finde» puede ser la portada y quien
+    aún no sigue a nadie ve el finde del club entero.
     """
     if teams.exists():
         return Q(home_team__in=teams) | Q(away_team__in=teams)
 
+    team_filter = get_club_team_filter(organization)
     if categories.exists():
-        team_filter = get_club_team_filter(organization)
         return (Q(league__categories__in=categories) | Q(is_friendly=True)) & team_filter
 
-    return Q(pk__in=[])
+    return team_filter
 
 
 def _valid_follow_context(user, organization) -> bool:
@@ -85,7 +91,7 @@ def following_match_filter(user, organization) -> Q:
 
     - Equipos seguidos -> partidos donde juega alguno de ellos (local o visitante).
     - Sin equipos, categorías de interés -> ligas de esas categorías más amistosos del club.
-    - Sin preferencias -> ``Q(pk__in=[])`` (no casa nada).
+    - Sin preferencias -> partidos de los equipos del club.
     """
     if not _valid_follow_context(user, organization):
         return Q(pk__in=[])
@@ -138,8 +144,8 @@ def weekend_variant(now: datetime | None = None) -> str:
 def _upcoming_matches_queryset(user, organization, now: datetime | None = None) -> QuerySet[Match]:
     """QuerySet base no acotado para próximos partidos programados o en progreso.
 
-    Sin preferencias de seguimiento ``following_match_filter`` no casa nada, así que
-    no hace falta un guardia previo con su propia consulta.
+    Sin preferencias de seguimiento ``following_match_filter`` cae a los equipos del
+    club, así que no hace falta un guardia previo con su propia consulta.
     """
     current_now = _resolve_local_datetime(now)
     start_dt, end_dt = weekend_bounds(current_now)
@@ -307,14 +313,18 @@ def _entry_cache_key(user, organization, now: datetime) -> str:
 def _prime_entry_cache(user, organization, payload: dict[str, Any], now: datetime) -> None:
     """Deja cacheado el resumen ligero para que la navegación no lo recalcule.
 
-    Solo debería llamarse para usuarios con preferencias de seguimiento (la vista de
-    /finde/ ya lo garantiza antes de calcular el overview): sembrar aquí la caché
-    evita pagar dos veces el mismo trabajo en esa página.
+    Si el usuario no tiene preferencias en el club, cachea ``None`` (igual que
+    ``weekend_entry``) para que visitar ``/finde/`` en modo club entero no active la
+    pestaña ni el card del sidebar fuera de ella.
     """
     if organization is None or user is None or not getattr(user, 'is_authenticated', False):
         return
+    cache_key = _entry_cache_key(user, organization, now)
+    if not has_follow_preferences(user, organization):
+        cache.set(cache_key, None, ENTRY_CACHE_TTL)
+        return
     cache.set(
-        _entry_cache_key(user, organization, now),
+        cache_key,
         {
             'has_content': payload['has_content'],
             'variant': payload['variant'],
@@ -324,11 +334,186 @@ def _prime_entry_cache(user, organization, payload: dict[str, Any], now: datetim
     )
 
 
+def _mark_our_side(matches, user, organization, *, followed_ids=None) -> None:
+    """Anota en cada partido qué lado es «de los tuyos» y, si terminó, si se ganó.
+
+    ``our_side`` es 'home', 'away' o None: primero un equipo seguido y, si no, un
+    equipo del club (FK ``Team.club``). Los equipos casados solo por nombre
+    (``club_team_names``, datos históricos sin club) quedan sin lado y sin marca.
+    ``outcome`` es 'win', 'loss' o None (sin marcador o sin lado propio).
+    """
+    if followed_ids is None:
+        teams, _categories = _follow_targets(user, organization)
+        followed_ids = set(teams.values_list('pk', flat=True))
+    club_id = organization.club_id
+
+    def followed(team):
+        return team is not None and team.pk in followed_ids
+
+    def from_club(team):
+        return team is not None and club_id is not None and team.club_id == club_id
+
+    for match in matches:
+        # En un derbi del club manda el equipo seguido, no el lado local.
+        if followed(match.home_team):
+            match.our_side = 'home'
+        elif followed(match.away_team):
+            match.our_side = 'away'
+        elif from_club(match.home_team):
+            match.our_side = 'home'
+        elif from_club(match.away_team):
+            match.our_side = 'away'
+        else:
+            match.our_side = None
+
+        match.outcome = None
+        if match.our_side and match.home_score is not None and match.away_score is not None:
+            ours, theirs = (
+                (match.home_score, match.away_score) if match.our_side == 'home'
+                else (match.away_score, match.home_score)
+            )
+            if ours != theirs:
+                match.outcome = 'win' if ours > theirs else 'loss'
+
+
+def _has_results_since(user, organization, now: datetime, days: int) -> bool:
+    return Match.objects.filter(
+        following_match_filter(user, organization),
+        status='finished',
+        match_date__gte=now - timedelta(days=days),
+        match_date__lte=now,
+    ).exists()
+
+
+def _offseason_overview(user, organization, now: datetime) -> dict[str, Any]:
+    """Bloques de la portada fuera de temporada (variante 'offseason').
+
+    - ``next_match``: primer partido programado de los tuyos, sin límite de fecha
+      («Vuelve el…»); None si la temporada nueva aún no tiene calendario.
+    - ``season`` y ``season_rows``: balance V-D por equipo propio en la última
+      temporada con partidos terminados de los tuyos.
+    - ``wrappeds``: por cada ficha vinculada (tú o tus hijos/as), ``{person, wrappeds}``
+      con sus Wrapped de esa temporada, uno por modalidad.
+    - ``last_match`` y ``last_match_photos``: fotos aprobadas del último partido jugado.
+    """
+    from ilovevoley.rosters.models import Person, PlayerRole, SeasonWrapped
+
+    follow_q = following_match_filter(user, organization)
+    next_match = Match.objects.filter(
+        follow_q, status='scheduled', match_date__gte=now,
+    ).select_related('home_team', 'away_team', 'league').prefetch_related(
+        'league__categories'
+    ).order_by('match_date').first()
+
+    finished = Match.objects.filter(
+        follow_q, status='finished', match_date__lte=now,
+    ).distinct()
+    last_match = finished.select_related(
+        'home_team', 'away_team', 'league__season'
+    ).order_by('-match_date').first()
+
+    season = last_match.league.season if last_match and last_match.league_id else None
+    featured = [match for match in (next_match, last_match) if match is not None]
+    followed_ids = None
+    if season is not None or featured:
+        teams, _categories = _follow_targets(user, organization)
+        followed_ids = set(teams.values_list('pk', flat=True))
+
+    season_rows = []
+    if season is not None:
+        club_id = organization.club_id
+
+        def counts_for_balance(team):
+            if team is None:
+                return False
+            if followed_ids:
+                return team.pk in followed_ids
+            return club_id is not None and team.club_id == club_id
+
+        season_matches = list(
+            finished.filter(league__season=season).select_related('home_team', 'away_team')
+        )
+        by_team = {}
+        for match in season_matches:
+            sides = (
+                (match.home_team, match.home_score, match.away_score),
+                (match.away_team, match.away_score, match.home_score),
+            )
+            for team, ours, theirs in sides:
+                if not counts_for_balance(team):
+                    continue
+                row = by_team.setdefault(team.pk, {'team': team, 'wins': 0, 'losses': 0})
+                if ours is not None and theirs is not None and ours != theirs:
+                    if ours > theirs:
+                        row['wins'] += 1
+                    else:
+                        row['losses'] += 1
+        season_rows = sorted(
+            by_team.values(), key=lambda r: (-(r['wins'] + r['losses']), r['team'].name)
+        )[:SEASON_SUMMARY_LIMIT]
+
+    wrappeds = []
+    if season is not None:
+        tenant_roles = PlayerRole.objects.for_tenant(organization).filter(season=season)
+        people = Person.objects.filter(
+            Q(user=user) | Q(parents=user),
+            player_roles__in=tenant_roles,
+        ).distinct()
+        # Agrupado por persona: el cromo es uno por ficha y el Wrapped uno por modalidad.
+        for wrapped in (
+            SeasonWrapped.objects.filter(person__in=people, season=season)
+            .select_related('person').order_by('person__first_name', 'person_id', 'modality')
+        ):
+            if not wrappeds or wrappeds[-1]['person'].pk != wrapped.person_id:
+                wrappeds.append({'person': wrapped.person, 'wrappeds': []})
+            wrappeds[-1]['wrappeds'].append(wrapped)
+
+    last_match_photos = []
+    if last_match is not None:
+        last_match_photos = list(
+            Image.objects.filter(organization=organization, status='approved', match=last_match)
+            .order_by('-upload_date')[:PHOTOS_LIMIT]
+        )
+    if featured:
+        _mark_our_side(featured, user, organization, followed_ids=followed_ids)
+
+    return {
+        'next_match': next_match,
+        'season': season,
+        'season_rows': season_rows,
+        'wrappeds': wrappeds,
+        'last_match': last_match,
+        'last_match_photos': last_match_photos,
+    }
+
+
+def _attach_live_state(matches) -> None:
+    """Marcador del marcador de grada (#578) en ``match.live_state`` si está visible.
+
+    Es la misma caché que lee la ficha del partido; la portada no se refresca sola,
+    así que muestra el marcador del momento en que se abrió.
+    """
+    from ilovevoley.competitions.scoreboard_api import live_state_key
+
+    live = [match for match in matches if match.is_live_window]
+    states = cache.get_many([live_state_key(match.pk) for match in live]) if live else {}
+    for match in matches:
+        state = states.get(live_state_key(match.pk))
+        match.live_state = state if state and state.get('visible') else None
+
+
 def weekend_overview(user, organization, now: datetime | None = None) -> dict[str, Any]:
     """Vista agregada completa de la pantalla «Este finde».
 
     Devuelve un diccionario con exactamente las claves:
-    variant, has_content, upcoming_count, upcoming, results, photos, window_start, window_end.
+    variant, has_content, upcoming_count, offseason, upcoming, results, photos,
+    window_start, window_end, window_expanded.
+
+    Sin previa ni resultados en ``OFFSEASON_DAYS`` la variante es 'offseason' y
+    ``offseason`` trae sus bloques (ver ``_offseason_overview``); si no, es None.
+
+    ``window_expanded`` indica que el finde no tenía partidos y ``upcoming`` viene
+    de los próximos 7 días, para que la plantilla no lo rotule como «este finde».
     """
     current_now = _resolve_local_datetime(now)
     window_start, window_end = weekend_bounds(current_now)
@@ -336,12 +521,17 @@ def weekend_overview(user, organization, now: datetime | None = None) -> dict[st
     upcoming = list(upcoming_matches(user, organization, now=current_now))
     results = list(recent_results(user, organization, now=current_now))
     photos = recent_photos(user, organization, limit=PHOTOS_LIMIT)
+    _mark_our_side(upcoming + results, user, organization)
+    _attach_live_state(upcoming)
 
     # El relleno de fotos no cuenta para has_content; solo las relevantes y recientes.
     has_content = bool(
         upcoming or results or _has_relevant_photos(user, organization, current_now)
     )
     upcoming_count = len(upcoming)
+    window_expanded = any(
+        not (window_start <= match.match_date <= window_end) for match in upcoming
+    )
 
     variant = weekend_variant(current_now)
     if variant == 'summary' and not results:
@@ -349,15 +539,25 @@ def weekend_overview(user, organization, now: datetime | None = None) -> dict[st
         # para mostrar la previa del fin de semana entrante (o su estado vacío).
         variant = 'upcoming'
 
+    offseason = None
+    if not upcoming and not _has_results_since(user, organization, current_now, OFFSEASON_DAYS):
+        offseason = _offseason_overview(user, organization, current_now)
+        variant = 'offseason'
+        # Misma regla que ``weekend_entry``: hay portada si los tuyos ya jugaron o
+        # tienen partido programado.
+        has_content = bool(offseason['next_match'] or offseason['last_match'])
+
     payload = {
         'variant': variant,
         'has_content': has_content,
         'upcoming_count': upcoming_count,
+        'offseason': offseason,
         'upcoming': upcoming,
         'results': results,
         'photos': photos,
         'window_start': window_start,
         'window_end': window_end,
+        'window_expanded': window_expanded,
     }
     _prime_entry_cache(user, organization, payload, current_now)
     return payload
@@ -397,10 +597,21 @@ def weekend_entry(user, organization, now: datetime | None = None) -> dict[str, 
         # En lunes sin resultados, degradamos a previa
         variant = 'upcoming'
 
+    has_content = bool(
+        upcoming_count or has_results or _has_relevant_photos(user, organization, current_now)
+    )
+    if not upcoming_count and not _has_results_since(user, organization, current_now, OFFSEASON_DAYS):
+        # Fuera de temporada la portada resume la última temporada: hay contenido si
+        # los tuyos han jugado alguna vez o ya tienen partido programado.
+        variant = 'offseason'
+        has_content = Match.objects.filter(
+            following_match_filter(user, organization),
+            Q(status='finished', match_date__lte=current_now)
+            | Q(status='scheduled', match_date__gte=current_now),
+        ).exists()
+
     payload = {
-        'has_content': bool(
-            upcoming_count or has_results or _has_relevant_photos(user, organization, current_now)
-        ),
+        'has_content': has_content,
         'variant': variant,
         'upcoming_count': upcoming_count,
     }

@@ -1,157 +1,60 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 
-{% block title %}{% trans "Galería de Imágenes" %}{% endblock %}
+{% block title %}{% trans "Fotos" %} · {% if tenant %}{{ tenant.name }}{% else %}I Love Voley{% endif %}{% endblock %}
 
 {% block extra_js %}
 <script src="{% static 'js/auto_filters.js' %}"></script>
 {% endblock %}
 
 {% block content %}
-{% if tagged_person %}
-<div class="bg-surface rounded-3xl border border-line p-4 mb-4 sm:mb-6 flex items-center justify-between gap-4">
-    <div>
-        <p class="text-xs uppercase tracking-wide text-muted">{% trans "Fotos de" %}</p>
-        <h2 class="text-xl font-bold text-ink">{{ tagged_person.full_name }}</h2>
-    </div>
-    <a href="{% url 'content:image_gallery_individual' %}" class="text-sm text-brand-text hover:text-purple-700 whitespace-nowrap">
-        <i class="fas fa-times mr-1"></i>{% trans "Quitar filtro" %}
-    </a>
-</div>
-{% endif %}
-<div class="bg-surface rounded-3xl border border-line p-3 sm:p-4 lg:p-6 mb-4 sm:mb-6 relative z-30">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
-        <div class="flex-1 min-w-0 w-full sm:w-auto">
-            <h1 class="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-bold text-ink">{% trans "Galería de Imágenes" %}</h1>
-            <p class="text-xs sm:text-sm text-muted mt-1">
+<header class="mb-4 sm:mb-6 space-y-3">
+    <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">{% trans "Fotos" %}</h1>
+            <p class="mt-1 text-sm text-muted">
                 {% if view_mode == 'albums' %}
-                {% blocktrans count counter=total_albums %}{{ counter }} álbum • {{ total_single_images }} imágenes individuales{% plural %}{{ counter }} álbumes • {{ total_single_images }} imágenes individuales{% endblocktrans %}{% if pending_images > 0 %}
-                • {% blocktrans count counter=pending_images %}{{ counter }} pendiente de moderación{% plural %}{{ counter }} pendientes de moderación{% endblocktrans %}{% endif %}
+                {% blocktrans count counter=total_albums %}{{ counter }} álbum{% plural %}{{ counter }} álbumes{% endblocktrans %}{% if total_single_images %} · {% blocktrans count counter=total_single_images %}{{ counter }} foto suelta{% plural %}{{ counter }} fotos sueltas{% endblocktrans %}{% endif %}
                 {% else %}
-                {% blocktrans count counter=total_images %}{{ counter }} imagen total{% plural %}{{ counter }} imágenes totales{% endblocktrans %}{% if pending_images > 0 %} • {% blocktrans count counter=pending_images %}{{ counter }} pendiente de moderación{% plural %}{{ counter }} pendientes de moderación{% endblocktrans %}{% endif %}
+                {% blocktrans count counter=page_obj.paginator.count %}{{ counter }} foto{% plural %}{{ counter }} fotos{% endblocktrans %}
                 {% endif %}
+                · {% if active_season %}{% blocktrans with season=active_season.name %}Temporada {{ season }}{% endblocktrans %}{% else %}{% trans "Todas las temporadas" %}{% endif %}
+                {% if is_tenant_manager and pending_images > 0 %}· {% blocktrans count counter=pending_images %}{{ counter }} pendiente de moderación{% plural %}{{ counter }} pendientes de moderación{% endblocktrans %}{% endif %}
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <!-- Toggle de vista -->
-            <div class="flex bg-tint rounded-lg p-1 w-full sm:w-auto flex-shrink-0">
-                <a href="{% url 'content:image_gallery' %}"
-                    class="flex-1 sm:flex-none justify-center px-3 py-1.5 text-sm font-medium rounded-md transition-colors text-center
- {% if view_mode == 'albums' %}bg-surface text-brand-text shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
-                    <svg class="w-4 h-4 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
-                        </path>
-                    </svg>
-                    {% trans "Álbumes" %}
-                </a>
-                <a href="{% url 'content:image_gallery_individual' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
-                    class="flex-1 sm:flex-none justify-center px-3 py-1.5 text-sm font-medium rounded-md transition-colors text-center
- {% if view_mode != 'albums' %}bg-surface text-brand-text shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
-                    <svg class="w-4 h-4 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
-                        </path>
-                    </svg>
-                    {% trans "Individual" %}
-                </a>
-            </div>
-
-            <!-- Botón de filtros (solo móvil) -->
-            <button data-call="toggleFilters"
-                class="lg:hidden flex-1 sm:flex-none flex items-center justify-center px-3 py-2 bg-csj-purple-dark text-white rounded-full text-sm font-medium hover:opacity-90 transition touch-manipulation">
-                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
-                    </path>
-                </svg>
-                <span>{% trans "Filtros" %}</span>
-                <span id="activeFiltersCount"
-                    class="ml-1 hidden px-1.5 py-0.5 bg-surface text-brand-text rounded-full text-xs font-bold"></span>
+        <!-- Menú desplegable de subida -->
+        <div class="relative shrink-0 z-40">
+            <button type="button" id="upload-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="upload-menu"
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-csj-purple-dark px-4 text-sm font-semibold text-white hover:opacity-90 transition touch-manipulation">
+                {% icon 'plus' 'w-4 h-4' %}{% trans "Subir" %}
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
-
-            <!-- Menú desplegable de subida -->
-            <div class="relative flex-1 sm:flex-none z-40">
-                <button id="upload-menu-btn"
-                    aria-label="{% trans "Subir Imagen" %}"
-                    class="w-full justify-center bg-csj-purple-dark text-white px-3 sm:px-4 py-2 rounded-full hover:opacity-90 transition text-sm flex items-center whitespace-nowrap">
-                    <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    <span class="hidden sm:inline">{% trans "Subir Imagen" %}</span>
-                    <span class="sm:hidden">{% trans "Subir" %}</span>
-                    <svg class="w-3 h-3 ml-1 sm:ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-
-                <div id="upload-menu"
-                    class="hidden absolute mt-2 w-64 rounded-2xl shadow-lg shadow-black/5 bg-surface border border-line z-50">
-                    <div class="py-1 min-w-full">
-                        <a href="{% url 'content:image_upload' %}"
-                            class="block px-4 py-2 text-sm text-ink hover:bg-tint whitespace-nowrap">
-                            <svg class="w-4 h-4 mr-2 text-csj-purple inline" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                </path>
-                            </svg>
-                            {% trans "Subir una imagen" %}
-                        </a>
-                        <a href="{% url 'content:image_bulk_upload' %}"
-                            class="block px-4 py-2 text-sm text-ink hover:bg-tint whitespace-nowrap">
-                            <svg class="w-4 h-4 mr-2 text-csj-purple inline" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
-                                </path>
-                            </svg>
-                            {% trans "Subir múltiples imágenes" %}
-                        </a>
-                    </div>
+            <div id="upload-menu"
+                class="hidden absolute right-0 mt-2 w-64 rounded-2xl shadow-lg shadow-black/5 bg-surface border border-line z-50">
+                <div class="py-1 min-w-full">
+                    <a href="{% url 'content:image_upload' %}" class="flex min-h-[44px] items-center gap-2 px-4 text-sm text-ink hover:bg-tint whitespace-nowrap">
+                        {% icon 'image' 'w-4 h-4 text-brand-text' %}{% trans "Subir una imagen" %}
+                    </a>
+                    <a href="{% url 'content:image_bulk_upload' %}" class="flex min-h-[44px] items-center gap-2 px-4 text-sm text-ink hover:bg-tint whitespace-nowrap">
+                        {% icon 'camera' 'w-4 h-4 text-brand-text' %}{% trans "Subir múltiples imágenes" %}
+                    </a>
                 </div>
             </div>
-
             <script nonce="{{ csp_nonce }}">
                 // Menú desplegable de subida
                 document.addEventListener('DOMContentLoaded', function () {
                     const menuBtn = document.getElementById('upload-menu-btn');
                     const menu = document.getElementById('upload-menu');
 
-                    function positionDropdown() {
-                        if (menu.classList.contains('hidden')) return;
-
-                        const viewportWidth = window.innerWidth;
-
-                        // En móvil, alinear al lado derecho del botón para evitar overflow
-                        if (viewportWidth < 640) {
-                            menu.style.left = 'auto';
-                            menu.style.right = '0';
-                            menu.style.transform = 'none';
-                            menu.style.width = 'auto';
-                            menu.style.minWidth = '200px';
-                            menu.style.maxWidth = 'calc(100vw - 1rem)';
-                        } else {
-                            // En desktop, centrar debajo del botón
-                            menu.style.left = '50%';
-                            menu.style.right = 'auto';
-                            menu.style.transform = 'translateX(-50%)';
-                            menu.style.width = '16rem'; // w-64
-                        }
+                    function setOpen(open) {
+                        menu.classList.toggle('hidden', !open);
+                        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
                     }
 
                     menuBtn.addEventListener('click', function (e) {
                         e.stopPropagation();
-                        menu.classList.toggle('hidden');
-
-                        // Reposicionar después de mostrar
-                        if (!menu.classList.contains('hidden')) {
-                            // Usar requestAnimationFrame para mejor rendimiento
-                            requestAnimationFrame(() => {
-                                positionDropdown();
-                            });
-                        }
+                        setOpen(menu.classList.contains('hidden'));
                     });
 
                     // Evitar que toques o clics dentro del menú se propaguen a las cards inferiores
@@ -162,35 +65,87 @@
                         e.stopPropagation();
                     });
 
-                    // Reposicionar al redimensionar ventana
-                    window.addEventListener('resize', positionDropdown);
-
                     // Cerrar al hacer clic fuera
                     document.addEventListener('click', function (e) {
                         if (!menu.contains(e.target) && !menuBtn.contains(e.target)) {
-                            menu.classList.add('hidden');
+                            setOpen(false);
+                        }
+                    });
+
+                    // Esc cierra y devuelve el foco al botón
+                    document.addEventListener('keydown', function (e) {
+                        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+                            setOpen(false);
+                            menuBtn.focus();
                         }
                     });
                 });
             </script>
         </div>
     </div>
-</div>
+
+    {% if tagged_person %}
+    <p class="flex flex-wrap items-center gap-2 text-sm text-ink">
+        <span class="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-tint pl-3 font-semibold text-brand-text">
+            {% blocktrans with name=tagged_person.full_name %}Fotos de {{ name }}{% endblocktrans %}
+            <a href="{% url 'content:image_gallery_individual' %}{% querystring person=None page=None %}"
+               class="inline-flex h-11 w-11 items-center justify-center rounded-full -my-1 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+               aria-label="{% trans "Quitar filtro" %}">{% icon 'x' 'w-4 h-4' %}</a>
+        </span>
+    </p>
+    {% endif %}
+
+    <div class="flex items-center gap-2">
+        <!-- Vista: por partido o todas -->
+        <nav aria-label="{% trans "Vista de la galería" %}" class="flex flex-1 sm:flex-none rounded-full bg-tint p-1">
+            <a href="{% url 'content:image_gallery' %}{% querystring page=None person=None %}"
+               {% if view_mode == 'albums' %}aria-current="page"{% endif %}
+               class="flex flex-1 sm:flex-none min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 sm:px-4 text-sm font-semibold transition-colors {% if view_mode == 'albums' %}bg-surface text-brand-text{% else %}text-muted hover:text-ink{% endif %}">
+                {% icon 'calendar' 'w-4 h-4' %}{% trans "Por partido" %}
+            </a>
+            <a href="{% url 'content:image_gallery_individual' %}{% querystring page=None %}"
+               {% if view_mode != 'albums' %}aria-current="page"{% endif %}
+               class="flex flex-1 sm:flex-none min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 sm:px-4 text-sm font-semibold transition-colors {% if view_mode != 'albums' %}bg-surface text-brand-text{% else %}text-muted hover:text-ink{% endif %}">
+                {% icon 'image' 'w-4 h-4' %}{% trans "Todas" %}
+            </a>
+        </nav>
+
+        <!-- Filtros (en escritorio el panel siempre está a la vista) -->
+        <button type="button" data-call="toggleFilters" aria-expanded="false" aria-controls="filtersSection" id="filters-toggle"
+            class="lg:hidden inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-tint px-4 text-sm font-semibold text-brand-text touch-manipulation">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+            <span>{% trans "Filtros" %}</span>
+            <span id="activeFiltersCount" class="hidden min-w-[1.25rem] rounded-full bg-csj-purple-dark px-1.5 text-xs font-bold text-white"></span>
+        </button>
+    </div>
+
+    {% if has_preferences and not show_all and not filter_form.category.value %}
+    <p class="text-xs text-muted">
+        {% trans "Mostrando solo tus categorías preferidas." %}
+        <a href="{% querystring show_all=1 page=None %}" class="py-3.5 font-semibold text-brand-text underline underline-offset-2">{% trans "Ver todas" %}</a>
+    </p>
+    {% elif show_all %}
+    <p class="text-xs text-muted">
+        {% trans "Mostrando todas las categorías." %}
+        <a href="{% querystring show_all=None page=None %}" class="py-3.5 font-semibold text-brand-text underline underline-offset-2">{% trans "Filtrar por preferencias" %}</a>
+    </p>
+    {% endif %}
+</header>
 
 <!-- Filtros con aplicación automática -->
-<div id="filtersSection" class="bg-surface rounded-[20px] border border-line p-3 sm:p-4 mb-4 sm:mb-6 hidden lg:block">
-    <div class="bg-tint rounded-lg p-3 sm:p-4">
+<div id="filtersSection" class="bg-surface rounded-[20px] border border-line p-4 mb-4 sm:mb-6 hidden lg:block">
+    <div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 sm:gap-4">
             <div>
-                {{ filter_form.search.label_tag }}
-                <input type="text" name="search" id="id_search" value="{{ filter_form.search.value|default:'' }}"
+                <label for="id_search" class="block text-sm font-medium text-ink mb-1">{% trans "Buscar" %}</label>
+                <input type="search" enterkeyhint="search" name="search" id="id_search" value="{{ filter_form.search.value|default:'' }}"
                     placeholder="{% trans "Buscar por título, descripción o etiquetas..." %}"
-                    class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
+                    class="auto-filter w-full min-h-[44px] px-3 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
             </div>
             <div>
-                {{ filter_form.category.label_tag }}
+                <label for="id_category" class="block text-sm font-medium text-ink mb-1">{% trans "Categoría" %}</label>
                 <select name="category" id="id_category"
-                    class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
+                    class="auto-filter w-full min-h-[44px] px-3 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
                     <option value="">{% trans "Todas las categorías" %}</option>
                     {% for cat in filter_form.fields.category.queryset %}
                     <option value="{{ cat.id }}" {% if filter_form.category.value == cat.id|stringformat:"s" %}selected{% endif %}>
@@ -202,7 +157,7 @@
             <div>
                 <label for="id_season" class="block text-sm font-medium text-ink mb-1">{% trans "Temporada" %}</label>
                 <select name="season" id="id_season"
-                    class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
+                    class="auto-filter w-full min-h-[44px] px-3 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
                     <option value="">{% trans "Todas las temporadas" %}</option>
                     {% for season in seasons %}
                     <option value="{{ season.id }}" {% if selected_season == season.id|stringformat:"s" %}selected{% endif %}>
@@ -213,9 +168,9 @@
             </div>
             {% if is_tenant_manager %}
             <div>
-                {{ filter_form.status.label_tag }}
+                <label for="id_status" class="block text-sm font-medium text-ink mb-1">{% trans "Estado" %}</label>
                 <select name="status" id="id_status"
-                    class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
+                    class="auto-filter w-full min-h-[44px] px-3 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
                     <option value="">{% trans "Todos los estados" %}</option>
                     {% for status_choice in filter_form.fields.status.choices %}
                     {% if status_choice.0 %}
@@ -228,66 +183,34 @@
             </div>
             {% endif %}
             <div class="flex items-end">
-                <a href="{% url 'content:image_gallery' %}"
-                    class="bg-tint hover:opacity-80 text-ink px-4 py-2 rounded-full font-medium transition w-full text-center">
+                <a href="{{ request.path }}"
+                    class="inline-flex min-h-[44px] items-center justify-center bg-tint hover:opacity-80 text-ink px-4 rounded-full font-medium transition w-full">
                     {% trans "Limpiar filtros" %}
                 </a>
             </div>
         </div>
 
-        <!-- Banner de preferencias -->
-        {% if has_preferences and not show_all and not filter_form.category.value %}
-        <div class="mt-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-3 flex items-center justify-between">
-            <div class="flex items-center text-sm text-blue-800 dark:text-blue-200">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                <span>{% trans "Mostrando solo tus categorías preferidas" %}</span>
-            </div>
-            <a href="?show_all=1" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800">
-                {% trans "Ver todas" %}
-            </a>
-        </div>
-        {% elif show_all %}
-        <div class="mt-4 bg-tint border border-line rounded-lg p-3 flex items-center justify-between">
-            <div class="flex items-center text-sm text-ink">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
-                    </path>
-                </svg>
-                <span>{% trans "Mostrando todas las categorías" %}</span>
-            </div>
-            <a href="?" class="text-sm font-medium text-brand-text hover:opacity-80">
-                {% trans "Filtrar por preferencias" %}
-            </a>
-        </div>
-        {% endif %}
     </div>
 </div>
 
 <!-- Grid de Imágenes -->
-<div class="bg-surface rounded-[20px] border border-line p-3 sm:p-4 lg:p-6">
+<div>
     {% if page_obj %}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 w-full">
+    <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 w-full">
         {% for item in page_obj %}
         {% if view_mode == 'albums' %}
         {% if item.type == 'album' %}
         <!-- Álbum de partido -->
-        <div class="bg-surface rounded-[20px] border border-line overflow-hidden hover:-translate-y-0.5 hover:border-accent transition duration-200 cursor-pointer w-full"
-            data-href="{% url 'content:match_images' item.match.id %}">
+        <a href="{% url 'content:match_images' item.match.id %}" class="block bg-surface rounded-[20px] border border-line overflow-hidden hover:-translate-y-0.5 hover:border-accent transition duration-200 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
             <div class="aspect-square relative overflow-hidden">
                 <!-- Mostrar hasta 4 miniaturas en grid 2x2 -->
                 <div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-0.5 absolute inset-0">
                     {% for image in item.images|slice:":4" %}
                     <div class="relative overflow-hidden">
-                        {% include 'content/_thumbnail.html' with image=image css_class="w-full h-full object-cover" sizes="(min-width: 1280px) 12vw, (min-width: 1024px) 16vw, (min-width: 640px) 25vw, 50vw" %}
+                        {% include 'content/_thumbnail.html' with image=image decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 1280px) 12vw, (min-width: 1024px) 16vw, (min-width: 640px) 25vw, 50vw" %}
                         {% if forloop.last and item.image_count > 4 %}
-                        <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center">
-                            <span class="text-white text-xl sm:text-2xl font-bold">+{{ item.image_count|add:"-4" }}</span>
+                        <div class="absolute inset-0 bg-black/60 flex items-center justify-center" aria-hidden="true">
+                            <span class="font-display text-xl sm:text-2xl font-bold text-white tabular-nums">+{{ item.image_count|add:"-4" }}</span>
                         </div>
                         {% endif %}
                     </div>
@@ -295,53 +218,29 @@
                 </div>
 
                 <!-- Badge de álbum -->
-                <div
-                    class="absolute top-2 left-2 bg-csj-purple-dark text-white px-2 py-1 rounded-full text-xs font-semibold z-20">
-                    <i class="fas fa-images mr-1"></i>{{ item.image_count }}
+                <div aria-hidden="true"
+                    class="absolute top-2 left-2 z-20 inline-flex items-center rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white tabular-nums">
+                    {% icon 'image' 'w-3.5 h-3.5 mr-1' %}{{ item.image_count }}
                 </div>
             </div>
 
-            <div class="p-3 sm:p-4">
-                <h3 class="font-semibold text-ink mb-2 truncate text-sm sm:text-base">
-                    {{ item.match.home_team_display }} vs {{ item.match.away_team_display }}
-                </h3>
-
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-calendar-alt mr-1"></i>
-                    {{ item.match.match_date|date:"d/m/Y" }}
-                    {% if item.match.venue %}
-                    <br><i class="fas fa-map-marker-alt mr-1"></i>{{ item.match.venue }}
-                    {% endif %}
-                </div>
-
-                {% if item.match.league %}
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-trophy mr-1"></i>
-                    <span
-                        class="inline-block bg-tint text-brand-text px-1.5 py-0.5 rounded text-xs">
-                        {{ item.match.league.name }}
-                    </span>
-                </div>
-                {% endif %}
-
-                <div class="text-xs text-muted">
-                    <i class="fas fa-images mr-1"></i>{{ item.image_count }} imagen{{ item.image_count|pluralize:"es" }}
-                </div>
+            <div class="p-3">
+                <h2 class="line-clamp-2 break-words text-sm sm:text-base font-semibold text-ink">{{ item.match.home_team_display }} vs {{ item.match.away_team_display }}</h2>
+                <p class="mt-1 truncate text-xs text-muted">{{ item.match.match_date|date:"j/n/Y" }}{% if item.match.league %} · {{ item.match.league.name }}{% endif %}</p>
             </div>
-        </div>
+        </a>
         {% elif item.type == 'album_group' %}
         <!-- Álbum de grupo (sin partido) -->
-        <div class="bg-surface rounded-[20px] border border-line overflow-hidden hover:-translate-y-0.5 hover:border-accent transition duration-200 cursor-pointer w-full"
-            data-href="{% url 'content:album_group_images' item.album_group_id %}">
+        <a href="{% url 'content:album_group_images' item.album_group_id %}" class="block bg-surface rounded-[20px] border border-line overflow-hidden hover:-translate-y-0.5 hover:border-accent transition duration-200 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
             <div class="aspect-square relative overflow-hidden">
                 <!-- Mostrar hasta 4 miniaturas en grid 2x2 -->
                 <div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-0.5 absolute inset-0">
                     {% for image in item.images|slice:":4" %}
                     <div class="relative overflow-hidden">
-                        {% include 'content/_thumbnail.html' with image=image css_class="w-full h-full object-cover" sizes="(min-width: 1280px) 12vw, (min-width: 1024px) 16vw, (min-width: 640px) 25vw, 50vw" %}
+                        {% include 'content/_thumbnail.html' with image=image decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 1280px) 12vw, (min-width: 1024px) 16vw, (min-width: 640px) 25vw, 50vw" %}
                         {% if forloop.last and item.image_count > 4 %}
-                        <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center">
-                            <span class="text-white text-xl sm:text-2xl font-bold">+{{ item.image_count|add:"-4" }}</span>
+                        <div class="absolute inset-0 bg-black/60 flex items-center justify-center" aria-hidden="true">
+                            <span class="font-display text-xl sm:text-2xl font-bold text-white tabular-nums">+{{ item.image_count|add:"-4" }}</span>
                         </div>
                         {% endif %}
                     </div>
@@ -349,56 +248,26 @@
                 </div>
 
                 <!-- Badge de álbum -->
-                <div
-                    class="absolute top-2 left-2 bg-csj-purple-dark text-white px-2 py-1 rounded-full text-xs font-semibold z-20">
-                    <i class="fas fa-images mr-1"></i>{{ item.image_count }}
+                <div aria-hidden="true"
+                    class="absolute top-2 left-2 z-20 inline-flex items-center rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white tabular-nums">
+                    {% icon 'image' 'w-3.5 h-3.5 mr-1' %}{{ item.image_count }}
                 </div>
             </div>
 
-            <div class="p-3 sm:p-4">
-                <h3 class="font-semibold text-ink mb-2 truncate text-sm sm:text-base">
-                    <i class="fas fa-images mr-1"></i>{{ item.album_name }}
-                </h3>
-
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-calendar-alt mr-1"></i>
-                    {{ item.upload_date|date:"d/m/Y" }}
-                </div>
-
-                {% if item.images.0.categories.exists %}
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-tag mr-1"></i>
-                    {% for category in item.images.0.categories.all|slice:":2" %}
-                    <span
-                        class="inline-block bg-tint text-brand-text px-1.5 py-0.5 rounded text-xs mr-1">
-                        {{ category.name }}
-                    </span>
-                    {% endfor %}
-                    {% if item.images.0.categories.count > 2 %}
-                    <span class="text-muted">...</span>
-                    {% endif %}
-                </div>
-                {% endif %}
-
-                {% if item.images.0.image_type %}
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-image mr-1"></i>
-                    <span class="inline-block bg-tint text-ink px-1.5 py-0.5 rounded text-xs">
-                        {{ item.images.0.get_image_type_display }}
-                    </span>
-                </div>
-                {% endif %}
-
-                <div class="text-xs text-muted">
-                    <i class="fas fa-images mr-1"></i>{{ item.image_count }} imagen{{ item.image_count|pluralize:"es" }}
-                </div>
+            <div class="p-3">
+                <h2 class="line-clamp-2 break-words text-sm sm:text-base font-semibold text-ink">{{ item.album_name }}</h2>
+                <p class="mt-1 truncate text-xs text-muted">{{ item.upload_date|date:"j/n/Y" }}</p>
             </div>
-        </div>
+        </a>
         {% else %}
         <!-- Imagen individual sin partido -->
         <div class="bg-surface rounded-[20px] border border-line overflow-hidden hover:-translate-y-0.5 hover:border-accent transition duration-200">
             <div class="aspect-square relative">
-                {% include 'content/_thumbnail.html' with image=item.image css_class="w-full h-full object-cover cursor-pointer" sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" lightbox=True %}
+                <button type="button" data-call="openLightbox" data-call-args='["{{ item.image.image.url|escapejs }}", "{{ item.image.title|escapejs }}", {{ item.image.id }}]'
+                        class="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                        aria-label="{% blocktrans with title=item.image.title %}Ver foto: {{ title }}{% endblocktrans %}">
+                    {% include 'content/_thumbnail.html' with image=item.image decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" %}
+                </button>
                 {% include 'content/_favorite_button.html' with image=item.image %}
 
                 <!-- Badge de estado (solo para admins) -->
@@ -414,25 +283,9 @@
                 {% endif %}
             </div>
 
-            <div class="p-3 sm:p-4">
-                <h3 class="font-semibold text-ink mb-2 truncate text-sm sm:text-base">{{ item.image.title }}</h3>
-
-                {% if item.image.categories.exists %}
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-tag mr-1"></i>
-                    {% for category in item.image.categories.all %}
-                    <span
-                        class="inline-block bg-tint text-brand-text px-1.5 py-0.5 rounded text-xs mr-1">
-                        {{ category.name }}
-                    </span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <div class="flex justify-between items-center text-xs text-muted">
-                    <span><i class="fas fa-user mr-1"></i>{{ item.image.uploaded_by.username }}</span>
-                    <span>{{ item.image.upload_date|date:"d/m/Y" }}</span>
-                </div>
+            <div class="p-3">
+                <h2 class="truncate text-sm font-semibold text-ink" title="{{ item.image.title }}">{{ item.image.title }}</h2>
+                <p class="mt-1 truncate text-xs text-muted">{{ item.image.upload_date|date:"j/n/Y" }} · {{ item.image.uploaded_by.first_name|default:item.image.uploaded_by.username }}</p>
             </div>
         </div>
         {% endif %}
@@ -440,7 +293,11 @@
         <!-- Vista individual tradicional -->
         <div class="bg-surface rounded-[20px] border border-line overflow-hidden hover:-translate-y-0.5 hover:border-accent transition duration-200">
             <div class="aspect-square relative">
-                {% include 'content/_thumbnail.html' with image=item css_class="w-full h-full object-cover cursor-pointer" sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" lightbox=True %}
+                <button type="button" data-call="openLightbox" data-call-args='["{{ item.image.url|escapejs }}", "{{ item.title|escapejs }}", {{ item.id }}]'
+                        class="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                        aria-label="{% blocktrans with title=item.title %}Ver foto: {{ title }}{% endblocktrans %}">
+                    {% include 'content/_thumbnail.html' with image=item decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" %}
+                </button>
                 {% include 'content/_favorite_button.html' with image=item %}
 
                 <!-- Badge de estado (solo para admins) -->
@@ -456,34 +313,13 @@
                 {% endif %}
             </div>
 
-            <div class="p-3 sm:p-4">
-                <h3 class="font-semibold text-ink mb-2 truncate text-sm sm:text-base">{{ item.title }}</h3>
-
-                {% if item.match %}
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-calendar-alt mr-1"></i>
-                    <a href="{% url 'content:match_images' item.match.id %}" class="hover:text-brand-text">
-                        {{ item.match.home_team_display }} vs {{ item.match.away_team_display }}
-                    </a>
-                </div>
+            <div class="p-3">
+                <h2 class="truncate text-sm font-semibold text-ink" title="{{ item.title }}">{{ item.title }}</h2>
+                {# Muchas fotos se titulan con el propio partido: el enlace solo aparece si añade algo. #}
+                {% if item.match and item.match.home_team_display not in item.title %}
+                <a href="{% url 'content:match_images' item.match.id %}" class="mt-1 block truncate text-xs font-medium text-brand-text hover:underline">{{ item.match.home_team_display }} vs {{ item.match.away_team_display }}</a>
                 {% endif %}
-
-                {% if item.categories.exists %}
-                <div class="text-xs sm:text-sm text-muted mb-2">
-                    <i class="fas fa-tag mr-1"></i>
-                    {% for category in item.categories.all %}
-                    <span
-                        class="inline-block bg-tint text-brand-text px-1.5 py-0.5 rounded text-xs mr-1">
-                        {{ category.name }}
-                    </span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <div class="flex justify-between items-center text-xs text-muted">
-                    <span><i class="fas fa-user mr-1"></i>{{ item.uploaded_by.username }}</span>
-                    <span>{{ item.upload_date|date:"d/m/Y" }}</span>
-                </div>
+                <p class="mt-1 truncate text-xs text-muted">{{ item.upload_date|date:"j/n/Y" }} · {{ item.uploaded_by.first_name|default:item.uploaded_by.username }}</p>
             </div>
         </div>
         {% endif %}
@@ -493,32 +329,34 @@
     <!-- Paginación -->
     {% if page_obj.has_other_pages %}
     <div class="flex justify-center mt-6 sm:mt-8 mb-4">
-        <nav class="flex items-center space-x-1 sm:space-x-2 flex-wrap justify-center">
+        <nav aria-label="{% trans "Paginación" %}" class="flex items-center gap-1 sm:gap-2 flex-wrap justify-center">
             <!-- Botón anterior -->
             {% if page_obj.has_previous %}
-            <a href="?{% for key, value in current_filters.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}"
-                class="px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium text-brand-text bg-surface border border-line rounded-full hover:bg-tint transition-colors">
+            <a href="{% querystring page=page_obj.previous_page_number %}" rel="prev"
+                class="inline-flex min-h-[44px] items-center px-3 text-xs sm:text-sm font-medium text-brand-text bg-surface border border-line rounded-full hover:bg-tint transition-colors">
                 {% trans "← Anterior" %}
             </a>
             {% else %}
             <span
-                class="px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium text-muted bg-tint border border-line rounded-full cursor-not-allowed">
+                class="inline-flex min-h-[44px] items-center px-3 text-xs sm:text-sm font-medium text-muted bg-tint border border-line rounded-full cursor-not-allowed">
                 {% trans "← Anterior" %}
             </span>
             {% endif %}
 
             <!-- Páginas numeradas -->
-            {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
+            {% for num in page_range %}
+            {% if num == page_obj.paginator.ELLIPSIS %}
+            <span class="px-1 text-sm text-muted" aria-hidden="true">{{ num }}</span>
+            {% elif page_obj.number == num %}
             <!-- Página actual -->
-            <span
-                class="px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-csj-purple-dark border border-csj-purple-dark rounded-full">
+            <span aria-current="page"
+                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-xs sm:text-sm font-medium text-white bg-csj-purple-dark border border-csj-purple-dark rounded-full">
                 {{ num }}
             </span>
             {% else %}
             <!-- Páginas no activas -->
-            <a href="?{% for key, value in current_filters.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}"
-                class="px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium text-brand-text bg-surface border border-line rounded-full hover:bg-tint transition-colors">
+            <a href="{% querystring page=num %}"
+                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-xs sm:text-sm font-medium text-brand-text bg-surface border border-line rounded-full hover:bg-tint transition-colors">
                 {{ num }}
             </a>
             {% endif %}
@@ -526,13 +364,13 @@
 
             <!-- Botón siguiente -->
             {% if page_obj.has_next %}
-            <a href="?{% for key, value in current_filters.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}"
-                class="px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium text-brand-text bg-surface border border-line rounded-full hover:bg-tint transition-colors">
+            <a href="{% querystring page=page_obj.next_page_number %}" rel="next"
+                class="inline-flex min-h-[44px] items-center px-3 text-xs sm:text-sm font-medium text-brand-text bg-surface border border-line rounded-full hover:bg-tint transition-colors">
                 {% trans "Siguiente →" %}
             </a>
             {% else %}
             <span
-                class="px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium text-muted bg-tint border border-line rounded-full cursor-not-allowed">
+                class="inline-flex min-h-[44px] items-center px-3 text-xs sm:text-sm font-medium text-muted bg-tint border border-line rounded-full cursor-not-allowed">
                 {% trans "Siguiente →" %}
             </span>
             {% endif %}
@@ -548,16 +386,25 @@
         {% endif %}
     </div>
     {% endif %}
+    <p class="mt-2 mb-4 text-center text-xs text-muted">
+        <a href="{% url 'core:image_transparency' %}" class="py-3.5 font-semibold text-brand-text underline underline-offset-2">{% trans "Quién ve las fotos" %}</a>
+    </p>
     {% else %}
     <div class="text-center py-8 sm:py-12 px-4">
-        <i class="fas fa-images text-muted text-4xl sm:text-6xl mb-4"></i>
-        <h3 class="text-base sm:text-lg font-medium text-ink mb-2">{% trans "No se encontraron imágenes" %}</h3>
-        <p class="text-sm sm:text-base text-muted mb-4">{% trans "No hay imágenes que coincidan con los filtros seleccionados." %}
-        </p>
-        <a href="{% url 'content:image_upload' %}"
-            class="bg-csj-purple-dark text-white px-3 sm:px-4 py-2 rounded-full hover:opacity-90 transition-colors duration-200 text-sm sm:text-base">
-            <i class="fas fa-plus mr-2"></i>{% trans "Subir primera imagen" %}
-        </a>
+        {% icon 'image' 'w-12 h-12 text-muted mx-auto mb-4' %}
+        {% if has_active_filters %}
+        <h2 class="text-base sm:text-lg font-semibold text-ink mb-2">{% trans "No hay fotos con estos filtros" %}</h2>
+        <p class="text-sm sm:text-base text-muted mb-4">{% trans "Prueba con otra temporada, categoría o búsqueda." %}</p>
+        <a href="{{ request.path }}" class="inline-flex min-h-[44px] items-center rounded-full bg-csj-purple-dark px-5 text-sm font-semibold text-white hover:opacity-90">{% trans "Limpiar filtros" %}</a>
+        {% elif has_preferences and not show_all %}
+        <h2 class="text-base sm:text-lg font-semibold text-ink mb-2">{% trans "Aún no hay fotos de tus categorías" %}</h2>
+        <p class="text-sm sm:text-base text-muted mb-4">{% trans "Mientras tanto, mira las del resto del club." %}</p>
+        <a href="{% querystring show_all=1 page=None %}" class="inline-flex min-h-[44px] items-center rounded-full bg-csj-purple-dark px-5 text-sm font-semibold text-white hover:opacity-90">{% trans "Ver todas las fotos" %}</a>
+        {% else %}
+        <h2 class="text-base sm:text-lg font-semibold text-ink mb-2">{% trans "Aún no hay fotos esta temporada" %}</h2>
+        <p class="text-sm sm:text-base text-muted mb-4">{% trans "Sube las del último partido y aparecerán aquí." %}</p>
+        <a href="{% url 'content:image_upload' %}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-csj-purple-dark px-5 text-sm font-semibold text-white hover:opacity-90">{% icon 'plus' 'w-4 h-4' %}{% trans "Subir fotos" %}</a>
+        {% endif %}
     </div>
     {% endif %}
 </div>
@@ -567,6 +414,8 @@
     function toggleFilters() {
         const filtersSection = document.getElementById('filtersSection');
         filtersSection.classList.toggle('hidden');
+        document.getElementById('filters-toggle')
+            .setAttribute('aria-expanded', filtersSection.classList.contains('hidden') ? 'false' : 'true');
 
         // Scroll suave hacia los filtros cuando se abren
         if (!filtersSection.classList.contains('hidden')) {
@@ -604,3 +453,6 @@
     });
 </script>
 {% endblock %}
+
+{# La barra lateral repetía las fotos de la propia galería: la rejilla ocupa el ancho. #}
+{% block sidebar %}{% endblock %}

@@ -1,0 +1,95 @@
+{% load i18n %}
+{# Variante 'offseason' de «Este finde»: cuándo vuelven los tuyos, su temporada y su último partido. #}
+<section aria-labelledby="offseason-next" class="bg-surface rounded-3xl border border-line p-6">
+    {% if offseason.next_match %}
+    {% with match=offseason.next_match %}
+    <h2 id="offseason-next" class="font-display text-3xl font-bold leading-tight tracking-tight text-ink">
+        {% blocktrans with date=match.match_date|date:"D j/n" %}Vuelve el {{ date }}{% endblocktrans %}
+    </h2>
+    <a href="{% url 'competitions:match_detail' match.id %}" class="mt-3 block hover:underline">
+        {% if match.match_date|date:"H:i" != "00:00" %}<p class="text-sm font-semibold text-muted tabular-nums">{{ match.match_date|date:"H:i" }}</p>{% endif %}
+        <div class="mt-1">{% include 'core/_weekend_teams.html' %}</div>
+    </a>
+    {% endwith %}
+    {% else %}
+    <h2 id="offseason-next" class="font-display text-xl font-bold tracking-tight text-ink">{% trans "El calendario de la temporada nueva aún no está publicado" %}</h2>
+    <p class="mt-1 text-sm text-muted">{% trans "Cuando la federación lo publique, aquí verás el primer partido de los tuyos." %}</p>
+    <a href="{% url 'competitions:calendar_view' %}" class="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-tint px-4 text-sm font-semibold text-brand-text touch-manipulation">{% trans "Ver calendario" %}</a>
+    {% endif %}
+</section>
+
+{% if offseason.season_rows or offseason.wrappeds %}
+<section aria-labelledby="offseason-season">
+    <h2 id="offseason-season" class="font-display text-xl font-bold tracking-tight text-ink mb-3">
+        {% blocktrans with season=offseason.season.name %}Tu temporada {{ season }}{% endblocktrans %}
+    </h2>
+    <div class="bg-surface rounded-2xl border border-line">
+        {% if offseason.season_rows %}
+        <ul class="divide-y divide-line">
+            {% for row in offseason.season_rows %}
+            <li class="flex items-center justify-between gap-4 px-4 py-3">
+                <span class="min-w-0 font-semibold text-ink break-words">{{ row.team.name }}</span>
+                <span class="shrink-0 font-display text-2xl font-bold tabular-nums" aria-hidden="true"><span class="text-green-700 dark:text-green-400">{{ row.wins }}</span><span class="px-1 text-muted">-</span><span class="text-red-700 dark:text-red-400">{{ row.losses }}</span></span>
+                <span class="sr-only">{% blocktrans with wins=row.wins losses=row.losses %}{{ wins }} victorias, {{ losses }} derrotas{% endblocktrans %}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if offseason.wrappeds %}
+        <div class="flex flex-wrap gap-2 p-4 {% if offseason.season_rows %}border-t border-line{% endif %}">
+            {% for entry in offseason.wrappeds %}
+            {% for wrapped in entry.wrappeds %}
+            <a href="{% url 'rosters:season_wrapped_page' entry.person.id %}?season={{ wrapped.season_id }}&amp;modality={{ wrapped.modality }}"
+               class="inline-flex min-h-[44px] items-center rounded-full bg-csj-purple-dark px-4 text-sm font-semibold text-white touch-manipulation">
+                {% blocktrans with name=entry.person.first_name %}Wrapped de {{ name }}{% endblocktrans %}{% if entry.wrappeds|length > 1 %} · {% if wrapped.modality == 'beach' %}{% trans "Vóley Playa" %}{% else %}{% trans "Vóley Pista" %}{% endif %}{% endif %}
+            </a>
+            {% endfor %}
+            <a href="{% url 'rosters:person_card_page' entry.person.id %}"
+               class="inline-flex min-h-[44px] items-center rounded-full bg-tint px-4 text-sm font-semibold text-brand-text touch-manipulation">
+                {% blocktrans with name=entry.person.first_name %}Cromo de {{ name }}{% endblocktrans %}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if offseason.last_match %}
+{% with match=offseason.last_match %}
+<section aria-labelledby="offseason-last">
+    <h2 id="offseason-last" class="font-display text-xl font-bold tracking-tight text-ink mb-3">{% trans "Último partido" %}</h2>
+    <a href="{% url 'competitions:match_detail' match.id %}"
+       class="block bg-surface rounded-2xl border border-line p-4 hover:border-brand-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+        <div class="flex items-center justify-between gap-2 text-xs text-muted">
+            <span class="font-medium">{{ match.match_date|date:"D j/n/Y" }}</span>
+            {% if match.outcome == 'win' %}
+            <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-bold text-green-800 dark:bg-green-900/40 dark:text-green-200">{% trans "Victoria" %}</span>
+            {% elif match.outcome == 'loss' %}
+            <span class="rounded-full bg-red-100 px-2.5 py-0.5 font-bold text-red-800 dark:bg-red-900/40 dark:text-red-200">{% trans "Derrota" %}</span>
+            {% endif %}
+        </div>
+        <div class="mt-2 flex items-center justify-between gap-4">
+            <div class="min-w-0">{% include 'core/_weekend_teams.html' %}</div>
+            {% if match.home_score is not None and match.away_score is not None %}
+            <p class="shrink-0 font-display text-3xl font-bold leading-none tabular-nums text-ink">{{ match.home_score }}<span class="px-0.5 text-muted">-</span>{{ match.away_score }}</p>
+            {% endif %}
+        </div>
+        {% include 'core/_weekend_meta.html' %}
+    </a>
+    {% if offseason.last_match_photos %}
+    <div class="mt-3 grid grid-cols-3 gap-2">
+        {% for photo in offseason.last_match_photos %}
+        <a href="{% url 'content:image_detail' photo.id %}" class="block aspect-square overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+           aria-label="{% blocktrans with n=forloop.counter total=offseason.last_match_photos|length %}Foto {{ n }} de {{ total }}{% endblocktrans %}">
+            {% include 'content/_thumbnail.html' with image=photo decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 768px) 25vw, 33vw" %}
+        </a>
+        {% endfor %}
+    </div>
+    <div class="mt-3 text-center">
+        <a href="{% url 'content:match_images' match.id %}" class="text-sm font-semibold text-brand-text hover:underline">{% trans "Ver las fotos del partido" %}</a>
+    </div>
+    {% endif %}
+</section>
+{% endwith %}
+{% endif %}

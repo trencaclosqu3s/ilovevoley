@@ -18,21 +18,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const autoFilterElements = document.querySelectorAll('.auto-filter');
     
     autoFilterElements.forEach(function(element) {
-        // Determinar el tipo de evento según el tipo de elemento
-        let eventType = 'change';
-        
-        if (element.tagName === 'INPUT' && element.type === 'text') {
-            // Para inputs de texto, usar 'input' con debounce
-            eventType = 'input';
-            element.addEventListener(eventType, debounce(function() {
-                applyFilters(element);
-            }, 500)); // Esperar 500ms después de que el usuario deje de escribir
-        } else {
-            // Para selects y otros inputs, aplicar inmediatamente
-            element.addEventListener(eventType, function() {
-                applyFilters(element);
-            });
-        }
+        // 'change' en todos: en un texto salta al pulsar Intro o salir del campo, no
+        // a cada letra; recargar mientras se escribe en el móvil cerraba el teclado.
+        element.addEventListener('change', function() {
+            applyFilters(element);
+        });
     });
 });
 
@@ -93,29 +83,18 @@ function showLoadingIndicator(element) {
     
     const spinner = document.createElement('div');
     spinner.id = 'filter-loading-spinner';
-    spinner.className = 'fixed top-4 right-4 z-50 bg-white rounded-lg shadow-lg p-4 flex items-center space-x-3 animate-pulse';
-    spinner.innerHTML = `
-        <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-purple-600"></div>
-        <span class="text-sm font-medium text-gray-700">Aplicando filtro...</span>
-    `;
+    spinner.className = 'fixed top-4 right-4 z-50 bg-surface border border-line text-ink rounded-2xl shadow-lg shadow-black/5 p-4 flex items-center gap-3';
+    spinner.setAttribute('role', 'status');
+    const ring = document.createElement('div');
+    ring.className = 'animate-spin rounded-full h-5 w-5 border-2 border-line border-t-brand-text';
+    ring.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'text-sm font-medium';
+    // El texto llega traducido desde base.html (data-filter-loading en <body>).
+    label.textContent = document.body.dataset.filterLoading || 'Aplicando filtro…';
+    spinner.append(ring, label);
     
     document.body.appendChild(spinner);
-}
-
-/**
- * Función de debounce para evitar múltiples ejecuciones rápidas
- * Útil para campos de texto donde el usuario está escribiendo
- */
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
 }
 
 /**

@@ -17,7 +17,7 @@ Representa a cada club u organización en la plataforma:
 - **`club`**: Clave foránea opcional a `teams.Club` que vincula la organización con su club federativo oficial. Permite detectar automáticamente qué equipos y partidos pertenecen a este club sin necesidad de configuraciones estáticas.
 - **`logo`**: Logotipo específico del club para el navbar y encabezados.
 - **`primary_color`** y **`secondary_color`**: Colores corporativos hexadecimales aplicados dinámicamente en el tema visual. **`gradient_color`** (opcional) es el color final del degradado de la cabecera del perfil (vacío: usa el secundario).
-- **`default_home`**: Sección de inicio del tenant (`videos`, `images`, `competitions`). Define a dónde redirige la raíz del tenant y el logo del navbar.
+- **`default_home`**: Sección de inicio del tenant (`videos`, `images`, `competitions`, `weekend`). Define a dónde redirige la raíz del tenant y el logo del navbar.
 - **`instagram_url`**: Perfil de Instagram para enlaces sociales.
 - **`club_team_names`**: Diccionario JSON con nombres o prefijos de equipo por categoría (usado como fallback o ajuste fino).
 - **`is_active`**: Solo las organizaciones activas resuelven su subdominio.
@@ -60,6 +60,7 @@ Cada organización puede seleccionar en el admin su página de inicio (`default_
 - **Vídeos** (`videos`): Redirige a `/content/` (`content:video_list`).
 - **Galería de Imágenes** (`images`): Redirige a `/content/imagenes/` (`content:image_gallery`).
 - **Competiciones y Partidos** (`competitions`): Redirige a `/competitions/ligas/` (`competitions:league_list`).
+- **Este finde** (`weekend`): Redirige a `/finde/` (`weekend`).
 
 El enlace del logotipo y el nombre en el navbar apuntan automáticamente a la URL configurada mediante la propiedad `organization.home_url_name`.
 

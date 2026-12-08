@@ -20,7 +20,9 @@ from ilovevoley.competitions.services.weekend import (
 )
 from ilovevoley.content.models import Image
 from ilovevoley.core.models import Category, Organization, Season
+from ilovevoley.rosters.models import Person, PlayerRole, SeasonWrapped
 from ilovevoley.teams.models import Club, Team
+from ilovevoley.teams.tests.helpers import identity_of
 from ilovevoley.users.models import CategoryPreference, Membership
 
 
@@ -337,6 +339,42 @@ class WeekendServicesDataTests(TestCase):
         self.assertTrue(overview['has_content'])
         self.assertIn(next_match, overview['upcoming'])
 
+    def test_weekend_overview_flags_window_expanded_beyond_weekend(self):
+        # Justificación: si el finde está vacío y la previa trae un partido de entre
+        # semana, la pantalla no puede rotularlo como «este fin de semana».
+        wednesday = datetime(2026, 10, 21, 10, 0, tzinfo=self.tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.team_senior_a])
+        self._match(
+            self.team_senior_a, self.team_external, self.league_senior,
+            datetime(2026, 10, 22, 18, 0, tzinfo=self.tz),
+        )
+
+        self.assertTrue(weekend_overview(self.user, self.org, now=wednesday)['window_expanded'])
+
+        self._match(
+            self.team_senior_a, self.team_external, self.league_senior,
+            datetime(2026, 10, 24, 18, 0, tzinfo=self.tz),
+        )
+        self.assertFalse(weekend_overview(self.user, self.org, now=wednesday)['window_expanded'])
+
+    def test_weekend_overview_outcome_uses_our_side_when_playing_away(self):
+        # Justificación: el marcador va en orden local-visitante; si «los tuyos» juegan
+        # fuera, un 1-3 es victoria y la marca no puede leerse desde el local.
+        monday = datetime(2026, 10, 19, 10, 0, tzinfo=self.tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.team_senior_a])
+        self._match(
+            self.team_external, self.team_senior_a, self.league_senior,
+            datetime(2026, 10, 17, 18, 0, tzinfo=self.tz),
+            status='finished', home_score=1, away_score=3,
+        )
+
+        [result] = weekend_overview(self.user, self.org, now=monday)['results']
+
+        self.assertEqual(result.our_side, 'away')
+        self.assertEqual(result.outcome, 'win')
+
     def test_weekend_overview_has_content_ignores_filler_photos(self):
         # Justificación: Protege la regla de negocio de has_content: las fotos de relleno
         # del club no activan has_content si no hay partidos ni fotos relevantes del usuario.
@@ -375,7 +413,14 @@ class WeekendServicesDataTests(TestCase):
 
     def test_weekend_entry_returns_none_without_follow_preferences(self):
         # Justificación: Protege el contrato ligero para la UI de navegación:
-        # si el usuario no tiene preferencias en el club, weekend_entry debe ser None.
+        # sin preferencias en el club, weekend_entry debe seguir siendo None incluso
+        # tras visitar /finde/ (que llama a weekend_overview con partidos del club).
+        self._match(
+            self.team_senior_a, self.team_external, self.league_senior,
+            self.now_friday + timedelta(days=1),
+        )
+        weekend_overview(self.user, self.org, now=self.now_friday)
+
         entry = weekend_entry(self.user, self.org, now=self.now_friday)
         self.assertIsNone(entry)
 
@@ -433,3 +478,133 @@ class WeekendServicesDataTests(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             self.senior.category_preferences.clear()
         self.assertIsNone(weekend_entry(self.user, self.org, now=self.now_friday))
+
+
+class WeekendOffseasonTests(TestCase):
+    """Variante 'offseason' de «Este finde»: portada sin competición."""
+
+    # Mismos datos de club, equipos y ligas que las pruebas de datos, sin heredar sus tests.
+    _match = WeekendServicesDataTests._match
+
+    def setUp(self):
+        WeekendServicesDataTests.setUp(self)
+        self.monday = datetime(2026, 11, 30, 10, 0, tzinfo=self.tz)
+        pref = CategoryPreference.objects.create(user=self.user, organization=self.org)
+        pref.teams.set([self.team_senior_a])
+
+    def _finished(self, home, away, dt, home_score, away_score):
+        return self._match(
+            home, away, self.league_senior, dt,
+            status='finished', home_score=home_score, away_score=away_score,
+        )
+
+    def test_offseason_only_after_three_weeks_without_results(self):
+        # Justificación: un parón de 10 días en plena liga no puede convertir la
+        # portada en «Fuera de temporada»; tres semanas sin jugar, sí (también en lunes).
+        self._finished(self.team_senior_a, self.team_external, datetime(2026, 11, 5, 18, 0, tzinfo=self.tz), 3, 0)
+        self.assertEqual(weekend_overview(self.user, self.org, now=self.monday)['variant'], 'offseason')
+
+        self._finished(self.team_senior_a, self.team_external, datetime(2026, 11, 20, 18, 0, tzinfo=self.tz), 3, 0)
+        self.assertNotEqual(weekend_overview(self.user, self.org, now=self.monday)['variant'], 'offseason')
+
+    def test_season_balance_counts_followed_team_in_club_derby(self):
+        # Justificación: en un derbi del club el equipo seguido juega fuera; su
+        # victoria no puede apuntarse al equipo local del club.
+        self._finished(self.team_senior_b, self.team_senior_a, datetime(2026, 10, 3, 18, 0, tzinfo=self.tz), 1, 3)
+        self._finished(self.team_senior_a, self.team_external, datetime(2026, 10, 10, 18, 0, tzinfo=self.tz), 3, 0)
+
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+
+        self.assertEqual(
+            [(row['team'], row['wins'], row['losses']) for row in offseason['season_rows']],
+            [(self.team_senior_a, 2, 0)],
+        )
+
+    def test_season_balance_counts_both_teams_in_derby_when_both_count(self):
+        # Justificación: en un derbi entre dos equipos que cuentan para el usuario
+        # (sigue ambos o ve por categoría/club), el visitante no puede perder el partido
+        # de su balance anual.
+        pref = CategoryPreference.objects.get(user=self.user, organization=self.org)
+        pref.teams.set([self.team_senior_a, self.team_senior_b])
+        self._finished(self.team_senior_b, self.team_senior_a, datetime(2026, 10, 3, 18, 0, tzinfo=self.tz), 1, 3)
+
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+
+        self.assertEqual(
+            {(row['team'], row['wins'], row['losses']) for row in offseason['season_rows']},
+            {(self.team_senior_a, 1, 0), (self.team_senior_b, 0, 1)},
+        )
+
+    def test_season_balance_does_not_duplicate_multi_category_league(self):
+        # Justificación: si el usuario sigue varias categorías que coinciden en una
+        # misma liga M2M, los partidos no pueden multiplicarse en el balance anual.
+        pref = CategoryPreference.objects.get(user=self.user, organization=self.org)
+        pref.teams.clear()
+        pref.categories.set([self.senior, self.cadete])
+        self.league_senior.categories.add(self.cadete)
+        self._finished(self.team_senior_a, self.team_external, datetime(2026, 10, 10, 18, 0, tzinfo=self.tz), 3, 0)
+
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+
+        self.assertEqual(
+            [(row['team'], row['wins'], row['losses']) for row in offseason['season_rows']],
+            [(self.team_senior_a, 1, 0)],
+        )
+
+    def test_wrappeds_only_from_linked_people_in_that_season(self):
+        # Justificación: privacidad de menores y aislamiento multi-club; la portada
+        # solo enlaza el Wrapped de tu ficha y la de tus hijos/as con rol en este club
+        # esa temporada (evita mostrar Wrappeds de otros clubes y cromos 404).
+        self._finished(self.team_senior_a, self.team_external, datetime(2026, 10, 10, 18, 0, tzinfo=self.tz), 3, 0)
+        own = Person.objects.create(first_name='Yo', last_name='Test', birth_year=1985, user=self.user)
+        child = Person.objects.create(first_name='Hija', last_name='Test', birth_year=2014)
+        other_club_child = Person.objects.create(first_name='HijoOtroClub', last_name='Test', birth_year=2012)
+        self.user.children.add(child, other_club_child)
+        stranger = Person.objects.create(first_name='Otra', last_name='Test', birth_year=2014)
+
+        our_identity = identity_of(self.team_senior_a)
+        other_identity = identity_of(self.team_external)
+        PlayerRole.objects.create(person=own, identity=our_identity, season=self.season, jersey_number=1)
+        PlayerRole.objects.create(person=child, identity=our_identity, season=self.season, jersey_number=2)
+        PlayerRole.objects.create(person=stranger, identity=our_identity, season=self.season, jersey_number=3)
+        PlayerRole.objects.create(person=other_club_child, identity=other_identity, season=self.season, jersey_number=4)
+
+        expected = {
+            SeasonWrapped.objects.create(person=own, season=self.season),
+            SeasonWrapped.objects.create(person=child, season=self.season),
+        }
+        SeasonWrapped.objects.create(person=stranger, season=self.season)
+        SeasonWrapped.objects.create(person=other_club_child, season=self.season)
+        SeasonWrapped.objects.create(person=child, season=Season.objects.resolve('2025-2026'))
+
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+
+        self.assertEqual(
+            {w for entry in offseason['wrappeds'] for w in entry['wrappeds']}, expected,
+        )
+        # Un bloque por ficha: el cromo no se repite por cada modalidad.
+        SeasonWrapped.objects.create(person=child, season=self.season, modality='beach')
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+        self.assertEqual(len(offseason['wrappeds']), 2)
+
+    def test_next_match_beyond_preview_window_leads_offseason(self):
+        # Justificación: «Vuelve el…» tiene que encontrar el primer partido aunque
+        # quede fuera de la ventana de 7 días de la previa.
+        comeback = self._match(
+            self.team_senior_a, self.team_external, self.league_senior,
+            datetime(2026, 12, 30, 18, 0, tzinfo=self.tz),
+        )
+
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+
+        self.assertEqual(offseason['next_match'], comeback)
+
+    def test_entry_keeps_tab_in_offseason(self):
+        # Justificación: si la portada es «Este finde», su pestaña no puede
+        # desaparecer de la barra inferior en verano.
+        self._finished(self.team_senior_a, self.team_external, datetime(2026, 10, 10, 18, 0, tzinfo=self.tz), 3, 0)
+
+        entry = weekend_entry(self.user, self.org, now=self.monday)
+
+        self.assertEqual(entry['variant'], 'offseason')
+        self.assertTrue(entry['has_content'])

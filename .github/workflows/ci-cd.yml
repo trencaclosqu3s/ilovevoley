@@ -25,7 +25,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:18-alpine
+        image: postgres:19-alpine
         env:
           POSTGRES_DB: volleyvideos
           POSTGRES_USER: volleyuser
@@ -59,7 +59,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Instalar uv y el intérprete
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: '0.13.1'
           python-version: '3.13'
@@ -95,6 +95,9 @@ jobs:
 
       - name: No debe haber migraciones pendientes de generar
         run: uv run --locked python manage.py makemigrations --check --dry-run
+
+      - name: Las migraciones se aplican sobre una BD vacía
+        run: uv run --locked python manage.py migrate --noinput
 
       - name: Compilar catálogos de traducción
         run: uv run --locked python manage.py compilemessages

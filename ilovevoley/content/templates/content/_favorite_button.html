@@ -20,5 +20,5 @@ Parámetros:
     {% else %}
         {% icon 'heart' icon_class|default:'w-4 h-4' %}
     {% endif %}
-    {% if show_count != '0' %}<span class="image-favorite-count">{{ image.favorite_count|default:0 }}</span>{% endif %}
+    {% if show_count != '0' %}<span class="image-favorite-count empty:hidden">{% if image.favorite_count %}{{ image.favorite_count }}{% endif %}</span>{% endif %}
 </button>

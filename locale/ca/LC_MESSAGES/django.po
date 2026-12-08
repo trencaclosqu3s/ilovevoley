@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VideosVoley 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-29 00:08+0100\n"
+"POT-Creation-Date: 2026-12-08 14:39+0100\n"
 "PO-Revision-Date: 2025-10-17 23:58+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -73,21 +73,21 @@ msgstr "Totes les fotos"
 #: ilovevoley/competitions/templates/competitions/league_detail.html:65
 #: ilovevoley/competitions/templates/competitions/league_detail.html:334
 #: ilovevoley/competitions/templates/competitions/league_list.html:271
-#: ilovevoley/competitions/templates/competitions/match_detail.html:976
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1066
 #: ilovevoley/competitions/templates/competitions/standings.html:190
-#: ilovevoley/templates/base.html:334
+#: ilovevoley/templates/base.html:320
 #: ilovevoley/templates/includes/navbar.html:78
 #: ilovevoley/templates/includes/navbar.html:276
 msgid "Videos"
 msgstr "Vídeos"
 
-#: config/settings.py:724 ilovevoley/competitions/models/competitions.py:547
+#: config/settings.py:724 ilovevoley/competitions/models/competitions.py:554
 #: ilovevoley/competitions/templates/competitions/league_detail.html:53
 #: ilovevoley/competitions/templates/competitions/league_detail.html:77
 #: ilovevoley/competitions/templates/competitions/league_list.html:152
 #: ilovevoley/competitions/templates/competitions/portal/_league_cards.html:46
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:33
-#: ilovevoley/core/views.py:355 ilovevoley/rosters/player_card.py:394
+#: ilovevoley/core/views.py:353 ilovevoley/rosters/player_card.py:394
 #: ilovevoley/teams/templates/teams/team_roster.html:113
 msgid "Partidos"
 msgstr "Partits"
@@ -111,7 +111,7 @@ msgstr "Persones"
 msgid "Equipos"
 msgstr "Equips"
 
-#: config/settings.py:745 ilovevoley/competitions/models/competitions.py:831
+#: config/settings.py:745 ilovevoley/competitions/models/competitions.py:838
 msgid "Clasificaciones"
 msgstr "Classificacions"
 
@@ -131,7 +131,7 @@ msgstr "Competicions"
 #: ilovevoley/competitions/portal_views.py:87
 #: ilovevoley/competitions/templates/competitions/league_list.html:4
 #: ilovevoley/competitions/templates/competitions/league_list.html:16
-#: ilovevoley/competitions/templates/competitions/match_detail.html:988
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1078
 #: ilovevoley/competitions/templates/competitions/portal/base_portal.html:28
 #: ilovevoley/competitions/templates/competitions/portal/league_list.html:9
 #: ilovevoley/core/admin.py:98
@@ -165,7 +165,7 @@ msgstr "Membresies"
 msgid "Sistema"
 msgstr "Sistema"
 
-#: config/settings.py:798 ilovevoley/core/models.py:279
+#: config/settings.py:798 ilovevoley/core/models.py:282
 #: ilovevoley/rosters/models/rosters.py:73
 msgid "Organizaciones"
 msgstr "Organitzacions"
@@ -187,9 +187,9 @@ msgid "Avanzado"
 msgstr "Avançat"
 
 #: ilovevoley/competitions/admin/competitions.py:735
-#: ilovevoley/competitions/models/competitions.py:546
-#: ilovevoley/competitions/models/competitions.py:950
-#: ilovevoley/competitions/models/competitions.py:1170
+#: ilovevoley/competitions/models/competitions.py:553
+#: ilovevoley/competitions/models/competitions.py:957
+#: ilovevoley/competitions/models/competitions.py:1177
 #: ilovevoley/competitions/models/story.py:27 ilovevoley/content/forms.py:365
 #: ilovevoley/content/forms.py:412 ilovevoley/content/models/content.py:182
 #: ilovevoley/content/templates/content/image_detail.html:57
@@ -209,8 +209,8 @@ msgstr "Partit"
 #: ilovevoley/content/models/content.py:53
 #: ilovevoley/content/models/content.py:297
 #: ilovevoley/content/templates/content/image_detail.html:82
-#: ilovevoley/content/templates/content/image_gallery.html:203
-#: ilovevoley/content/templates/content/video_list.html:151
+#: ilovevoley/content/templates/content/image_gallery.html:158
+#: ilovevoley/content/templates/content/video_list.html:152
 #: ilovevoley/core/forms.py:20 ilovevoley/core/models.py:153
 #: ilovevoley/rosters/forms.py:218 ilovevoley/rosters/forms.py:308
 #: ilovevoley/rosters/models/rosters.py:280
@@ -230,9 +230,9 @@ msgstr "Data"
 
 #: ilovevoley/competitions/admin/competitions.py:750
 #: ilovevoley/competitions/models/story.py:33
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:45
-#: ilovevoley/content/views.py:820 ilovevoley/content/views.py:1099
-#: ilovevoley/content/views.py:1507 ilovevoley/rosters/forms.py:113
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:52
+#: ilovevoley/content/views.py:793 ilovevoley/content/views.py:1072
+#: ilovevoley/content/views.py:1480 ilovevoley/rosters/forms.py:113
 #: ilovevoley/rosters/models/rosters.py:48
 #: ilovevoley/rosters/templates/rosters/person_card.html:55
 #: ilovevoley/teams/templates/teams/team_roster.html:307
@@ -241,7 +241,7 @@ msgid "Foto"
 msgstr "Foto"
 
 #: ilovevoley/competitions/admin/competitions.py:759
-#: ilovevoley/competitions/models/competitions.py:1186
+#: ilovevoley/competitions/models/competitions.py:1193
 #: ilovevoley/templates/admin/competitions/matchactaphoto/review_panel.html:6
 #: ilovevoley/templates/admin/competitions/matchactaphoto/review_panel.html:10
 msgid "Foto del acta"
@@ -386,7 +386,8 @@ msgstr "Equips de la categoria: %(category)s"
 #: ilovevoley/content/forms.py:50 ilovevoley/content/forms.py:422
 #: ilovevoley/content/forms.py:475
 #: ilovevoley/content/templates/content/image_detail.html:73
-#: ilovevoley/content/templates/content/video_list.html:134
+#: ilovevoley/content/templates/content/image_gallery.html:146
+#: ilovevoley/content/templates/content/video_list.html:135
 #: ilovevoley/core/models.py:208
 msgid "Categoría"
 msgstr "Categoria"
@@ -461,9 +462,9 @@ msgstr "Has d'especificar un equip visitant"
 
 #: ilovevoley/competitions/forms.py:385
 #: ilovevoley/competitions/templates/competitions/calendar.html:504
-#: ilovevoley/competitions/templates/competitions/match_detail.html:632
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1065
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1993
+#: ilovevoley/competitions/templates/competitions/match_detail.html:722
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1155
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2108
 #: ilovevoley/competitions/templates/competitions/where_plays.html:87
 #: ilovevoley/templates/admin/competitions/matchactaphoto/_roster_side.html:4
 msgid "Local"
@@ -471,9 +472,9 @@ msgstr "Local"
 
 #: ilovevoley/competitions/forms.py:386
 #: ilovevoley/competitions/templates/competitions/calendar.html:515
-#: ilovevoley/competitions/templates/competitions/match_detail.html:640
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1076
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1995
+#: ilovevoley/competitions/templates/competitions/match_detail.html:730
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1166
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2110
 #: ilovevoley/competitions/templates/competitions/where_plays.html:87
 #: ilovevoley/templates/admin/competitions/matchactaphoto/_roster_side.html:4
 msgid "Visitante"
@@ -506,12 +507,14 @@ msgstr "En voleibol no pot haver-hi empat. Revisa els marcadors."
 #: ilovevoley/competitions/models/callups.py:10
 #: ilovevoley/competitions/models/competitions.py:105
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:27
+#: ilovevoley/templates/core/_weekend_offseason.html:44
 msgid "Vóley Playa"
 msgstr "Vòlei Platja"
 
 #: ilovevoley/competitions/models/callups.py:11
 #: ilovevoley/competitions/models/competitions.py:106
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:27
+#: ilovevoley/templates/core/_weekend_offseason.html:44
 msgid "Vóley Pista"
 msgstr "Vòlei Pista"
 
@@ -587,7 +590,7 @@ msgstr "SHA256 del PDF"
 
 #: ilovevoley/competitions/models/callups.py:66
 #: ilovevoley/competitions/models/competitions.py:117
-#: ilovevoley/competitions/models/competitions.py:676
+#: ilovevoley/competitions/models/competitions.py:683
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:26
 msgid "Modalidad"
 msgstr "Modalitat"
@@ -682,7 +685,7 @@ msgid "Notificación enviada"
 msgstr "Notificació enviada"
 
 #: ilovevoley/competitions/models/callups.py:157
-#: ilovevoley/competitions/models/competitions.py:1209
+#: ilovevoley/competitions/models/competitions.py:1216
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:263
 msgid "Revisado por"
 msgstr "Revisat per"
@@ -717,7 +720,7 @@ msgstr "Normes i reglaments"
 
 #: ilovevoley/competitions/models/circulars.py:26
 #: ilovevoley/competitions/templates/competitions/match_detail.html:404
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1968
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2083
 #: ilovevoley/competitions/templates/competitions/portal/match_detail.html:158
 msgid "Árbitros"
 msgstr "Àrbitres"
@@ -1099,11 +1102,23 @@ msgstr ""
 "resultats o de l'entrada manual; l'acta té prioritat."
 
 #: ilovevoley/competitions/models/competitions.py:501
+msgid "Resumen del marcador"
+msgstr "Resum del marcador"
+
+#: ilovevoley/competitions/models/competitions.py:503
+msgid ""
+"Cronología y métricas enviadas por el marcador al cerrar el partido. El "
+"scraping federativo no las borra."
+msgstr ""
+"Cronologia i mètriques enviades pel marcador en tancar el partit. El "
+"scraping federatiu no les esborra."
+
+#: ilovevoley/competitions/models/competitions.py:508
 #: ilovevoley/competitions/templates/competitions/match_detail.html:99
 msgid "Resuelto por penalización"
 msgstr "Resolt per penalització"
 
-#: ilovevoley/competitions/models/competitions.py:503
+#: ilovevoley/competitions/models/competitions.py:510
 msgid ""
 "El resultado oficial (home_score/away_score) no refleja el juego del acta "
 "por una penalización o incomparecencia."
@@ -1111,11 +1126,11 @@ msgstr ""
 "El resultat oficial (home_score/away_score) no reflecteix el joc de l'acta "
 "per una penalització o incompareixença."
 
-#: ilovevoley/competitions/models/competitions.py:509
+#: ilovevoley/competitions/models/competitions.py:516
 msgid "Resultado notificado el"
 msgstr "Resultat notificat el"
 
-#: ilovevoley/competitions/models/competitions.py:510
+#: ilovevoley/competitions/models/competitions.py:517
 msgid ""
 "Fecha y hora en que se envió la notificación push del resultado para evitar "
 "duplicados."
@@ -1123,11 +1138,11 @@ msgstr ""
 "Data i hora en què es va enviar la notificació push del resultat per evitar "
 "duplicats."
 
-#: ilovevoley/competitions/models/competitions.py:513
+#: ilovevoley/competitions/models/competitions.py:520
 msgid "Recordatorio 2h enviado el"
 msgstr "Recordatori 2h enviat el"
 
-#: ilovevoley/competitions/models/competitions.py:514
+#: ilovevoley/competitions/models/competitions.py:521
 msgid ""
 "Fecha y hora en que se envió el recordatorio push 2h antes del partido para "
 "evitar duplicados."
@@ -1135,11 +1150,11 @@ msgstr ""
 "Data i hora en què es va enviar el recordatori push 2h abans del partit per "
 "evitar duplicats."
 
-#: ilovevoley/competitions/models/competitions.py:517
+#: ilovevoley/competitions/models/competitions.py:524
 msgid "Recordatorio de fotos enviado el"
 msgstr "Recordatori de fotos enviat el"
 
-#: ilovevoley/competitions/models/competitions.py:518
+#: ilovevoley/competitions/models/competitions.py:525
 msgid ""
 "Fecha y hora en que se envió el push para animar a subir fotos del partido, "
 "para evitar duplicados."
@@ -1147,11 +1162,11 @@ msgstr ""
 "Data i hora en què es va enviar el push per animar a pujar fotos del partit, "
 "per evitar duplicats."
 
-#: ilovevoley/competitions/models/competitions.py:525
+#: ilovevoley/competitions/models/competitions.py:532
 msgid "Enlace de retransmisión"
 msgstr "Enllaç de retransmissió"
 
-#: ilovevoley/competitions/models/competitions.py:526
+#: ilovevoley/competitions/models/competitions.py:533
 msgid ""
 "Enlace de la emisión en directo (YouTube, Instagram, etc.). Solo http y "
 "https."
@@ -1159,11 +1174,11 @@ msgstr ""
 "Enllaç de l'emissió en directe (YouTube, Instagram, etc.). Només http i "
 "https."
 
-#: ilovevoley/competitions/models/competitions.py:531
+#: ilovevoley/competitions/models/competitions.py:538
 msgid "Aviso de directo enviado el"
 msgstr "Avís de directe enviat el"
 
-#: ilovevoley/competitions/models/competitions.py:532
+#: ilovevoley/competitions/models/competitions.py:539
 msgid ""
 "Fecha y hora en que se envió la notificación push del directo para evitar "
 "duplicados."
@@ -1171,34 +1186,34 @@ msgstr ""
 "Data i hora en què es va enviar la notificació push del directe per evitar "
 "duplicats."
 
-#: ilovevoley/competitions/models/competitions.py:585
+#: ilovevoley/competitions/models/competitions.py:592
 msgid "Sin resultado"
 msgstr "Sense resultat"
 
-#: ilovevoley/competitions/models/competitions.py:592
+#: ilovevoley/competitions/models/competitions.py:599
 msgid "Equipo Local"
 msgstr "Equip Local"
 
-#: ilovevoley/competitions/models/competitions.py:599
+#: ilovevoley/competitions/models/competitions.py:606
 msgid "Equipo Visitante"
 msgstr "Equip Visitant"
 
-#: ilovevoley/competitions/models/competitions.py:615
+#: ilovevoley/competitions/models/competitions.py:622
 msgid "Debe especificar un equipo local (seleccionado o texto)"
 msgstr "Ha d'especificar un equip local (seleccionat o text)"
 
-#: ilovevoley/competitions/models/competitions.py:619
+#: ilovevoley/competitions/models/competitions.py:626
 msgid "Debe especificar un equipo visitante (seleccionado o texto)"
 msgstr "Ha d'especificar un equip visitant (seleccionat o text)"
 
-#: ilovevoley/competitions/models/competitions.py:623
+#: ilovevoley/competitions/models/competitions.py:630
 msgid "Los partidos amistosos no deben tener federation_id"
 msgstr "Els partits amistosos no han de tenir federation_id"
 
-#: ilovevoley/competitions/models/competitions.py:652
+#: ilovevoley/competitions/models/competitions.py:659
 #: ilovevoley/content/models/content.py:579
-#: ilovevoley/content/templates/content/image_gallery.html:410
-#: ilovevoley/content/templates/content/image_gallery.html:452
+#: ilovevoley/content/templates/content/image_gallery.html:279
+#: ilovevoley/content/templates/content/image_gallery.html:309
 #: ilovevoley/rosters/models/rosters.py:562
 #: ilovevoley/teams/models/teams.py:254
 #: ilovevoley/templates/includes/upload_queue_widget.html:10
@@ -1206,8 +1221,8 @@ msgstr "Els partits amistosos no han de tenir federation_id"
 msgid "Pendiente"
 msgstr "Pendent"
 
-#: ilovevoley/competitions/models/competitions.py:653
-#: ilovevoley/competitions/models/competitions.py:1160
+#: ilovevoley/competitions/models/competitions.py:660
+#: ilovevoley/competitions/models/competitions.py:1167
 #: ilovevoley/content/models/content.py:177
 #: ilovevoley/rosters/models/rosters.py:563
 #: ilovevoley/rosters/templates/rosters/person_link_request.html:36
@@ -1215,23 +1230,23 @@ msgstr "Pendent"
 msgid "Aprobada"
 msgstr "Aprovada"
 
-#: ilovevoley/competitions/models/competitions.py:654
-#: ilovevoley/competitions/models/competitions.py:1161
+#: ilovevoley/competitions/models/competitions.py:661
+#: ilovevoley/competitions/models/competitions.py:1168
 #: ilovevoley/content/models/content.py:178
 #: ilovevoley/content/templates/content/image_detail.html:30
-#: ilovevoley/content/templates/content/image_gallery.html:411
-#: ilovevoley/content/templates/content/image_gallery.html:453
+#: ilovevoley/content/templates/content/image_gallery.html:280
+#: ilovevoley/content/templates/content/image_gallery.html:310
 #: ilovevoley/rosters/models/rosters.py:564
 #: ilovevoley/rosters/templates/rosters/person_link_request.html:36
 #: ilovevoley/teams/models/teams.py:256
 msgid "Rechazada"
 msgstr "Rebutjada"
 
-#: ilovevoley/competitions/models/competitions.py:664
+#: ilovevoley/competitions/models/competitions.py:671
 msgid "Detectada del menú; vacía si es ambigua (asignar al aprobar)"
 msgstr "Detectada del menú; buida si és ambigua (assignar en aprovar)"
 
-#: ilovevoley/competitions/models/competitions.py:668
+#: ilovevoley/competitions/models/competitions.py:675
 msgid ""
 "Si es una fase de otra liga (Oro/Plata, copas). Sugerida por categoría; la "
 "federación no es consistente"
@@ -1239,11 +1254,11 @@ msgstr ""
 "Si és una fase d'una altra lliga (Or/Plata, copes). Suggerida per categoria; "
 "la federació no és consistent"
 
-#: ilovevoley/competitions/models/competitions.py:670
+#: ilovevoley/competitions/models/competitions.py:677
 msgid "{slug del tenant: [equipos que juegan]}"
 msgstr "{slug del tenant: [equips que juguen]}"
 
-#: ilovevoley/competitions/models/competitions.py:680
+#: ilovevoley/competitions/models/competitions.py:687
 msgid ""
 "Detectada en una temporada pasada: al aprobar se crea como liga histórica "
 "inactiva."
@@ -1251,20 +1266,20 @@ msgstr ""
 "Detectada en una temporada passada: en aprovar-la es crea com a lliga "
 "històrica inactiva."
 
-#: ilovevoley/competitions/models/competitions.py:688
+#: ilovevoley/competitions/models/competitions.py:695
 msgid "Liga candidata"
 msgstr "Lliga candidata"
 
-#: ilovevoley/competitions/models/competitions.py:689
+#: ilovevoley/competitions/models/competitions.py:696
 msgid "Ligas candidatas"
 msgstr "Lligues candidates"
 
-#: ilovevoley/competitions/models/competitions.py:751
-#: ilovevoley/competitions/models/competitions.py:830
+#: ilovevoley/competitions/models/competitions.py:758
+#: ilovevoley/competitions/models/competitions.py:837
 #: ilovevoley/competitions/portal_views.py:157
 #: ilovevoley/competitions/templates/competitions/league_detail.html:82
 #: ilovevoley/competitions/templates/competitions/league_list.html:267
-#: ilovevoley/competitions/templates/competitions/match_detail.html:984
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1074
 #: ilovevoley/competitions/templates/competitions/portal/_league_cards.html:73
 #: ilovevoley/competitions/templates/competitions/portal/base_portal.html:40
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:50
@@ -1276,121 +1291,121 @@ msgstr "Lligues candidates"
 msgid "Clasificación"
 msgstr "Classificació"
 
-#: ilovevoley/competitions/models/competitions.py:752
+#: ilovevoley/competitions/models/competitions.py:759
 #: ilovevoley/competitions/portal_views.py:136
 #: ilovevoley/competitions/templates/competitions/portal/base_portal.html:36
 #: ilovevoley/competitions/templates/competitions/portal/results.html:9
 #: ilovevoley/competitions/templates/competitions/results.html:4
 #: ilovevoley/competitions/templates/competitions/results.html:14
-#: ilovevoley/templates/base.html:346
+#: ilovevoley/templates/base.html:332
 #: ilovevoley/templates/includes/navbar_competition_dropdown.html:46
 #: ilovevoley/templates/includes/navbar_competition_mobile.html:36
 msgid "Resultados"
 msgstr "Resultats"
 
-#: ilovevoley/competitions/models/competitions.py:753
+#: ilovevoley/competitions/models/competitions.py:760
 #: ilovevoley/competitions/portal_views.py:123
 #: ilovevoley/competitions/templates/competitions/calendar.html:63
 #: ilovevoley/competitions/templates/competitions/league_detail.html:330
 #: ilovevoley/competitions/templates/competitions/league_list.html:263
 #: ilovevoley/competitions/templates/competitions/match_detail.html:38
-#: ilovevoley/competitions/templates/competitions/match_detail.html:980
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1070
 #: ilovevoley/competitions/templates/competitions/portal/base_portal.html:32
 #: ilovevoley/competitions/templates/competitions/portal/calendar.html:9
 #: ilovevoley/competitions/templates/competitions/portal/match_detail.html:30
-#: ilovevoley/templates/base.html:342 ilovevoley/templates/core/weekend.html:19
+#: ilovevoley/templates/base.html:328 ilovevoley/templates/core/weekend.html:28
 #: ilovevoley/templates/includes/navbar_competition_dropdown.html:40
 #: ilovevoley/templates/includes/navbar_competition_mobile.html:30
 #: ilovevoley/templates/users/profile.html:48
 msgid "Calendario"
 msgstr "Calendari"
 
-#: ilovevoley/competitions/models/competitions.py:754
+#: ilovevoley/competitions/models/competitions.py:761
 msgid "Resultados JSON"
 msgstr "Resultats JSON"
 
-#: ilovevoley/competitions/models/competitions.py:758
+#: ilovevoley/competitions/models/competitions.py:765
 msgid "Tabla de Clasificación"
 msgstr "Taula de Classificació"
 
-#: ilovevoley/competitions/models/competitions.py:759
+#: ilovevoley/competitions/models/competitions.py:766
 msgid "Resultados de Partidos"
 msgstr "Resultats de Partits"
 
-#: ilovevoley/competitions/models/competitions.py:760
+#: ilovevoley/competitions/models/competitions.py:767
 #: ilovevoley/competitions/templates/competitions/calendar.html:4
 #: ilovevoley/competitions/templates/competitions/calendar.html:16
 msgid "Calendario de Partidos"
 msgstr "Calendari"
 
-#: ilovevoley/competitions/models/competitions.py:761
+#: ilovevoley/competitions/models/competitions.py:768
 msgid "Partidos JSON (próximos)"
 msgstr "Partits JSON (pròxims)"
 
-#: ilovevoley/competitions/models/competitions.py:762
+#: ilovevoley/competitions/models/competitions.py:769
 msgid "Resultados JSON (finalizados)"
 msgstr "Resultats JSON (finalitzats)"
 
-#: ilovevoley/competitions/models/competitions.py:763
+#: ilovevoley/competitions/models/competitions.py:770
 msgid "JSON Unificado (configurable)"
 msgstr "JSON Unificat (configurable)"
 
-#: ilovevoley/competitions/models/competitions.py:768
+#: ilovevoley/competitions/models/competitions.py:775
 #, python-brace-format
 msgid "Usar {league_id}, {round}, etc. para parámetros dinámicos"
 msgstr "Usar {league_id}, {round}, etc. per a paràmetres dinàmics"
 
-#: ilovevoley/competitions/models/competitions.py:771
+#: ilovevoley/competitions/models/competitions.py:778
 msgid "Parámetros adicionales como JSON"
 msgstr "Paràmetres addicionals com a JSON"
 
-#: ilovevoley/competitions/models/competitions.py:776
+#: ilovevoley/competitions/models/competitions.py:783
 msgid "Endpoint de Scraping"
 msgstr "Endpoint d'Scraping"
 
-#: ilovevoley/competitions/models/competitions.py:777
+#: ilovevoley/competitions/models/competitions.py:784
 msgid "Endpoints de Scraping"
 msgstr "Endpoints de scraping"
 
-#: ilovevoley/competitions/models/competitions.py:819
+#: ilovevoley/competitions/models/competitions.py:826
 msgid "Victorias 3-0"
 msgstr "Victòries 3-0"
 
-#: ilovevoley/competitions/models/competitions.py:820
+#: ilovevoley/competitions/models/competitions.py:827
 msgid "Victorias 3-1"
 msgstr "Victòries 3-1"
 
-#: ilovevoley/competitions/models/competitions.py:821
+#: ilovevoley/competitions/models/competitions.py:828
 msgid "Victorias 3-2"
 msgstr "Victòries 3-2"
 
-#: ilovevoley/competitions/models/competitions.py:822
+#: ilovevoley/competitions/models/competitions.py:829
 msgid "Derrotas 2-3"
 msgstr "Derrotes 2-3"
 
-#: ilovevoley/competitions/models/competitions.py:823
+#: ilovevoley/competitions/models/competitions.py:830
 msgid "Derrotas 1-3"
 msgstr "Derrotes 1-3"
 
-#: ilovevoley/competitions/models/competitions.py:824
+#: ilovevoley/competitions/models/competitions.py:831
 msgid "Derrotas 0-3"
 msgstr "Derrotes 0-3"
 
-#: ilovevoley/competitions/models/competitions.py:866
+#: ilovevoley/competitions/models/competitions.py:873
 msgid "Enlace de partido"
 msgstr "Enllaç de partit"
 
-#: ilovevoley/competitions/models/competitions.py:867
+#: ilovevoley/competitions/models/competitions.py:874
 msgid "Enlaces de partido"
 msgstr "Enllaços de partit"
 
-#: ilovevoley/competitions/models/competitions.py:897
-#: ilovevoley/competitions/models/competitions.py:959
+#: ilovevoley/competitions/models/competitions.py:904
+#: ilovevoley/competitions/models/competitions.py:966
 #: ilovevoley/content/models/content.py:605
 msgid "Deportista"
 msgstr "Esportista"
 
-#: ilovevoley/competitions/models/competitions.py:900
+#: ilovevoley/competitions/models/competitions.py:907
 #: ilovevoley/rosters/templates/rosters/_bulk_row.html:7
 #: ilovevoley/teams/templates/teams/team_roster.html:111
 #: ilovevoley/teams/templates/teams/team_roster.html:309
@@ -1398,39 +1413,39 @@ msgstr "Esportista"
 msgid "Dorsal"
 msgstr "Dorsal"
 
-#: ilovevoley/competitions/models/competitions.py:901
+#: ilovevoley/competitions/models/competitions.py:908
 msgid "Nombre en acta"
 msgstr "Nom en acta"
 
-#: ilovevoley/competitions/models/competitions.py:903
+#: ilovevoley/competitions/models/competitions.py:910
 #: ilovevoley/rosters/player_card.py:210
 msgid "Convocado"
 msgstr "Convocat"
 
-#: ilovevoley/competitions/models/competitions.py:904
+#: ilovevoley/competitions/models/competitions.py:911
 #: ilovevoley/rosters/player_card.py:395
 msgid "Sets jugados"
 msgstr "Sets jugats"
 
-#: ilovevoley/competitions/models/competitions.py:905
+#: ilovevoley/competitions/models/competitions.py:912
 #: ilovevoley/rosters/templates/rosters/person_detail.html:239
 msgid "Sets como titular"
 msgstr "Sets com a titular"
 
-#: ilovevoley/competitions/models/competitions.py:913
+#: ilovevoley/competitions/models/competitions.py:920
 msgid "Alineación de partido"
 msgstr "Alineació de partit"
 
-#: ilovevoley/competitions/models/competitions.py:914
+#: ilovevoley/competitions/models/competitions.py:921
 msgid "Alineaciones de partido"
 msgstr "Alineacions de partit"
 
-#: ilovevoley/competitions/models/competitions.py:928
-#: ilovevoley/competitions/models/competitions.py:980
+#: ilovevoley/competitions/models/competitions.py:935
+#: ilovevoley/competitions/models/competitions.py:987
 msgid "Sin identificar"
 msgstr "Sense identificar"
 
-#: ilovevoley/competitions/models/competitions.py:954
+#: ilovevoley/competitions/models/competitions.py:961
 #: ilovevoley/competitions/templates/competitions/_standings_table.html:13
 #: ilovevoley/rosters/forms.py:188 ilovevoley/rosters/forms.py:217
 #: ilovevoley/rosters/forms.py:284 ilovevoley/rosters/forms.py:307
@@ -1442,15 +1457,15 @@ msgstr "Sense identificar"
 msgid "Equipo"
 msgstr "Equip"
 
-#: ilovevoley/competitions/models/competitions.py:956
+#: ilovevoley/competitions/models/competitions.py:963
 msgid "Dorsal en el acta"
 msgstr "Dorsal a l'acta"
 
-#: ilovevoley/competitions/models/competitions.py:963
+#: ilovevoley/competitions/models/competitions.py:970
 msgid "Creado por"
 msgstr "Creat per"
 
-#: ilovevoley/competitions/models/competitions.py:965
+#: ilovevoley/competitions/models/competitions.py:972
 #: ilovevoley/rosters/models/rosters.py:128
 #: ilovevoley/rosters/models/rosters.py:310
 #: ilovevoley/rosters/models/rosters.py:403
@@ -1458,7 +1473,7 @@ msgstr "Creat per"
 msgid "Creado"
 msgstr "Creat"
 
-#: ilovevoley/competitions/models/competitions.py:966
+#: ilovevoley/competitions/models/competitions.py:973
 #: ilovevoley/rosters/models/rosters.py:129
 #: ilovevoley/rosters/models/rosters.py:311
 #: ilovevoley/rosters/models/rosters.py:404
@@ -1466,177 +1481,178 @@ msgstr "Creat"
 msgid "Actualizado"
 msgstr "Actualitzat"
 
-#: ilovevoley/competitions/models/competitions.py:970
+#: ilovevoley/competitions/models/competitions.py:977
 msgid "Enlace de acta a deportista"
 msgstr "Enllaç d'acta a esportista"
 
-#: ilovevoley/competitions/models/competitions.py:971
+#: ilovevoley/competitions/models/competitions.py:978
 msgid "Enlaces de acta a deportista"
 msgstr "Enllaços d'acta a esportista"
 
-#: ilovevoley/competitions/models/competitions.py:994
+#: ilovevoley/competitions/models/competitions.py:1001
 msgid "Segundo de la emisión"
 msgstr "Segon de l'emissió"
 
-#: ilovevoley/competitions/models/competitions.py:995
+#: ilovevoley/competitions/models/competitions.py:1002
 msgid "Marcador en ese instante"
 msgstr "Marcador en aquest instant"
 
-#: ilovevoley/competitions/models/competitions.py:997
+#: ilovevoley/competitions/models/competitions.py:1004
 #: ilovevoley/content/templates/content/image_detail.html:129
 #: ilovevoley/content/templates/content/image_tag_bulk.html:81
 msgid "Deportistas"
 msgstr "Esportistes"
 
-#: ilovevoley/competitions/models/competitions.py:1006
+#: ilovevoley/competitions/models/competitions.py:1013
 msgid "Marca de jugada"
 msgstr "Marca de jugada"
 
-#: ilovevoley/competitions/models/competitions.py:1007
+#: ilovevoley/competitions/models/competitions.py:1014
 msgid "Marcas de jugada"
 msgstr "Marques de jugada"
 
-#: ilovevoley/competitions/models/competitions.py:1028
+#: ilovevoley/competitions/models/competitions.py:1035
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:113
 msgid "Fecha / Hora"
 msgstr "Data / Hora"
 
-#: ilovevoley/competitions/models/competitions.py:1029
+#: ilovevoley/competitions/models/competitions.py:1036
 msgid "Sede / Pabellón"
 msgstr "Seu / Pavelló"
 
-#: ilovevoley/competitions/models/competitions.py:1030
-#: ilovevoley/competitions/models/competitions.py:1180
+#: ilovevoley/competitions/models/competitions.py:1037
+#: ilovevoley/competitions/models/competitions.py:1187
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:121
 #: ilovevoley/competitions/templates/competitions/match_detail.html:384
 #: ilovevoley/competitions/templates/competitions/portal/match_detail.html:140
 #: ilovevoley/content/forms.py:431 ilovevoley/content/models/content.py:622
+#: ilovevoley/content/templates/content/image_gallery.html:171
 #: ilovevoley/rosters/models/rosters.py:593
 msgid "Estado"
 msgstr "Estat"
 
-#: ilovevoley/competitions/models/competitions.py:1031
+#: ilovevoley/competitions/models/competitions.py:1038
 msgid "Tanteo / Resultado"
 msgstr "Tanteig / Resultat"
 
-#: ilovevoley/competitions/models/competitions.py:1032
+#: ilovevoley/competitions/models/competitions.py:1039
 #: ilovevoley/content/forms.py:370 ilovevoley/content/models/content.py:187
 #: ilovevoley/rosters/models/rosters.py:360
 #: ilovevoley/teams/models/teams.py:145
 msgid "Otro"
 msgstr "Altre"
 
-#: ilovevoley/competitions/models/competitions.py:1042
+#: ilovevoley/competitions/models/competitions.py:1049
 msgid ""
 "Indica si el cambio se detectó con menos de 7 días de antelación al partido"
 msgstr ""
 "Indica si el canvi es va detectar amb menys de 7 dies d'antelació al partit"
 
-#: ilovevoley/competitions/models/competitions.py:1053
+#: ilovevoley/competitions/models/competitions.py:1060
 msgid "Modificación de Partido"
 msgstr "Modificació de Partit"
 
-#: ilovevoley/competitions/models/competitions.py:1054
+#: ilovevoley/competitions/models/competitions.py:1061
 msgid "Modificaciones de Partidos"
 msgstr "Modificacions de Partits"
 
-#: ilovevoley/competitions/models/competitions.py:1093
+#: ilovevoley/competitions/models/competitions.py:1100
 #: ilovevoley/competitions/services/notifications.py:244
 msgid "Hora confirmada"
 msgstr "Hora confirmada"
 
-#: ilovevoley/competitions/models/competitions.py:1094
+#: ilovevoley/competitions/models/competitions.py:1101
 #: ilovevoley/competitions/services/notifications.py:244
 msgid "Cambio de horario"
 msgstr "Canvi d'horari"
 
-#: ilovevoley/competitions/models/competitions.py:1095
+#: ilovevoley/competitions/models/competitions.py:1102
 #: ilovevoley/competitions/services/notifications.py:246
 msgid "Sede confirmada"
 msgstr "Seu confirmada"
 
-#: ilovevoley/competitions/models/competitions.py:1096
+#: ilovevoley/competitions/models/competitions.py:1103
 #: ilovevoley/competitions/services/notifications.py:246
 msgid "Cambio de sede"
 msgstr "Canvi de seu"
 
-#: ilovevoley/competitions/models/competitions.py:1097
+#: ilovevoley/competitions/models/competitions.py:1104
 #: ilovevoley/competitions/services/notifications.py:232
 msgid "Partido aplazado"
 msgstr "Partit ajornat"
 
-#: ilovevoley/competitions/models/competitions.py:1098
+#: ilovevoley/competitions/models/competitions.py:1105
 #: ilovevoley/competitions/services/notifications.py:234
 msgid "Partido suspendido"
 msgstr "Partit suspès"
 
-#: ilovevoley/competitions/models/competitions.py:1099
+#: ilovevoley/competitions/models/competitions.py:1106
 #: ilovevoley/competitions/services/notifications.py:236
 msgid "Partido reprogramado"
 msgstr "Partit reprogramat"
 
-#: ilovevoley/competitions/models/competitions.py:1100
+#: ilovevoley/competitions/models/competitions.py:1107
 #: ilovevoley/competitions/services/notifications.py:238
 msgid "Cambio de estado"
 msgstr "Canvi d'estat"
 
-#: ilovevoley/competitions/models/competitions.py:1133
+#: ilovevoley/competitions/models/competitions.py:1140
 msgid "Revisión de modificación de partido"
 msgstr "Revisió de modificació de partit"
 
-#: ilovevoley/competitions/models/competitions.py:1134
+#: ilovevoley/competitions/models/competitions.py:1141
 msgid "Revisiones de modificaciones de partidos"
 msgstr "Revisions de modificacions de partits"
 
-#: ilovevoley/competitions/models/competitions.py:1156
+#: ilovevoley/competitions/models/competitions.py:1163
 msgid "Pendiente de descarga"
 msgstr "Pendent de descàrrega"
 
-#: ilovevoley/competitions/models/competitions.py:1157
+#: ilovevoley/competitions/models/competitions.py:1164
 msgid "Descargada"
 msgstr "Descarregada"
 
-#: ilovevoley/competitions/models/competitions.py:1158
+#: ilovevoley/competitions/models/competitions.py:1165
 msgid "Pendiente de lectura"
 msgstr "Pendent de lectura"
 
-#: ilovevoley/competitions/models/competitions.py:1159
+#: ilovevoley/competitions/models/competitions.py:1166
 msgid "Pendiente de revisión"
 msgstr "Pendent de revisió"
 
-#: ilovevoley/competitions/models/competitions.py:1162
+#: ilovevoley/competitions/models/competitions.py:1169
 msgid "Ilegible"
 msgstr "Il·legible"
 
-#: ilovevoley/competitions/models/competitions.py:1163
+#: ilovevoley/competitions/models/competitions.py:1170
 msgid "Caducada"
 msgstr "Caducada"
 
-#: ilovevoley/competitions/models/competitions.py:1174
+#: ilovevoley/competitions/models/competitions.py:1181
 msgid "URL origen"
 msgstr "URL origen"
 
-#: ilovevoley/competitions/models/competitions.py:1191
+#: ilovevoley/competitions/models/competitions.py:1198
 msgid "Datos extraídos"
 msgstr "Dades extretes"
 
-#: ilovevoley/competitions/models/competitions.py:1196
+#: ilovevoley/competitions/models/competitions.py:1203
 msgid "Metadatos de extracción"
 msgstr "Metadades d'extracció"
 
-#: ilovevoley/competitions/models/competitions.py:1201
+#: ilovevoley/competitions/models/competitions.py:1208
 msgid "Errores de validación"
 msgstr "Errors de validació"
 
-#: ilovevoley/competitions/models/competitions.py:1214
+#: ilovevoley/competitions/models/competitions.py:1221
 msgid "Revisado el"
 msgstr "Revisat el"
 
-#: ilovevoley/competitions/models/competitions.py:1221
+#: ilovevoley/competitions/models/competitions.py:1228
 msgid "Foto de acta manual"
 msgstr "Foto d'acta manual"
 
-#: ilovevoley/competitions/models/competitions.py:1222
+#: ilovevoley/competitions/models/competitions.py:1229
 msgid "Fotos de actas manuales"
 msgstr "Fotos d'actes manuals"
 
@@ -1696,7 +1712,7 @@ msgstr "Usuari"
 #: ilovevoley/competitions/models/story.py:21
 #: ilovevoley/content/models/content.py:66
 #: ilovevoley/content/models/content.py:349
-#: ilovevoley/content/models/content.py:588 ilovevoley/core/models.py:278
+#: ilovevoley/content/models/content.py:588 ilovevoley/core/models.py:281
 #: ilovevoley/rosters/models/rosters.py:455
 #: ilovevoley/rosters/models/rosters.py:587
 msgid "Organización"
@@ -1728,30 +1744,30 @@ msgstr "Composicions de story"
 msgid "Competición"
 msgstr "Competició"
 
-#: ilovevoley/competitions/result_card.py:554
+#: ilovevoley/competitions/result_card.py:556
 #, python-format
 msgid "format inválido: %(format)s"
 msgstr "format invàlid: %(format)s"
 
-#: ilovevoley/competitions/result_card.py:556
+#: ilovevoley/competitions/result_card.py:558
 #, python-format
 msgid "estilo inválido: %(style)s"
 msgstr "estil invàlid: %(style)s"
 
-#: ilovevoley/competitions/result_card.py:558
+#: ilovevoley/competitions/result_card.py:560
 msgid "el estilo \"marco\" requiere una foto"
 msgstr "l'estil \"marc\" requereix una foto"
 
-#: ilovevoley/competitions/result_card.py:560
+#: ilovevoley/competitions/result_card.py:562
 #, python-format
 msgid "capa inválida: %(layer)s"
 msgstr "capa no vàlida: %(layer)s"
 
-#: ilovevoley/competitions/result_card.py:715
+#: ilovevoley/competitions/result_card.py:741
 msgid "¡Hoy jugamos!"
 msgstr "Avui juguem!"
 
-#: ilovevoley/competitions/result_card.py:715
+#: ilovevoley/competitions/result_card.py:741
 #: ilovevoley/competitions/templates/competitions/league_list.html:204
 msgid "Próximo partido"
 msgstr "Pròxim partit"
@@ -1973,11 +1989,49 @@ msgstr ""
 msgid "%(home)sº vs %(away)sº"
 msgstr "#%(home)s vs #%(away)s"
 
+#: ilovevoley/competitions/services/scoreboard_summary.py:29
+#, python-format
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s h %(minutes)s min"
+
+#: ilovevoley/competitions/services/scoreboard_summary.py:31
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s h"
+
+#: ilovevoley/competitions/services/scoreboard_summary.py:33
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s min"
+
+#: ilovevoley/competitions/services/scoreboard_summary.py:34
+#, python-format
+msgid "%(seconds)s s"
+msgstr "%(seconds)s s"
+
+#: ilovevoley/competitions/services/scoreboard_summary.py:76
+#, python-format
+msgid "Duración %(duration)s"
+msgstr "Durada %(duration)s"
+
+#: ilovevoley/competitions/services/scoreboard_summary.py:82
+#, python-format
+msgid "Rachas %(home)s-%(away)s"
+msgstr "Ratxes %(home)s-%(away)s"
+
+#: ilovevoley/competitions/services/scoreboard_summary.py:111
+#, python-format
+msgid "%(team)s remontó %(points)s punto"
+msgid_plural "%(team)s remontó %(points)s puntos"
+msgstr[0] "%(team)s va remuntar %(points)s punt"
+msgstr[1] "%(team)s va remuntar %(points)s punts"
+
 #: ilovevoley/competitions/share.py:82
 msgid "Sin set"
 msgstr "Sense set"
 
 #: ilovevoley/competitions/share.py:82
+#: ilovevoley/competitions/templates/competitions/match_detail.html:478
 #, python-format
 msgid "Set %(number)s"
 msgstr "Set %(number)s"
@@ -2014,6 +2068,7 @@ msgstr "PJ"
 #: ilovevoley/competitions/templates/competitions/_team_season_summary.html:33
 #: ilovevoley/competitions/templates/competitions/match_detail.html:291
 #: ilovevoley/competitions/templates/competitions/match_detail.html:303
+#: ilovevoley/competitions/templates/competitions/match_detail.html:472
 msgid "Sets"
 msgstr "Sets"
 
@@ -2042,7 +2097,7 @@ msgid "Elige una foto del partido"
 msgstr "Tria una foto del partit"
 
 #: ilovevoley/competitions/templates/competitions/_story_editor.html:11
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1175
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1265
 msgid "No se pudo generar la tarjeta. Inténtalo de nuevo"
 msgstr "No s'ha pogut generar la targeta. Torna-ho a provar"
 
@@ -2051,22 +2106,22 @@ msgid "Composición guardada"
 msgstr "Composició desada"
 
 #: ilovevoley/competitions/templates/competitions/_story_editor.html:13
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1239
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1279
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1302
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1329
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1369
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1392
 #: ilovevoley/rosters/templates/rosters/person_card.html:15
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:16
 msgid "Imagen descargada"
 msgstr "Imatge descarregada"
 
 #: ilovevoley/competitions/templates/competitions/_story_editor.html:14
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1259
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1349
 msgid "Generando la tarjeta, puede tardar unos segundos…"
 msgstr "S'està generant la targeta, pot trigar uns segons…"
 
 #: ilovevoley/competitions/templates/competitions/_story_editor.html:15
-#: ilovevoley/competitions/templates/competitions/match_detail.html:784
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1294
+#: ilovevoley/competitions/templates/competitions/match_detail.html:874
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1384
 #: ilovevoley/competitions/templates/competitions/public_match_timeline.html:86
 #: ilovevoley/rosters/templates/rosters/person_card.html:14
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:15
@@ -2074,8 +2129,8 @@ msgid "Toca para compartir"
 msgstr "Toca per compartir"
 
 #: ilovevoley/competitions/templates/competitions/_story_editor.html:16
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:75
-#: ilovevoley/competitions/templates/competitions/match_detail.html:784
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:82
+#: ilovevoley/competitions/templates/competitions/match_detail.html:874
 #: ilovevoley/competitions/templates/competitions/public_match_timeline.html:86
 #: ilovevoley/rosters/templates/rosters/person_card.html:36
 #: ilovevoley/templates/includes/navbar.html:218
@@ -2100,34 +2155,38 @@ msgstr ""
 msgid "1:1"
 msgstr "1:1"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:50
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:47
+msgid "Incluir rachas y duración"
+msgstr "Incloure ratxes i durada"
+
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:57
 msgid "Zoom de la foto"
 msgstr "Zoom de la foto"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:55
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:62
 msgid "Degradado superior"
 msgstr "Degradat superior"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:57
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:65
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:64
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:72
 msgid "Color"
 msgstr "Color"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:58
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:66
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:65
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:73
 msgid "Intensidad"
 msgstr "Intensitat"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:59
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:67
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:66
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:74
 msgid "Altura"
 msgstr "Alçada"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:63
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:70
 msgid "Degradado inferior"
 msgstr "Degradat inferior"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:70
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:77
 msgid ""
 "Color, intensidad (primera barra) y altura (segunda) de cada degradado. La "
 "cabecera y el pie son fijos."
@@ -2135,8 +2194,8 @@ msgstr ""
 "Color, intensitat (primera barra) i alçada (segona) de cada degradat. La "
 "capçalera i el peu són fixos."
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:76
-#: ilovevoley/competitions/templates/competitions/match_detail.html:781
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:83
+#: ilovevoley/competitions/templates/competitions/match_detail.html:871
 #: ilovevoley/competitions/templates/competitions/public_match_timeline.html:83
 #: ilovevoley/rosters/templates/rosters/person_card.html:40
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:45
@@ -2144,7 +2203,7 @@ msgstr ""
 msgid "Descargar"
 msgstr "Descarrega"
 
-#: ilovevoley/competitions/templates/competitions/_story_editor.html:78
+#: ilovevoley/competitions/templates/competitions/_story_editor.html:85
 msgid "Guardar en mi perfil"
 msgstr "Desa al meu perfil"
 
@@ -2183,7 +2242,7 @@ msgstr "Afegir amistós"
 #: ilovevoley/competitions/templates/competitions/calendar.html:48
 #: ilovevoley/competitions/templates/competitions/league_list.html:26
 #: ilovevoley/competitions/templates/competitions/standings.html:28
-#: ilovevoley/content/templates/content/image_gallery.html:69
+#: ilovevoley/content/templates/content/image_gallery.html:117
 #: ilovevoley/content/templates/content/video_list.html:24
 msgid "Filtros"
 msgstr "Filtres"
@@ -2197,8 +2256,8 @@ msgstr "Llista"
 #: ilovevoley/competitions/templates/competitions/calendar.html:99
 #: ilovevoley/competitions/templates/competitions/league_list.html:41
 #: ilovevoley/content/forms.py:418 ilovevoley/content/forms.py:476
-#: ilovevoley/content/templates/content/image_gallery.html:194
-#: ilovevoley/content/templates/content/video_list.html:140
+#: ilovevoley/content/templates/content/image_gallery.html:149
+#: ilovevoley/content/templates/content/video_list.html:141
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:70
 #: ilovevoley/teams/templates/teams/team_list.html:35
 msgid "Todas las categorías"
@@ -2215,31 +2274,29 @@ msgid "Todos los equipos"
 msgstr "Tots els equips"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:140
-#: ilovevoley/content/templates/content/image_gallery.html:246
-#: ilovevoley/content/templates/content/video_list.html:207
+#: ilovevoley/content/templates/content/video_list.html:208
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:108
 msgid "Mostrando solo tus categorías preferidas"
 msgstr "Mostrant només les teves categories preferides"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:143
-#: ilovevoley/content/templates/content/image_gallery.html:249
-#: ilovevoley/content/templates/content/video_list.html:210
+#: ilovevoley/content/templates/content/image_gallery.html:125
+#: ilovevoley/content/templates/content/video_list.html:211
 #: ilovevoley/rosters/templates/rosters/_tagged_photos.html:19
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:111
 msgid "Ver todas"
 msgstr "Veure totes"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:153
-#: ilovevoley/content/templates/content/image_gallery.html:262
-#: ilovevoley/content/templates/content/video_list.html:220
+#: ilovevoley/content/templates/content/video_list.html:221
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:121
 #: ilovevoley/teams/templates/teams/team_list.html:96
 msgid "Mostrando todas las categorías"
 msgstr "Mostrant totes les categories"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:156
-#: ilovevoley/content/templates/content/image_gallery.html:265
-#: ilovevoley/content/templates/content/video_list.html:223
+#: ilovevoley/content/templates/content/image_gallery.html:130
+#: ilovevoley/content/templates/content/video_list.html:224
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:124
 #: ilovevoley/teams/templates/teams/team_list.html:99
 msgid "Filtrar por preferencias"
@@ -2257,6 +2314,7 @@ msgid "Otros equipos"
 msgstr "Altres equips"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:243
+#: ilovevoley/templates/core/weekend.html:77
 msgid "Hoy"
 msgstr "Avui"
 
@@ -2267,8 +2325,8 @@ msgstr "Avui"
 #: ilovevoley/competitions/templates/competitions/match_detail.html:56
 #: ilovevoley/competitions/templates/competitions/portal/_match_table.html:17
 #: ilovevoley/competitions/templates/competitions/portal/match_detail.html:48
-#: ilovevoley/competitions/views.py:114
-#: ilovevoley/templates/core/weekend.html:45
+#: ilovevoley/competitions/views.py:115
+#: ilovevoley/templates/core/weekend.html:79
 msgid "Sin horario confirmado"
 msgstr "Sense horari confirmat"
 
@@ -2298,7 +2356,7 @@ msgid "Anotador:"
 msgstr "Anotador:"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:386
-#: ilovevoley/competitions/templates/competitions/match_detail.html:527
+#: ilovevoley/competitions/templates/competitions/match_detail.html:611
 msgid "Acta oficial"
 msgstr "Acta oficial"
 
@@ -2308,7 +2366,7 @@ msgstr "En directe"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:407
 #: ilovevoley/competitions/templates/competitions/league_detail.html:222
-#: ilovevoley/competitions/templates/competitions/match_detail.html:517
+#: ilovevoley/competitions/templates/competitions/match_detail.html:601
 #, python-format
 msgid "%(counter)s video"
 msgid_plural "%(counter)s videos"
@@ -2318,7 +2376,7 @@ msgstr[1] "%(counter)s vídeos"
 #: ilovevoley/competitions/templates/competitions/calendar.html:414
 #: ilovevoley/competitions/templates/competitions/calendar.html:625
 #: ilovevoley/competitions/templates/competitions/league_detail.html:229
-#: ilovevoley/competitions/templates/competitions/match_detail.html:572
+#: ilovevoley/competitions/templates/competitions/match_detail.html:656
 #: ilovevoley/competitions/templates/competitions/portal/_league_cards.html:68
 #: ilovevoley/competitions/templates/competitions/portal/_match_table.html:117
 #: ilovevoley/content/templates/content/match_images.html:158
@@ -2350,7 +2408,7 @@ msgstr "%(team)s a %(month)s %(year)s"
 #: ilovevoley/competitions/templates/competitions/calendar.html:444
 #: ilovevoley/competitions/templates/competitions/league_detail.html:322
 #: ilovevoley/competitions/templates/competitions/league_list.html:259
-#: ilovevoley/competitions/templates/competitions/match_detail.html:972
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1062
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:76
 #: ilovevoley/competitions/templates/competitions/standings.html:178
 msgid "Enlaces relacionados"
@@ -2370,35 +2428,35 @@ msgid "Ver videos"
 msgstr "Veure vídeos"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:486
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1047
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1414
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1137
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1504
 msgid "Agregar Resultado"
 msgstr "Afegir resultat"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:497
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1058
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1148
 msgid "Introduce el marcador final"
 msgstr "Introdueix el marcador final"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:525
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1086
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1176
 msgid "Parciales (opcional)"
 msgstr "Parcials (opcional)"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:528
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1089
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1179
 msgid "Añadir set"
 msgstr "Afegir set"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:533
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1094
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1184
 msgid "Si rellenas los parciales, el marcador se calcula automáticamente."
 msgstr "Si omplís els parcials, el marcador es calcula automàticament."
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:544
 #: ilovevoley/competitions/templates/competitions/friendly_match_form.html:213
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1029
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1105
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1119
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1195
 #: ilovevoley/content/templates/content/image_moderate.html:58
 #: ilovevoley/content/templates/content/video_bulk_form.html:81
 #: ilovevoley/content/templates/content/video_bulk_form.html:85
@@ -2419,7 +2477,7 @@ msgid "Cancelar"
 msgstr "Cancel·lar"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:548
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1109
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1199
 msgid "Guardar Resultado"
 msgstr "Desar Resultat"
 
@@ -2436,33 +2494,33 @@ msgid "Resultado:"
 msgstr "Resultat:"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:760
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1455
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1545
 msgid "Completa o elimina las filas de parciales a medias"
 msgstr "Completa o elimina les files de parcials a mitges"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:767
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1462
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1552
 msgid "Por favor, introduce ambos marcadores"
 msgstr "Si us plau, introdueix tots dos marcadors"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:772
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1466
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1556
 msgid "Los marcadores no pueden ser negativos"
 msgstr "Els marcadors no poden ser negatius"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:777
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1470
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1560
 msgid "En voleibol no puede haber empate"
 msgstr "En voleibol no hi pot haver empat"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:815
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1512
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1602
 msgid "Error al guardar el resultado"
 msgstr "Error en desar el resultat"
 
 #: ilovevoley/competitions/templates/competitions/calendar.html:819
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1516
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1627
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1606
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1717
 msgid "Error de conexión. Inténtalo de nuevo."
 msgstr "Error de connexió. Torna-ho a intentar."
 
@@ -2588,6 +2646,8 @@ msgstr "Totes les jornades"
 
 #: ilovevoley/competitions/templates/competitions/league_detail.html:99
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:104
+#: ilovevoley/templates/core/_weekend_results.html:10
+#: ilovevoley/templates/core/weekend.html:87
 #, python-format
 msgid "Jornada %(round)s"
 msgstr "Jornada %(round)s"
@@ -2623,9 +2683,9 @@ msgstr "En curs"
 #: ilovevoley/content/templates/content/favorite_images.html:54
 #: ilovevoley/content/templates/content/image_tag_bulk.html:63
 #: ilovevoley/content/templates/content/match_images.html:173
-#: ilovevoley/rosters/templates/rosters/person_list.html:332
-#: ilovevoley/rosters/templates/rosters/person_list.html:334
-#: ilovevoley/rosters/templates/rosters/person_list.html:350
+#: ilovevoley/rosters/templates/rosters/person_list.html:333
+#: ilovevoley/rosters/templates/rosters/person_list.html:335
+#: ilovevoley/rosters/templates/rosters/person_list.html:351
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:39
 #: ilovevoley/templates/users/profile.html:228
 msgid "Anterior"
@@ -2638,9 +2698,9 @@ msgstr "Anterior"
 #: ilovevoley/content/templates/content/favorite_images.html:63
 #: ilovevoley/content/templates/content/image_tag_bulk.html:68
 #: ilovevoley/content/templates/content/match_images.html:184
-#: ilovevoley/rosters/templates/rosters/person_list.html:340
-#: ilovevoley/rosters/templates/rosters/person_list.html:342
-#: ilovevoley/rosters/templates/rosters/person_list.html:358
+#: ilovevoley/rosters/templates/rosters/person_list.html:341
+#: ilovevoley/rosters/templates/rosters/person_list.html:343
+#: ilovevoley/rosters/templates/rosters/person_list.html:359
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:40
 #: ilovevoley/templates/users/profile.html:232
 msgid "Siguiente"
@@ -2715,11 +2775,11 @@ msgstr "Encara no s'han configurat lligues al sistema."
 #: ilovevoley/competitions/templates/competitions/league_list.html:263
 #: ilovevoley/competitions/templates/competitions/league_list.html:267
 #: ilovevoley/competitions/templates/competitions/league_list.html:271
-#: ilovevoley/competitions/templates/competitions/match_detail.html:976
-#: ilovevoley/competitions/templates/competitions/match_detail.html:980
-#: ilovevoley/competitions/templates/competitions/match_detail.html:984
-#: ilovevoley/competitions/templates/competitions/match_detail.html:988
-#: ilovevoley/competitions/templates/competitions/match_detail.html:992
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1066
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1070
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1074
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1078
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1082
 #: ilovevoley/competitions/templates/competitions/portal/standings.html:27
 #: ilovevoley/competitions/templates/competitions/standings.html:190
 msgid "Ver"
@@ -2768,8 +2828,9 @@ msgstr "Revisats"
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:54
 #: ilovevoley/competitions/templates/competitions/portal/base_portal.html:51
 #: ilovevoley/competitions/templates/competitions/standings.html:58
-#: ilovevoley/content/templates/content/image_gallery.html:206
-#: ilovevoley/content/templates/content/video_list.html:157
+#: ilovevoley/content/templates/content/image_gallery.html:21
+#: ilovevoley/content/templates/content/image_gallery.html:161
+#: ilovevoley/content/templates/content/video_list.html:158
 #: ilovevoley/rosters/templates/rosters/person_detail.html:210
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:83
 #: ilovevoley/teams/templates/teams/team_list.html:48
@@ -2780,6 +2841,7 @@ msgstr "Totes les temporades"
 #: ilovevoley/competitions/templates/competitions/match_changes_review.html:57
 #: ilovevoley/competitions/templates/competitions/portal/standings.html:48
 #: ilovevoley/competitions/templates/competitions/standings.html:111
+#: ilovevoley/content/templates/content/image_gallery.html:21
 #: ilovevoley/rosters/player_card.py:362
 #: ilovevoley/rosters/templates/rosters/my_profile.html:124
 #: ilovevoley/rosters/templates/rosters/person_card.html:20
@@ -2988,321 +3050,362 @@ msgstr "Acta oficial"
 msgid "Ver acta oficial"
 msgstr "Veure acta oficial"
 
+#: ilovevoley/competitions/templates/competitions/match_detail.html:451
 #: ilovevoley/competitions/templates/competitions/match_detail.html:452
+msgid "Desarrollo del partido"
+msgstr "Desenvolupament del partit"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:456
+#: ilovevoley/competitions/templates/competitions/match_detail.html:486
+msgid "Duración"
+msgstr "Durada"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:464
+msgid "Racha máxima"
+msgstr "Ratxa màxima"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:493
+msgid "Local por delante"
+msgstr "El local va per davant"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:495
+#, python-format
+msgid "Momentum del set %(number)s"
+msgstr "Momentum del set %(number)s"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:500
+msgid "Visitante por delante"
+msgstr "El visitant va per davant"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:503
+msgid "Sin cronología en este set"
+msgstr "Sense cronologia en aquest set"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:536
 msgid "Previa del partido"
 msgstr "Prèvia del partit"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:467
-#: ilovevoley/competitions/templates/competitions/match_detail.html:481
+#: ilovevoley/competitions/templates/competitions/match_detail.html:551
+#: ilovevoley/competitions/templates/competitions/match_detail.html:565
 #, python-format
 msgid "%(position)sº en la clasificación"
 msgstr "Posició %(position)s a la classificació"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:492
+#: ilovevoley/competitions/templates/competitions/match_detail.html:576
 msgid "Enfrentamientos anteriores"
 msgstr "Enfrontaments anteriors"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:498
+#: ilovevoley/competitions/templates/competitions/match_detail.html:582
 msgid "Ver resultados"
 msgstr "Veure resultats"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:499
+#: ilovevoley/competitions/templates/competitions/match_detail.html:583
 #: ilovevoley/rosters/templates/rosters/_link_request_card.html:16
 msgid "Ocultar"
 msgstr "Amagar"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:522
+#: ilovevoley/competitions/templates/competitions/match_detail.html:606
+#: ilovevoley/content/templates/content/image_gallery.html:19
 #, python-format
 msgid "%(counter)s foto"
 msgid_plural "%(counter)s fotos"
 msgstr[0] "%(counter)s foto"
 msgstr[1] "%(counter)s fotos"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:560
+#: ilovevoley/competitions/templates/competitions/match_detail.html:644
 msgid "Parciales:"
 msgstr "Parcials:"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:595
+#: ilovevoley/competitions/templates/competitions/match_detail.html:679
 msgid "Acta del partido"
 msgstr "Acta del partit"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:606
+#: ilovevoley/competitions/templates/competitions/match_detail.html:690
 msgid "Cargando alineación desde el acta oficial..."
 msgstr "Carregant alineació des de l'acta oficial..."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:618
+#: ilovevoley/competitions/templates/competitions/match_detail.html:702
 msgid "No se pudo cargar la alineación."
 msgstr "No s'ha pogut carregar l'alineació."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:628
+#: ilovevoley/competitions/templates/competitions/match_detail.html:713
 msgid "Convocados"
 msgstr "Convocats"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:633
-#: ilovevoley/competitions/templates/competitions/match_detail.html:641
+#: ilovevoley/competitions/templates/competitions/match_detail.html:716
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1802
+msgid "Vincular jugadores"
+msgstr "Vincular jugadors"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:723
+#: ilovevoley/competitions/templates/competitions/match_detail.html:731
 msgid "Cap:"
 msgstr "Capità:"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:634
-#: ilovevoley/competitions/templates/competitions/match_detail.html:642
+#: ilovevoley/competitions/templates/competitions/match_detail.html:724
+#: ilovevoley/competitions/templates/competitions/match_detail.html:732
 msgid "Entr:"
 msgstr "Entr:"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:651
+#: ilovevoley/competitions/templates/competitions/match_detail.html:741
 msgid "Desarrollo por sets"
 msgstr "Desenvolupament per sets"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:657
+#: ilovevoley/competitions/templates/competitions/match_detail.html:747
 msgid "Árbitros y oficiales"
 msgstr "Àrbitres i oficials"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:664
+#: ilovevoley/competitions/templates/competitions/match_detail.html:754
 msgid "Observaciones"
 msgstr "Observacions"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:670
+#: ilovevoley/competitions/templates/competitions/match_detail.html:760
 msgid "* Datos extraídos del acta oficial. ↑N = sustituido por dorsal N."
 msgstr "* Dades extretes de l'acta oficial. ↑N = substituït pel dorsal N."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:683
+#: ilovevoley/competitions/templates/competitions/match_detail.html:773
 #, python-format
 msgid "Videos del partido (%(counter)s)"
 msgid_plural "Videos del partido (%(counter)s)"
 msgstr[0] "Vídeos del partit (%(counter)s)"
 msgstr[1] "Vídeos del partit (%(counter)s)"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:688
+#: ilovevoley/competitions/templates/competitions/match_detail.html:778
 msgid "Añadir vídeos"
 msgstr "Afegir vídeos"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:729
+#: ilovevoley/competitions/templates/competitions/match_detail.html:819
 #, python-format
 msgid "Por %(author)s"
 msgstr "Per %(author)s"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:742
+#: ilovevoley/competitions/templates/competitions/match_detail.html:832
 msgid "No hay videos para este partido"
 msgstr "No hi ha vídeos per a aquest partit"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:744
+#: ilovevoley/competitions/templates/competitions/match_detail.html:834
 msgid "Aún no se han subido videos para este enfrentamiento."
 msgstr "Encara no s'han pujat vídeos per a aquest enfrontament."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:747
+#: ilovevoley/competitions/templates/competitions/match_detail.html:837
 msgid "¡Sé el primero en añadir uno!"
 msgstr "Sigues el primer a afegir-ne un!"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:759
+#: ilovevoley/competitions/templates/competitions/match_detail.html:849
 #: ilovevoley/competitions/templates/competitions/public_match_timeline.html:74
 #: ilovevoley/content/templates/content/video_detail.html:52
 msgid "Jugadas"
 msgstr "Jugades"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:789
+#: ilovevoley/competitions/templates/competitions/match_detail.html:879
 msgid "Etiquetar jugadores"
 msgstr "Etiquetar jugadors"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:800
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1033
+#: ilovevoley/competitions/templates/competitions/match_detail.html:890
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1123
 msgid "Guardar"
 msgstr "Desa"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:815
+#: ilovevoley/competitions/templates/competitions/match_detail.html:905
 msgid "Top del partido"
 msgstr "Top del partit"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:840
+#: ilovevoley/competitions/templates/competitions/match_detail.html:930
 msgid "Galería del partido"
 msgstr "Galeria del partit"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:844
+#: ilovevoley/competitions/templates/competitions/match_detail.html:934
 msgid "Ver todas →"
 msgstr "Veure totes →"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:868
+#: ilovevoley/competitions/templates/competitions/match_detail.html:958
 #, python-format
 msgid "Ver la %(counter)s imagen →"
 msgid_plural "Ver las %(counter)s imágenes →"
 msgstr[0] "Veure la %(counter)s imatge →"
 msgstr[1] "Veure les %(counter)s imatges →"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:876
+#: ilovevoley/competitions/templates/competitions/match_detail.html:966
 msgid "No hay imágenes para este partido"
 msgstr "No hi ha imatges per a aquest partit"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:878
+#: ilovevoley/competitions/templates/competitions/match_detail.html:968
 msgid "Aún no se han subido imágenes para este enfrentamiento."
 msgstr "Encara no s'han pujat imatges per a aquest enfrontament."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:887
+#: ilovevoley/competitions/templates/competitions/match_detail.html:977
 #: ilovevoley/content/templates/content/match_images.html:51
 msgid "Subir imagen"
 msgstr "Pujar imatge"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:901
-#: ilovevoley/content/templates/content/image_gallery.html:100
+#: ilovevoley/competitions/templates/competitions/match_detail.html:991
+#: ilovevoley/content/templates/content/image_gallery.html:37
 #: ilovevoley/content/templates/content/match_images.html:65
 msgid "Subir una imagen"
 msgstr "Pujar una imatge"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:908
-#: ilovevoley/content/templates/content/image_gallery.html:110
+#: ilovevoley/competitions/templates/competitions/match_detail.html:998
+#: ilovevoley/content/templates/content/image_gallery.html:40
 #: ilovevoley/content/templates/content/match_images.html:72
 msgid "Subir múltiples imágenes"
 msgstr "Pujar múltiples imatges"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:921
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1011
 msgid "Compartir galería"
 msgstr "Compartir galeria"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:927
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1017
 msgid "Caducidad del enlace"
 msgstr "Caducitat de l'enllaç"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:931
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1021
 msgid "7 días"
 msgstr "7 dies"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:931
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1021
 #, python-format
 msgid "%(hours)s horas"
 msgstr "%(hours)s hores"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:937
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1027
 msgid "Generar enlace"
 msgstr "Generar enllaç"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:949
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1039
 msgid "Revocado"
 msgstr "Revocat"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:949
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1039
 #, python-format
 msgid "Caduca %(expires)s"
 msgstr "Caduca %(expires)s"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:949
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1039
 msgid "Caducado"
 msgstr "Caducat"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:956
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1046
 msgid "Revocar"
 msgstr "Revocar"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:964
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1054
 msgid "No hay enlaces activos para este partido."
 msgstr "No hi ha enllaços actius per a aquest partit."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:992
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1082
 #: ilovevoley/content/templates/content/match_images.html:98
-#: ilovevoley/templates/base.html:338
+#: ilovevoley/templates/base.html:324
 #: ilovevoley/templates/includes/navbar.html:84
 #: ilovevoley/templates/includes/navbar.html:282
 msgid "Galería"
 msgstr "Galeria"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1004
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1094
 msgid "Enlace en directo"
 msgstr "Enllaç en directe"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1015
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1105
 msgid "URL de emisión (YouTube, Instagram, etc.)"
 msgstr "URL d'emissió (YouTube, Instagram, etc.)"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1022
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1112
 msgid ""
 "Se notificará automáticamente a los seguidores si el partido está en juego."
 msgstr "Es notificarà automàticament als seguidors si el partit està en joc."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1121
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1211
 msgid "Ficha del jugador"
 msgstr "Fitxa del jugador"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1144
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1234
 #: ilovevoley/rosters/templates/rosters/my_profile.html:20
 msgid "Ver ficha completa"
 msgstr "Veure fitxa completa"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1181
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1271
 msgid "Elige una foto del partido para el estilo \\"
 msgstr "Tria una foto del partit per a l'estil \\"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1200
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1290
 msgid "No se pudo generar la tarjeta"
 msgstr "No s'ha pogut generar la targeta"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1247
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1337
 msgid "Resultado"
 msgstr "Resultat"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1250
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1340
 msgid "Día de partido"
 msgstr "Dia de partit"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1296
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1386
 msgid "Imagen lista: vuelve a tocar \\"
 msgstr "Imatge a punt: torna a tocar \\"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1414
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1504
 msgid "Editar Parciales"
 msgstr "Editar Parcials"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1621
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1711
 msgid "Error al guardar el enlace"
 msgstr "Error en desar l'enllaç"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1715
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1803
+msgid "Hecho"
+msgstr "Fet"
+
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1829
 msgid "Sin datos"
 msgstr "Sense dades"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1764
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1879
 msgid "Vincular este dorsal del acta con un deportista"
 msgstr "Vincular aquest dorsal de l'acta amb un esportista"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1769
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1884
 msgid "Quitar vínculo"
 msgstr "Treure vincle"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1770
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1885
 msgid "Vincular…"
 msgstr "Vincular…"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1819
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1934
 msgid "No se pudo guardar el vínculo. Inténtalo de nuevo."
 msgstr "No s'ha pogut guardar el vincle. Torna-ho a provar."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1869
+#: ilovevoley/competitions/templates/competitions/match_detail.html:1984
 msgid "Sin datos de sets."
 msgstr "Sense dades de sets."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1984
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2099
 msgid "Oficiales"
 msgstr "Oficials"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:1994
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2109
 #: ilovevoley/rosters/models/rosters.py:388
 #: ilovevoley/teams/templates/teams/team_roster.html:536
 msgid "Rol"
 msgstr "Rol"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:2043
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2158
 msgid "No se pudo cargar el acta."
 msgstr "No s'ha pogut carregar l'acta."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:2060
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2176
 msgid "Error de conexión al cargar el acta."
 msgstr "Error de connexió en carregar l'acta."
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:2074
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2190
 msgid "Dorsal:"
 msgstr "Dorsal:"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:2134
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2250
 #, python-brace-format
 msgid "Saca {team}"
 msgstr "Serveix {team}"
 
-#: ilovevoley/competitions/templates/competitions/match_detail.html:2135
+#: ilovevoley/competitions/templates/competitions/match_detail.html:2251
 #, python-brace-format
 msgid "{local} {sets_l}, {visitante} {sets_v} de sets."
 msgstr "{local} {sets_l}, {visitante} {sets_v} en sets."
@@ -3337,7 +3440,7 @@ msgid "Ver todas las ligas"
 msgstr "Veure totes les lligues"
 
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:59
-#: ilovevoley/templates/core/weekend.html:36
+#: ilovevoley/templates/core/weekend.html:63
 msgid "Próximos partidos"
 msgstr "Propers partits"
 
@@ -3351,7 +3454,7 @@ msgid "Ver calendario completo"
 msgstr "Veure el calendari complet"
 
 #: ilovevoley/competitions/templates/competitions/portal/league_detail.html:88
-#: ilovevoley/templates/core/weekend.html:82
+#: ilovevoley/templates/core/_weekend_results.html:30
 msgid "Ver todos los resultados"
 msgstr "Veure tots els resultats"
 
@@ -3423,6 +3526,7 @@ msgid "Toda la temporada"
 msgstr "Tota la temporada"
 
 #: ilovevoley/competitions/templates/competitions/results.html:33
+#: ilovevoley/content/templates/content/image_gallery.html:109
 msgid "Todas"
 msgstr "Totes"
 
@@ -3469,13 +3573,15 @@ msgid ""
 msgstr "No s'han trobat dades de classificació per als filtres seleccionats."
 
 #: ilovevoley/competitions/templates/competitions/standings.html:182
-#: ilovevoley/templates/core/weekend.html:28
+#: ilovevoley/templates/core/_weekend_offseason.html:17
+#: ilovevoley/templates/core/weekend.html:42
+#: ilovevoley/templates/core/weekend.html:48
 msgid "Ver calendario"
 msgstr "Veure calendari"
 
 #: ilovevoley/competitions/templates/competitions/where_plays.html:4
 #: ilovevoley/competitions/templates/competitions/where_plays.html:11
-#: ilovevoley/templates/base.html:322
+#: ilovevoley/templates/base.html:308
 #: ilovevoley/templates/includes/navbar_competition_dropdown.html:66
 #: ilovevoley/templates/includes/navbar_competition_mobile.html:56
 msgid "Sedes y pabellones"
@@ -3500,6 +3606,7 @@ msgstr "Equip, club, pavelló o municipi"
 
 #: ilovevoley/competitions/templates/competitions/where_plays.html:27
 #: ilovevoley/content/forms.py:385
+#: ilovevoley/content/templates/content/image_gallery.html:140
 #: ilovevoley/content/templates/content/video_list.html:120
 msgid "Buscar"
 msgstr "Cercar"
@@ -3542,230 +3649,230 @@ msgstr "No s'han trobat resultats per a «%(search)s»."
 msgid "Escribe el nombre de un equipo, club, pabellón o municipio."
 msgstr "Escriu el nom d'un equip, club, pavelló o municipi."
 
-#: ilovevoley/competitions/views.py:491 ilovevoley/competitions/views.py:976
-#: ilovevoley/competitions/views.py:1050 ilovevoley/competitions/views.py:1108
-#: ilovevoley/competitions/views.py:1836
+#: ilovevoley/competitions/views.py:497 ilovevoley/competitions/views.py:982
+#: ilovevoley/competitions/views.py:1056 ilovevoley/competitions/views.py:1114
+#: ilovevoley/competitions/views.py:1853
 msgid "Partido no encontrado"
 msgstr "Partit no trobat"
 
-#: ilovevoley/competitions/views.py:500 ilovevoley/competitions/views.py:644
+#: ilovevoley/competitions/views.py:506 ilovevoley/competitions/views.py:650
 msgid "Composición no encontrada"
 msgstr "Composició no trobada"
 
-#: ilovevoley/competitions/views.py:504 ilovevoley/competitions/views.py:628
+#: ilovevoley/competitions/views.py:510 ilovevoley/competitions/views.py:634
 msgid "Formato de tarjeta no válido"
 msgstr "Format de targeta no vàlid"
 
-#: ilovevoley/competitions/views.py:508
+#: ilovevoley/competitions/views.py:514
 msgid "Estilo de tarjeta no válido"
 msgstr "Estil de targeta no vàlid"
 
-#: ilovevoley/competitions/views.py:516
+#: ilovevoley/competitions/views.py:522
 msgid "No se puede compartir un partido sin resultado finalizado"
 msgstr "No es pot compartir un partit sense resultat finalitzat"
 
-#: ilovevoley/competitions/views.py:520
+#: ilovevoley/competitions/views.py:526
 msgid "La previa del partido solo admite el estilo completo"
 msgstr "La prèvia del partit només admet l'estil complet"
 
-#: ilovevoley/competitions/views.py:527 ilovevoley/competitions/views.py:624
+#: ilovevoley/competitions/views.py:533 ilovevoley/competitions/views.py:630
 msgid "Composición no válida"
 msgstr "Composició no vàlida"
 
-#: ilovevoley/competitions/views.py:539
+#: ilovevoley/competitions/views.py:545
 msgid "Selecciona una foto del partido para el estilo \"marco\""
 msgstr "Selecciona una foto del partit per a l'estil \"marc\""
 
-#: ilovevoley/competitions/views.py:545
+#: ilovevoley/competitions/views.py:551
 msgid "No se pudo leer la foto seleccionada"
 msgstr "No s'ha pogut llegir la foto seleccionada"
 
-#: ilovevoley/competitions/views.py:556
+#: ilovevoley/competitions/views.py:562
 msgid "Capa no válida"
 msgstr "Capa no vàlida"
 
-#: ilovevoley/competitions/views.py:606
+#: ilovevoley/competitions/views.py:612
 msgid "Composición eliminada"
 msgstr "Composició eliminada"
 
-#: ilovevoley/competitions/views.py:615
+#: ilovevoley/competitions/views.py:621
 msgid "Inicia sesión para guardar"
 msgstr "Inicia sessió per desar"
 
-#: ilovevoley/competitions/views.py:636
+#: ilovevoley/competitions/views.py:642
 msgid "Selecciona una foto del partido"
 msgstr "Selecciona una foto del partit"
 
-#: ilovevoley/competitions/views.py:711
+#: ilovevoley/competitions/views.py:717
 msgid "La fecha solicitada no es válida. Mostrando el mes actual."
 msgstr "La data sol·licitada no és vàlida. Mostrant el mes actual."
 
-#: ilovevoley/competitions/views.py:763
+#: ilovevoley/competitions/views.py:769
 msgid "Enero"
 msgstr "Gener"
 
-#: ilovevoley/competitions/views.py:763
+#: ilovevoley/competitions/views.py:769
 msgid "Febrero"
 msgstr "Febrer"
 
-#: ilovevoley/competitions/views.py:763
+#: ilovevoley/competitions/views.py:769
 msgid "Marzo"
 msgstr "Març"
 
-#: ilovevoley/competitions/views.py:763
+#: ilovevoley/competitions/views.py:769
 msgid "Abril"
 msgstr "Abril"
 
-#: ilovevoley/competitions/views.py:764
+#: ilovevoley/competitions/views.py:770
 msgid "Mayo"
 msgstr "Maig"
 
-#: ilovevoley/competitions/views.py:764
+#: ilovevoley/competitions/views.py:770
 msgid "Junio"
 msgstr "Juny"
 
-#: ilovevoley/competitions/views.py:764
+#: ilovevoley/competitions/views.py:770
 msgid "Julio"
 msgstr "Juliol"
 
-#: ilovevoley/competitions/views.py:764
+#: ilovevoley/competitions/views.py:770
 msgid "Agosto"
 msgstr "Agost"
 
-#: ilovevoley/competitions/views.py:765
+#: ilovevoley/competitions/views.py:771
 msgid "Septiembre"
 msgstr "Setembre"
 
-#: ilovevoley/competitions/views.py:765
+#: ilovevoley/competitions/views.py:771
 msgid "Octubre"
 msgstr "Octubre"
 
-#: ilovevoley/competitions/views.py:765
+#: ilovevoley/competitions/views.py:771
 msgid "Noviembre"
 msgstr "Novembre"
 
-#: ilovevoley/competitions/views.py:765
+#: ilovevoley/competitions/views.py:771
 msgid "Diciembre"
 msgstr "Desembre"
 
-#: ilovevoley/competitions/views.py:885
+#: ilovevoley/competitions/views.py:891
 #, python-format
 msgid "Partido amistoso creado: %(home)s vs %(away)s"
 msgstr "Partit amistós creat: %(home)s vs %(away)s"
 
-#: ilovevoley/competitions/views.py:980
+#: ilovevoley/competitions/views.py:986
 msgid "Este partido ya tiene resultado"
 msgstr "Aquest partit ja té resultat"
 
-#: ilovevoley/competitions/views.py:984
+#: ilovevoley/competitions/views.py:990
 msgid "No se puede agregar resultado a un partido futuro"
 msgstr "No es pot afegir un resultat a un partit futur"
 
-#: ilovevoley/competitions/views.py:990 ilovevoley/competitions/views.py:1034
-#: ilovevoley/competitions/views.py:1067 ilovevoley/competitions/views.py:1074
-#: ilovevoley/competitions/views.py:1841
+#: ilovevoley/competitions/views.py:996 ilovevoley/competitions/views.py:1040
+#: ilovevoley/competitions/views.py:1073 ilovevoley/competitions/views.py:1080
+#: ilovevoley/competitions/views.py:1858
 msgid "Datos inválidos"
 msgstr "Dades no vàlides"
 
-#: ilovevoley/competitions/views.py:1001
+#: ilovevoley/competitions/views.py:1007
 msgid "Marcador inválido para el formato de la liga."
 msgstr "Marcador invàlid per al format de la lliga."
 
-#: ilovevoley/competitions/views.py:1009 ilovevoley/competitions/views.py:1084
+#: ilovevoley/competitions/views.py:1015 ilovevoley/competitions/views.py:1090
 msgid "Error interno al guardar el resultado."
 msgstr "Error intern en desar el resultat."
 
-#: ilovevoley/competitions/views.py:1021
+#: ilovevoley/competitions/views.py:1027
 #, python-format
 msgid "Resultado guardado: %(result)s"
 msgstr "Resultat desat: %(result)s"
 
-#: ilovevoley/competitions/views.py:1030
+#: ilovevoley/competitions/views.py:1036
 msgid "Error desconocido"
 msgstr "Error desconegut"
 
-#: ilovevoley/competitions/views.py:1055
+#: ilovevoley/competitions/views.py:1061
 msgid "Este partido tiene acta oficial; los parciales se toman del acta."
 msgstr "Aquest partit té acta oficial; els parcials es prenen de l'acta."
 
-#: ilovevoley/competitions/views.py:1061
+#: ilovevoley/competitions/views.py:1067
 msgid "El partido todavía no tiene resultado."
 msgstr "El partit encara no té resultat."
 
-#: ilovevoley/competitions/views.py:1089
+#: ilovevoley/competitions/views.py:1095
 #, python-format
 msgid "Resultado actualizado: %(result)s"
 msgstr "Resultat actualitzat: %(result)s"
 
-#: ilovevoley/competitions/views.py:1112
+#: ilovevoley/competitions/views.py:1118
 msgid "Este partido no tiene acta disponible"
 msgstr "Aquest partit no té acta disponible"
 
-#: ilovevoley/competitions/views.py:1128
+#: ilovevoley/competitions/views.py:1134
 msgid "La URL del acta no es válida"
 msgstr "La URL de l'acta no és vàlida"
 
-#: ilovevoley/competitions/views.py:1130
+#: ilovevoley/competitions/views.py:1136
 msgid "Tiempo de espera agotado al obtener el acta"
 msgstr "Temps d'espera exhaurit en obtenir l'acta"
 
-#: ilovevoley/competitions/views.py:1133
+#: ilovevoley/competitions/views.py:1139
 msgid "No se pudo acceder al acta oficial"
 msgstr "No s'ha pogut accedir a l'acta oficial"
 
-#: ilovevoley/competitions/views.py:1141
+#: ilovevoley/competitions/views.py:1147
 msgid "Error al procesar el acta"
 msgstr "Error en processar l'acta"
 
-#: ilovevoley/competitions/views.py:1321
+#: ilovevoley/competitions/views.py:1338
 msgid "No tienes permiso para editar el acta."
 msgstr "No tens permís per editar l'acta."
 
-#: ilovevoley/competitions/views.py:1332
+#: ilovevoley/competitions/views.py:1349
 msgid "Datos incompletos."
 msgstr "Dades incompletes."
 
-#: ilovevoley/competitions/views.py:1338
+#: ilovevoley/competitions/views.py:1355
 msgid "Ese equipo no juega este partido."
 msgstr "Aquest equip no juga aquest partit."
 
-#: ilovevoley/competitions/views.py:1341
+#: ilovevoley/competitions/views.py:1358
 msgid "Solo puedes editar equipos de tu club."
 msgstr "Només pots editar equips del teu club."
 
-#: ilovevoley/competitions/views.py:1344
+#: ilovevoley/competitions/views.py:1361
 msgid "Dorsal fuera de rango."
 msgstr "Dorsal fora de rang."
 
-#: ilovevoley/competitions/views.py:1352
+#: ilovevoley/competitions/views.py:1369
 msgid "Deportista no válido."
 msgstr "Esportista no vàlid."
 
-#: ilovevoley/competitions/views.py:1362
+#: ilovevoley/competitions/views.py:1379
 msgid "Ese deportista ya está vinculado a otro dorsal de este partido."
 msgstr "Aquest esportista ja està vinculat a un altre dorsal d'aquest partit."
 
-#: ilovevoley/competitions/views.py:1453
+#: ilovevoley/competitions/views.py:1470
 msgid "Otras"
 msgstr "Altres"
 
-#: ilovevoley/competitions/views.py:1524
+#: ilovevoley/competitions/views.py:1541
 msgid "Sin liga"
 msgstr "Sense lliga"
 
-#: ilovevoley/competitions/views.py:1586
+#: ilovevoley/competitions/views.py:1603
 msgid "Jugada etiquetada."
 msgstr "Jugada etiquetada."
 
-#: ilovevoley/competitions/views.py:1609
+#: ilovevoley/competitions/views.py:1626
 msgid "Enlace para compartir creado."
 msgstr "Enllaç per compartir creat."
 
-#: ilovevoley/competitions/views.py:1624
+#: ilovevoley/competitions/views.py:1641
 msgid "Enlace revocado."
 msgstr "Enllaç revocat."
 
-#: ilovevoley/competitions/views.py:1855
+#: ilovevoley/competitions/views.py:1872
 msgid "La URL debe comenzar con http:// o https:// y tener un formato válido."
 msgstr "L'URL ha de començar amb http:// o https:// i tenir un format vàlid."
 
@@ -3798,10 +3905,10 @@ msgstr ""
 msgid "Información de verificación automática de contenido"
 msgstr "Informació de verificació automàtica de contingut"
 
-#: ilovevoley/content/admin/content.py:93 ilovevoley/content/views.py:219
-#: ilovevoley/content/views.py:1025 ilovevoley/content/views.py:1278
-#: ilovevoley/content/views.py:1465 ilovevoley/content/views.py:1739
-#: ilovevoley/content/views.py:1854
+#: ilovevoley/content/admin/content.py:93 ilovevoley/content/views.py:186
+#: ilovevoley/content/views.py:998 ilovevoley/content/views.py:1251
+#: ilovevoley/content/views.py:1438 ilovevoley/content/views.py:1712
+#: ilovevoley/content/views.py:1827
 msgid "Álbum"
 msgstr "Àlbum"
 
@@ -4039,13 +4146,13 @@ msgstr "Es recomana seleccionar el partit corresponent"
 msgid "Opcional: vincula la imagen a un partido específico"
 msgstr "Opcional: vincula la imatge a un partit específic"
 
-#: ilovevoley/content/forms.py:282 ilovevoley/content/views.py:1401
+#: ilovevoley/content/forms.py:282 ilovevoley/content/views.py:1374
 msgid "El archivo es demasiado grande. Tamaño máximo: 10MB"
 msgstr "El fitxer és massa gran. Mida màxima: 10MB"
 
 #: ilovevoley/content/forms.py:286
 #: ilovevoley/content/templates/content/image_upload.html:265
-#: ilovevoley/content/views.py:1409
+#: ilovevoley/content/views.py:1382
 #: ilovevoley/templates/users/profile_edit.html:429
 #: ilovevoley/users/forms.py:151 ilovevoley/users/forms.py:488
 msgid "Formato no válido. Use JPG, PNG, WebP o HEIC"
@@ -4072,7 +4179,7 @@ msgstr "Aprovar"
 #: ilovevoley/core/templates/core/moderation_panel.html:234
 #: ilovevoley/core/templates/core/moderation_panel.html:575
 #: ilovevoley/templates/admin/competitions/matchactaphoto/review_panel.html:40
-#: ilovevoley/templates/cookies_banner.html:26
+#: ilovevoley/templates/cookies_banner.html:14
 msgid "Rechazar"
 msgstr "Rebutjar"
 
@@ -4089,7 +4196,7 @@ msgid "Notas"
 msgstr "Notes"
 
 #: ilovevoley/content/forms.py:357
-#: ilovevoley/content/templates/content/image_gallery.html:219
+#: ilovevoley/content/templates/content/image_gallery.html:174
 msgid "Todos los estados"
 msgstr "Tots els estats"
 
@@ -4248,7 +4355,7 @@ msgstr "Notes internes de moderació"
 #: ilovevoley/content/templates/content/image_bulk_upload.html:51
 #: ilovevoley/content/templates/content/match_images.html:4
 #: ilovevoley/content/templates/content/match_images.html:112
-#: ilovevoley/core/models.py:221
+#: ilovevoley/core/models.py:222
 msgid "Imágenes"
 msgstr "Imatges"
 
@@ -4395,16 +4502,16 @@ msgstr "Hi ha una foto nova on apareix."
 msgid "Hay %(count)s fotos nuevas donde aparece."
 msgstr "Hi ha %(count)s fotos noves on apareix."
 
-#: ilovevoley/content/tasks.py:404 ilovevoley/content/views.py:1222
+#: ilovevoley/content/tasks.py:404 ilovevoley/content/views.py:1195
 msgid "Nuevo Álbum"
 msgstr "Nou àlbum"
 
-#: ilovevoley/content/tasks.py:405 ilovevoley/content/views.py:1223
+#: ilovevoley/content/tasks.py:405 ilovevoley/content/views.py:1196
 #, python-format
 msgid "Se han subido nuevas fotos: %(album)s"
 msgstr "S'han pujat fotos noves: %(album)s"
 
-#: ilovevoley/content/tasks.py:406 ilovevoley/content/views.py:1224
+#: ilovevoley/content/tasks.py:406 ilovevoley/content/views.py:1197
 msgid "Se han subido nuevas fotos"
 msgstr "S'han pujat fotos noves"
 
@@ -4503,20 +4610,20 @@ msgstr "Més agradades"
 
 #: ilovevoley/content/templates/content/album_group_images.html:111
 #: ilovevoley/content/templates/content/album_group_images.html:115
-#: ilovevoley/content/templates/content/image_gallery.html:501
-#: ilovevoley/content/templates/content/image_gallery.html:506
+#: ilovevoley/content/templates/content/image_gallery.html:337
+#: ilovevoley/content/templates/content/image_gallery.html:342
 msgid "← Anterior"
 msgstr "← Anterior"
 
 #: ilovevoley/content/templates/content/album_group_images.html:139
 #: ilovevoley/content/templates/content/album_group_images.html:143
-#: ilovevoley/content/templates/content/image_gallery.html:531
-#: ilovevoley/content/templates/content/image_gallery.html:536
+#: ilovevoley/content/templates/content/image_gallery.html:369
+#: ilovevoley/content/templates/content/image_gallery.html:374
 msgid "Siguiente →"
 msgstr "Següent →"
 
 #: ilovevoley/content/templates/content/album_group_images.html:151
-#: ilovevoley/content/templates/content/image_gallery.html:547
+#: ilovevoley/content/templates/content/image_gallery.html:385
 #, python-format
 msgid "Página %(number)s de %(total_pages)s (%(total)s imágenes totales)"
 msgstr "Pàgina %(number)s de %(total_pages)s (%(total)s imatges totals)"
@@ -4839,91 +4946,136 @@ msgid "Ver todas las imágenes de este partido"
 msgstr "Veure totes les imatges d'aquest partit"
 
 #: ilovevoley/content/templates/content/image_gallery.html:4
-#: ilovevoley/content/templates/content/image_gallery.html:25
-msgid "Galería de Imágenes"
-msgstr "Galeria d'Imatges"
-
 #: ilovevoley/content/templates/content/image_gallery.html:14
-msgid "Fotos de"
-msgstr "Fotos de"
+#: ilovevoley/content/templates/content/image_tag_bulk.html:37
+#: ilovevoley/core/views.py:365 ilovevoley/core/views.py:366
+#: ilovevoley/rosters/templates/rosters/_tagged_photos.html:14
+#: ilovevoley/templates/core/weekend.html:118
+#: ilovevoley/templates/includes/bottom_nav.html:15
+msgid "Fotos"
+msgstr "Fotos"
 
-#: ilovevoley/content/templates/content/image_gallery.html:18
-msgid "Quitar filtro"
-msgstr "Treure filtre"
-
-#: ilovevoley/content/templates/content/image_gallery.html:28
+#: ilovevoley/content/templates/content/image_gallery.html:17
 #, python-format
-msgid "%(counter)s álbum • %(total_single_images)s imágenes individuales"
-msgid_plural ""
-"%(counter)s álbumes • %(total_single_images)s imágenes individuales"
-msgstr[0] "%(counter)s àlbum • %(total_single_images)s imatges individuals"
-msgstr[1] "%(counter)s àlbums • %(total_single_images)s imatges individuals"
+msgid "%(counter)s álbum"
+msgid_plural "%(counter)s álbumes"
+msgstr[0] "%(counter)s àlbum"
+msgstr[1] "%(counter)s àlbums"
 
-#: ilovevoley/content/templates/content/image_gallery.html:29
-#: ilovevoley/content/templates/content/image_gallery.html:31
+#: ilovevoley/content/templates/content/image_gallery.html:17
+#, python-format
+msgid "%(counter)s foto suelta"
+msgid_plural "%(counter)s fotos sueltas"
+msgstr[0] "%(counter)s foto solta"
+msgstr[1] "%(counter)s fotos soltes"
+
+#: ilovevoley/content/templates/content/image_gallery.html:22
 #, python-format
 msgid "%(counter)s pendiente de moderación"
 msgid_plural "%(counter)s pendientes de moderación"
 msgstr[0] "%(counter)s pendent de moderació"
 msgstr[1] "%(counter)s pendents de moderació"
 
-#: ilovevoley/content/templates/content/image_gallery.html:31
-#: ilovevoley/content/templates/content/match_images.html:86
-#, python-format
-msgid "%(counter)s imagen total"
-msgid_plural "%(counter)s imágenes totales"
-msgstr[0] "%(counter)s imatge total"
-msgstr[1] "%(counter)s imatges totals"
-
-#: ilovevoley/content/templates/content/image_gallery.html:47
-msgid "Álbumes"
-msgstr "Àlbums"
-
-#: ilovevoley/content/templates/content/image_gallery.html:57
-msgid "Individual"
-msgstr "Individual"
-
-#: ilovevoley/content/templates/content/image_gallery.html:77
-#: ilovevoley/content/templates/content/image_gallery.html:82
-#: ilovevoley/content/templates/content/image_upload.html:4
-#: ilovevoley/content/templates/content/image_upload.html:207
-#: ilovevoley/templates/includes/navbar.html:388
-msgid "Subir Imagen"
-msgstr "Pujar imatge"
-
-#: ilovevoley/content/templates/content/image_gallery.html:83
+#: ilovevoley/content/templates/content/image_gallery.html:30
 msgid "Subir"
 msgstr "Pujar"
 
-#: ilovevoley/content/templates/content/image_gallery.html:187
+#: ilovevoley/content/templates/content/image_gallery.html:90
+#, python-format
+msgid "Fotos de %(name)s"
+msgstr "Fotos de %(name)s"
+
+#: ilovevoley/content/templates/content/image_gallery.html:93
+msgid "Quitar filtro"
+msgstr "Treure filtre"
+
+#
+#: ilovevoley/content/templates/content/image_gallery.html:100
+msgid "Vista de la galería"
+msgstr "Vista de la galeria"
+
+#
+#: ilovevoley/content/templates/content/image_gallery.html:104
+msgid "Por partido"
+msgstr "Per partit"
+
+#
+#: ilovevoley/content/templates/content/image_gallery.html:124
+msgid "Mostrando solo tus categorías preferidas."
+msgstr "Mostrant només les teves categories preferides."
+
+#
+#: ilovevoley/content/templates/content/image_gallery.html:129
+msgid "Mostrando todas las categorías."
+msgstr "Mostrant totes les categories."
+
+#: ilovevoley/content/templates/content/image_gallery.html:142
 msgid "Buscar por título, descripción o etiquetas..."
 msgstr "Cerca per títol, descripció o etiquetes..."
 
-#: ilovevoley/content/templates/content/image_gallery.html:233
-#: ilovevoley/content/templates/content/video_list.html:172
-#: ilovevoley/rosters/templates/rosters/person_list.html:210
+#: ilovevoley/content/templates/content/image_gallery.html:188
+#: ilovevoley/content/templates/content/image_gallery.html:398
+#: ilovevoley/content/templates/content/video_list.html:173
+#: ilovevoley/rosters/templates/rosters/person_list.html:211
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:96
 #: ilovevoley/teams/templates/teams/team_list.html:71
 msgid "Limpiar filtros"
 msgstr "Netejar filtres"
 
-#: ilovevoley/content/templates/content/image_gallery.html:545
+#: ilovevoley/content/templates/content/image_gallery.html:268
+#: ilovevoley/content/templates/content/image_gallery.html:298
+#, python-format
+msgid "Ver foto: %(title)s"
+msgstr "Veure foto: %(title)s"
+
+#: ilovevoley/content/templates/content/image_gallery.html:332
+#: ilovevoley/templates/users/profile.html:226
+msgid "Paginación"
+msgstr "Paginació"
+
+#: ilovevoley/content/templates/content/image_gallery.html:383
 #, python-format
 msgid "Página %(number)s de %(total_pages)s (%(total)s elementos totales)"
 msgstr "Pàgina %(number)s de %(total_pages)s (%(total)s elements totals)"
 
-#: ilovevoley/content/templates/content/image_gallery.html:554
-msgid "No se encontraron imágenes"
-msgstr "No s'han trobat imatges"
+#: ilovevoley/content/templates/content/image_gallery.html:390
+#: ilovevoley/core/templates/core/image_transparency.html:4
+#: ilovevoley/core/templates/core/image_transparency.html:10
+#: ilovevoley/templates/base.html:340
+msgid "Quién ve las fotos"
+msgstr "Qui veu les fotos"
 
-#: ilovevoley/content/templates/content/image_gallery.html:555
-msgid "No hay imágenes que coincidan con los filtros seleccionados."
-msgstr "No hi ha imatges que coincideixin amb els filtres seleccionats."
+#: ilovevoley/content/templates/content/image_gallery.html:396
+msgid "No hay fotos con estos filtros"
+msgstr "No hi ha fotos amb aquests filtres"
 
-#: ilovevoley/content/templates/content/image_gallery.html:559
-#: ilovevoley/content/templates/content/match_images.html:197
-msgid "Subir primera imagen"
-msgstr "Pujar primera imatge"
+#: ilovevoley/content/templates/content/image_gallery.html:397
+msgid "Prueba con otra temporada, categoría o búsqueda."
+msgstr "Prova amb una altra temporada, categoria o cerca."
+
+#: ilovevoley/content/templates/content/image_gallery.html:400
+msgid "Aún no hay fotos de tus categorías"
+msgstr "Encara no hi ha fotos de les teves categories"
+
+#: ilovevoley/content/templates/content/image_gallery.html:401
+msgid "Mientras tanto, mira las del resto del club."
+msgstr "Mentrestant, mira les de la resta del club."
+
+#: ilovevoley/content/templates/content/image_gallery.html:402
+msgid "Ver todas las fotos"
+msgstr "Veure totes les fotos"
+
+#: ilovevoley/content/templates/content/image_gallery.html:404
+msgid "Aún no hay fotos esta temporada"
+msgstr "Encara no hi ha fotos aquesta temporada"
+
+#: ilovevoley/content/templates/content/image_gallery.html:405
+msgid "Sube las del último partido y aparecerán aquí."
+msgstr "Puja les del darrer partit i apareixeran aquí."
+
+#: ilovevoley/content/templates/content/image_gallery.html:406
+msgid "Subir fotos"
+msgstr "Pujar fotos"
 
 #: ilovevoley/content/templates/content/image_moderate.html:4
 #: ilovevoley/content/templates/content/image_moderate.html:11
@@ -4993,20 +5145,12 @@ msgstr "No hi ha imatges pendents de moderació."
 msgid "Volver al álbum"
 msgstr "Tornar a l'àlbum"
 
-#: ilovevoley/content/templates/content/image_tag_bulk.html:37
-#: ilovevoley/core/views.py:367 ilovevoley/core/views.py:368
-#: ilovevoley/rosters/templates/rosters/_tagged_photos.html:14
-#: ilovevoley/templates/core/weekend.html:89
-#: ilovevoley/templates/includes/bottom_nav.html:15
-msgid "Fotos"
-msgstr "Fotos"
-
 #: ilovevoley/content/templates/content/image_tag_bulk.html:40
 msgid "Seleccionar todas"
 msgstr "Seleccionar totes"
 
 #: ilovevoley/content/templates/content/image_tag_bulk.html:65
-#: ilovevoley/rosters/templates/rosters/person_list.html:354
+#: ilovevoley/rosters/templates/rosters/person_list.html:355
 #, python-format
 msgid "Página %(number)s de %(total)s"
 msgstr "Pàgina %(number)s de %(total)s"
@@ -5026,6 +5170,12 @@ msgstr "Substituir etiquetes"
 #: ilovevoley/content/templates/content/image_tag_bulk.html:95
 msgid "Aplicar etiquetas"
 msgstr "Aplicar etiquetes"
+
+#: ilovevoley/content/templates/content/image_upload.html:4
+#: ilovevoley/content/templates/content/image_upload.html:207
+#: ilovevoley/templates/includes/navbar.html:388
+msgid "Subir Imagen"
+msgstr "Pujar imatge"
 
 #: ilovevoley/content/templates/content/image_upload.html:10
 msgid "Subir Nueva Imagen"
@@ -5090,6 +5240,13 @@ msgstr "Si us plau, selecciona una imatge."
 msgid "Resultado: %(result)s"
 msgstr "Resultat: %(result)s"
 
+#: ilovevoley/content/templates/content/match_images.html:86
+#, python-format
+msgid "%(counter)s imagen total"
+msgid_plural "%(counter)s imágenes totales"
+msgstr[0] "%(counter)s imatge total"
+msgstr[1] "%(counter)s imatges totals"
+
 #: ilovevoley/content/templates/content/match_images.html:94
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
@@ -5101,6 +5258,10 @@ msgstr "No hi ha imatges d'aquest partit"
 #: ilovevoley/content/templates/content/match_images.html:194
 msgid "Sé el primero en subir imágenes de este partido."
 msgstr "Sigues el primer a pujar imatges d'aquest partit."
+
+#: ilovevoley/content/templates/content/match_images.html:197
+msgid "Subir primera imagen"
+msgstr "Pujar primera imatge"
 
 #: ilovevoley/content/templates/content/share_target_notice.html:3
 msgid "Compartir fotos - I Love Voley"
@@ -5325,314 +5486,314 @@ msgstr "Pujar un vídeo"
 msgid "Subir múltiples vídeos"
 msgstr "Pujar múltiples vídeos"
 
-#: ilovevoley/content/templates/content/video_list.html:126
-msgid "Escribe para buscar..."
-msgstr "Escriu per cercar..."
+#: ilovevoley/content/templates/content/video_list.html:127
+msgid "Buscar por título, descripción o equipo..."
+msgstr "Cerca per títol, descripció o equip..."
 
-#: ilovevoley/content/templates/content/video_list.html:182
-#: ilovevoley/content/templates/content/video_list.html:307
+#: ilovevoley/content/templates/content/video_list.html:183
+#: ilovevoley/content/templates/content/video_list.html:308
 msgid "No se encontraron vídeos"
 msgstr "No s'han trobat vídeos"
 
-#: ilovevoley/content/templates/content/video_list.html:184
+#: ilovevoley/content/templates/content/video_list.html:185
 msgid "Se encontró 1 vídeo"
 msgstr "S'ha trobat 1 vídeo"
 
-#: ilovevoley/content/templates/content/video_list.html:186
+#: ilovevoley/content/templates/content/video_list.html:187
 #, python-format
 msgid "Se encontraron %(counter)s vídeos"
 msgid_plural "Se encontraron %(counter)s vídeos"
 msgstr[0] "S'ha trobat %(counter)s vídeo"
 msgstr[1] "S'han trobat %(counter)s vídeos"
 
-#: ilovevoley/content/templates/content/video_list.html:188
+#: ilovevoley/content/templates/content/video_list.html:189
 #, python-format
 msgid "para \"%(query)s\""
 msgstr "per a \"%(query)s\""
 
-#: ilovevoley/content/templates/content/video_list.html:192
+#: ilovevoley/content/templates/content/video_list.html:193
 #, python-format
 msgid "en %(category)s"
 msgstr "a %(category)s"
 
-#: ilovevoley/content/templates/content/video_list.html:260
+#: ilovevoley/content/templates/content/video_list.html:261
 #, python-format
 msgid "%(counter)s comentario"
 msgid_plural "%(counter)s comentarios"
 msgstr[0] "%(counter)s comentari"
 msgstr[1] "%(counter)s comentaris"
 
-#: ilovevoley/content/templates/content/video_list.html:276
+#: ilovevoley/content/templates/content/video_list.html:277
 msgid "« Primera"
 msgstr "« Primera"
 
-#: ilovevoley/content/templates/content/video_list.html:280
+#: ilovevoley/content/templates/content/video_list.html:281
 msgid "‹ Anterior"
 msgstr "‹ Anterior"
 
-#: ilovevoley/content/templates/content/video_list.html:285
+#: ilovevoley/content/templates/content/video_list.html:286
 #, python-format
 msgid "%(number)s de %(total_pages)s"
 msgstr "%(number)s de %(total_pages)s"
 
-#: ilovevoley/content/templates/content/video_list.html:291
+#: ilovevoley/content/templates/content/video_list.html:292
 msgid "Siguiente ›"
 msgstr "Següent ›"
 
-#: ilovevoley/content/templates/content/video_list.html:295
+#: ilovevoley/content/templates/content/video_list.html:296
 msgid "Última »"
 msgstr "Última »"
 
-#: ilovevoley/content/templates/content/video_list.html:308
+#: ilovevoley/content/templates/content/video_list.html:309
 msgid "Prueba con otros criterios de búsqueda"
 msgstr "Prova amb altres criteris de cerca"
 
-#: ilovevoley/content/templates/content/video_list.html:310
+#: ilovevoley/content/templates/content/video_list.html:311
 msgid "Todavía no hay vídeos subidos"
 msgstr "Encara no hi ha vídeos pujats"
 
-#: ilovevoley/content/templates/content/video_list.html:311
+#: ilovevoley/content/templates/content/video_list.html:312
 msgid "Los videos aparecerán aquí cuando se suban"
 msgstr "Els vídeos apareixeran aquí quan es pugin"
 
-#: ilovevoley/content/views.py:302
+#: ilovevoley/content/views.py:269
 msgid "¡Toast de éxito funcionando correctamente!"
 msgstr "Toast d'èxit funcionant correctament!"
 
-#: ilovevoley/content/views.py:304
+#: ilovevoley/content/views.py:271
 msgid "Toast de error funcionando correctamente"
 msgstr "Toast d'error funcionant correctament"
 
-#: ilovevoley/content/views.py:306
+#: ilovevoley/content/views.py:273
 msgid "Toast de advertencia funcionando correctamente"
 msgstr "Toast d'advertència funcionant correctament"
 
-#: ilovevoley/content/views.py:308
+#: ilovevoley/content/views.py:275
 msgid "Toast de información funcionando correctamente"
 msgstr "Toast d'informació funcionant correctament"
 
-#: ilovevoley/content/views.py:339
+#: ilovevoley/content/views.py:306
 msgid "Vídeo añadido correctamente"
 msgstr "Vídeo afegit correctament"
 
-#: ilovevoley/content/views.py:376
+#: ilovevoley/content/views.py:343
 #, python-format
 msgid "%(count)s vídeo(s) añadido(s) correctamente."
 msgstr "%(count)s vídeo(s) afegit(s) correctament."
 
-#: ilovevoley/content/views.py:378
+#: ilovevoley/content/views.py:345
 msgid "No se añadió ningún vídeo. Rellena al menos un título y URL."
 msgstr "No s'ha afegit cap vídeo. Emplena almenys un títol i URL."
 
-#: ilovevoley/content/views.py:415
+#: ilovevoley/content/views.py:382
 msgid "¡Comentario añadido correctamente!"
 msgstr "Comentari afegit correctament!"
 
-#: ilovevoley/content/views.py:764
+#: ilovevoley/content/views.py:737
 #, python-format
 msgid ""
 "%(n)s archivo(s) no admitidos: solo JPG, PNG, WebP o HEIC de hasta 10 MB."
 msgstr ""
 "%(n)s fitxer(s) no admesos: només JPG, PNG, WebP o HEIC de fins a 10 MB."
 
-#: ilovevoley/content/views.py:770
+#: ilovevoley/content/views.py:743
 #, python-format
 msgid ""
 "Demasiadas fotos: se han descartado %(n)s (máximo %(max)s por compartir)."
 msgstr "Masses fotos: s'han descartat %(n)s (màxim %(max)s per compartir)."
 
-#: ilovevoley/content/views.py:794 ilovevoley/content/views.py:921
+#: ilovevoley/content/views.py:767 ilovevoley/content/views.py:894
 msgid "El enlace de la foto compartida ya no es válido."
 msgstr "L'enllaç de la foto compartida ja no és vàlid."
 
-#: ilovevoley/content/views.py:828 ilovevoley/content/views.py:1118
-#: ilovevoley/content/views.py:1531
+#: ilovevoley/content/views.py:801 ilovevoley/content/views.py:1091
+#: ilovevoley/content/views.py:1504
 msgid "Aprobada automáticamente por superusuario"
 msgstr "Aprovada automàticament per superusuari"
 
-#: ilovevoley/content/views.py:876 ilovevoley/content/views.py:881
+#: ilovevoley/content/views.py:849 ilovevoley/content/views.py:854
 #, python-format
 msgid " Se detectaron automáticamente las etiquetas: %(tags)s."
 msgstr " S'han detectat automàticament les etiquetes: %(tags)s."
 
-#: ilovevoley/content/views.py:878
+#: ilovevoley/content/views.py:851
 msgid "Imagen subida y aprobada automáticamente."
 msgstr "Imatge pujada i aprovada automàticament."
 
-#: ilovevoley/content/views.py:883
+#: ilovevoley/content/views.py:856
 msgid "Imagen subida correctamente. Está pendiente de moderación."
 msgstr "Imatge pujada correctament. Està pendent de moderació."
 
-#: ilovevoley/content/views.py:899
+#: ilovevoley/content/views.py:872
 #, python-format
 msgid "%(field)s: %(error)s"
 msgstr "%(field)s: %(error)s"
 
-#: ilovevoley/content/views.py:988 ilovevoley/content/views.py:1336
+#: ilovevoley/content/views.py:961 ilovevoley/content/views.py:1309
 msgid "El enlace de las fotos compartidas ya no es válido."
 msgstr "L'enllaç de les fotos compartides ja no és vàlid."
 
-#: ilovevoley/content/views.py:992
+#: ilovevoley/content/views.py:965
 msgid "No se seleccionaron imágenes."
 msgstr "No s'han seleccionat imatges."
 
-#: ilovevoley/content/views.py:1029 ilovevoley/content/views.py:1456
-#: ilovevoley/content/views.py:1475
+#: ilovevoley/content/views.py:1002 ilovevoley/content/views.py:1429
+#: ilovevoley/content/views.py:1448
 msgid "El álbum especificado no existe."
 msgstr "L'àlbum especificat no existeix."
 
-#: ilovevoley/content/views.py:1032 ilovevoley/content/views.py:1451
+#: ilovevoley/content/views.py:1005 ilovevoley/content/views.py:1424
 msgid "ID de álbum inválido."
 msgstr "ID d'àlbum invàlid."
 
-#: ilovevoley/content/views.py:1040 ilovevoley/content/views.py:1469
+#: ilovevoley/content/views.py:1013 ilovevoley/content/views.py:1442
 msgid "El nombre del álbum es obligatorio cuando se agrupan imágenes."
 msgstr "El nom de l'àlbum és obligatori quan s'agrupen imatges."
 
-#: ilovevoley/content/views.py:1074
+#: ilovevoley/content/views.py:1047
 #, python-format
 msgid "%(name)s: No es una imagen válida"
 msgstr "%(name)s: No és una imatge vàlida"
 
-#: ilovevoley/content/views.py:1079
+#: ilovevoley/content/views.py:1052
 #, python-format
 msgid "%(name)s: Archivo demasiado grande (máx 10MB)"
 msgstr "%(name)s: Fitxer massa gran (màx 10MB)"
 
-#: ilovevoley/content/views.py:1173
+#: ilovevoley/content/views.py:1146
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s: %(error)s"
 
-#: ilovevoley/content/views.py:1200
+#: ilovevoley/content/views.py:1173
 #, python-format
 msgid "✅ %(count)s imagen(es) subida(s) correctamente."
 msgstr "✅ %(count)s imatge(s) pujada(s) correctament."
 
-#: ilovevoley/content/views.py:1206
+#: ilovevoley/content/views.py:1179
 #, python-format
 msgid "... y %(count)s error(es) más."
 msgstr "... i %(count)s error(s) més."
 
-#: ilovevoley/content/views.py:1248
+#: ilovevoley/content/views.py:1221
 #, python-format
 msgid "✅ %(count)s imagen(es) agregada(s) al álbum correctamente."
 msgstr "✅ %(count)s imatge(s) afegida(es) a l'àlbum correctament."
 
-#: ilovevoley/content/views.py:1368
+#: ilovevoley/content/views.py:1341
 msgid "Identificador de subida no válido."
 msgstr "Identificador de pujada no vàlid."
 
-#: ilovevoley/content/views.py:1395
+#: ilovevoley/content/views.py:1368
 msgid "No se recibió ninguna imagen."
 msgstr "No s'ha rebut cap imatge."
 
-#: ilovevoley/content/views.py:1428
+#: ilovevoley/content/views.py:1401
 msgid "El partido seleccionado no es válido."
 msgstr "El partit seleccionat no és vàlid."
 
-#: ilovevoley/content/views.py:1544
+#: ilovevoley/content/views.py:1517
 msgid "El archivo no es una imagen válida."
 msgstr "El fitxer no és una imatge vàlida."
 
-#: ilovevoley/content/views.py:1621
+#: ilovevoley/content/views.py:1594
 msgid "Imagen no disponible."
 msgstr "Imatge no disponible."
 
-#: ilovevoley/content/views.py:1673
+#: ilovevoley/content/views.py:1646
 msgid "Ya hay una solicitud de retirada pendiente para esta foto."
 msgstr "Ja hi ha una sol·licitud de retirada pendent per a aquesta foto."
 
-#: ilovevoley/content/views.py:1684
+#: ilovevoley/content/views.py:1657
 msgid "Solicitud enviada. Un administrador la revisará."
 msgstr "Sol·licitud enviada. Un administrador la revisarà."
 
-#: ilovevoley/content/views.py:1694
+#: ilovevoley/content/views.py:1667
 #, python-format
 msgid ""
 "Sin consentimiento de imagen: %(names)s. Revisa si la foto debe publicarse."
 msgstr ""
 "Sense consentiment d'imatge: %(names)s. Revisa si la foto s'ha de publicar."
 
-#: ilovevoley/content/views.py:1716
+#: ilovevoley/content/views.py:1689
 msgid "Etiquetas actualizadas."
 msgstr "Etiquetes actualitzades."
 
-#: ilovevoley/content/views.py:1741
+#: ilovevoley/content/views.py:1714
 msgid "No se indicó álbum ni partido"
 msgstr "No s'ha indicat àlbum ni partit"
 
-#: ilovevoley/content/views.py:1754
+#: ilovevoley/content/views.py:1727
 #, python-format
 msgid "Etiquetas actualizadas en %(count)s imágenes."
 msgstr "Etiquetes actualitzades en %(count)s imatges."
 
-#: ilovevoley/content/views.py:1833 ilovevoley/content/views_album_zip.py:75
+#: ilovevoley/content/views.py:1806 ilovevoley/content/views_album_zip.py:75
 msgid "Álbum no encontrado"
 msgstr "Àlbum no trobat"
 
-#: ilovevoley/content/views.py:1926 ilovevoley/content/views.py:2010
+#: ilovevoley/content/views.py:1899 ilovevoley/content/views.py:1983
 #: ilovevoley/core/moderation_views.py:362
 #: ilovevoley/core/moderation_views.py:409 ilovevoley/core/tasks.py:324
 msgid "aprobada"
 msgstr "aprovada"
 
-#: ilovevoley/content/views.py:1926 ilovevoley/content/views.py:2010
+#: ilovevoley/content/views.py:1899 ilovevoley/content/views.py:1983
 #: ilovevoley/core/moderation_views.py:362
 #: ilovevoley/core/moderation_views.py:433 ilovevoley/core/tasks.py:324
 msgid "rechazada"
 msgstr "rebutjada"
 
-#: ilovevoley/content/views.py:1927
+#: ilovevoley/content/views.py:1900
 #, python-format
 msgid "Imagen %(action)s correctamente."
 msgstr "Imatge %(action)s correctament."
 
-#: ilovevoley/content/views.py:1968
+#: ilovevoley/content/views.py:1941
 msgid "aprobadas"
 msgstr "aprovades"
 
-#: ilovevoley/content/views.py:1968
+#: ilovevoley/content/views.py:1941
 msgid "rechazadas"
 msgstr "rebutjades"
 
-#: ilovevoley/content/views.py:1969
+#: ilovevoley/content/views.py:1942
 #, python-format
 msgid "%(count)s imágenes %(action)s."
 msgstr "%(count)s imatges %(action)s."
 
-#: ilovevoley/content/views.py:1983 ilovevoley/content/views.py:1991
-#: ilovevoley/content/views.py:2043 ilovevoley/core/moderation_views.py:211
-#: ilovevoley/core/moderation_views.py:351 ilovevoley/core/views.py:515
-#: ilovevoley/core/views.py:692 ilovevoley/core/views.py:738
-#: ilovevoley/core/views.py:791 ilovevoley/core/views.py:800
-#: ilovevoley/core/views.py:814 ilovevoley/core/views.py:899
-#: ilovevoley/core/views.py:931 ilovevoley/core/views.py:955
-#: ilovevoley/core/views.py:971 ilovevoley/core/views.py:990
-#: ilovevoley/core/views.py:1001 ilovevoley/templates/users/profile.html:620
+#: ilovevoley/content/views.py:1956 ilovevoley/content/views.py:1964
+#: ilovevoley/content/views.py:2016 ilovevoley/core/moderation_views.py:211
+#: ilovevoley/core/moderation_views.py:351 ilovevoley/core/views.py:513
+#: ilovevoley/core/views.py:690 ilovevoley/core/views.py:736
+#: ilovevoley/core/views.py:789 ilovevoley/core/views.py:798
+#: ilovevoley/core/views.py:812 ilovevoley/core/views.py:897
+#: ilovevoley/core/views.py:929 ilovevoley/core/views.py:953
+#: ilovevoley/core/views.py:969 ilovevoley/core/views.py:988
+#: ilovevoley/core/views.py:999 ilovevoley/templates/users/profile.html:620
 msgid "Permiso denegado"
 msgstr "Permís denegat"
 
-#: ilovevoley/content/views.py:1999
+#: ilovevoley/content/views.py:1972
 msgid "Acción no válida"
 msgstr "Acció no vàlida"
 
-#: ilovevoley/content/views.py:2014
+#: ilovevoley/content/views.py:1987
 #, python-format
 msgid "Imagen \"%(title)s\" %(action)s correctamente"
 msgstr "Imatge \"%(title)s\" %(action)s correctament"
 
-#: ilovevoley/content/views.py:2022
+#: ilovevoley/content/views.py:1995
 msgid "Imagen no encontrada o ya moderada"
 msgstr "Imatge no trobada o ja moderada"
 
-#: ilovevoley/content/views.py:2028 ilovevoley/core/views.py:729
-#: ilovevoley/core/views.py:782 ilovevoley/core/views.py:923
-#: ilovevoley/core/views.py:947
+#: ilovevoley/content/views.py:2001 ilovevoley/core/views.py:727
+#: ilovevoley/core/views.py:780 ilovevoley/core/views.py:921
+#: ilovevoley/core/views.py:945
 msgid "Error interno del servidor"
 msgstr "Error intern del servidor"
 
-#: ilovevoley/content/views.py:2049
+#: ilovevoley/content/views.py:2022
 msgid "Imagen no encontrada"
 msgstr "Imatge no trobada"
 
@@ -5701,13 +5862,13 @@ msgid "Generación del Wrapped (sin avisos) lanzada para %(n)s temporada(s)."
 msgstr ""
 "Generació del Wrapped (sense avisos) llançada per a %(n)s temporada(es)."
 
-#: ilovevoley/core/email_utils.py:270 ilovevoley/core/email_utils.py:317
+#: ilovevoley/core/email_utils.py:298 ilovevoley/core/email_utils.py:345
 #: ilovevoley/templates/includes/navbar.html:125
 #: ilovevoley/templates/includes/navbar.html:401
 msgid "Administración"
 msgstr "Administració"
 
-#: ilovevoley/core/email_utils.py:285
+#: ilovevoley/core/email_utils.py:313
 #, python-format
 msgid ""
 "Hola %(name)s,\n"
@@ -5726,7 +5887,7 @@ msgstr ""
 "%(admin)s\n"
 "Administració de %(site)s"
 
-#: ilovevoley/core/email_utils.py:293
+#: ilovevoley/core/email_utils.py:321
 #, python-format
 msgid ""
 "\n"
@@ -5737,17 +5898,17 @@ msgstr ""
 "\n"
 "Pots respondre directament a aquest correu (%(email)s)."
 
-#: ilovevoley/core/email_utils.py:319
+#: ilovevoley/core/email_utils.py:347
 #, python-format
 msgid "[Copia] %(subject)s"
 msgstr "[Còpia] %(subject)s"
 
-#: ilovevoley/core/email_utils.py:323
+#: ilovevoley/core/email_utils.py:351
 #, python-format
 msgid "%(name)s (Copia)"
 msgstr "%(name)s (Còpia)"
 
-#: ilovevoley/core/email_utils.py:332
+#: ilovevoley/core/email_utils.py:360
 #, python-format
 msgid ""
 "[COPIA DE SEGURIDAD]\n"
@@ -5816,16 +5977,22 @@ msgstr "Gènere / Branca"
 msgid "Vacío si la categoría es genérica (ej. \"Senior\")."
 msgstr "Buit si la categoria és genèrica (ex. \"Senior\")."
 
-#: ilovevoley/core/models.py:220
+#: ilovevoley/core/models.py:221
 #: ilovevoley/templates/includes/bottom_nav.html:9
 msgid "Vídeos"
 msgstr "Vídeos"
 
-#: ilovevoley/core/models.py:222
+#: ilovevoley/core/models.py:223
 msgid "Ligas y partidos"
 msgstr "Lligues i partits"
 
-#: ilovevoley/core/models.py:237
+#: ilovevoley/core/models.py:224 ilovevoley/templates/core/weekend.html:4
+#: ilovevoley/templates/core/weekend.html:10
+#: ilovevoley/templates/includes/bottom_nav.html:36
+msgid "Este finde"
+msgstr "Aquest cap de setmana"
+
+#: ilovevoley/core/models.py:240
 msgid ""
 "Color final del degradado de la cabecera del perfil. Vacío: usa el color "
 "secundario."
@@ -5833,43 +6000,43 @@ msgstr ""
 "Color final del degradat de la capçalera del perfil. Buit: utilitza el color "
 "secundari."
 
-#: ilovevoley/core/models.py:239
+#: ilovevoley/core/models.py:242
 msgid "URL del perfil de Instagram del club"
 msgstr "URL del perfil d'Instagram del club"
 
-#: ilovevoley/core/models.py:244
+#: ilovevoley/core/models.py:247
 msgid "Sección a la que redirige la raíz del tenant."
 msgstr "Secció a la qual redirigeix l'arrel del tenant."
 
-#: ilovevoley/core/models.py:253
+#: ilovevoley/core/models.py:256
 msgid "Club federativo vinculado (opcional; null p.ej. para selecciones)"
 msgstr "Club federatiu vinculat (opcional; null p. ex. per a seleccions)"
 
-#: ilovevoley/core/models.py:258
+#: ilovevoley/core/models.py:261
 msgid "Recibir avisos de cambios federativos de los partidos de sus equipos"
 msgstr "Rebre avisos de canvis federatius dels partits dels seus equips"
 
-#: ilovevoley/core/models.py:262
+#: ilovevoley/core/models.py:265
 msgid "Rama masculina activa"
 msgstr "Branca masculina activa"
 
-#: ilovevoley/core/models.py:263
+#: ilovevoley/core/models.py:266
 msgid "Recibir avisos de partidos masculinos."
 msgstr "Rebre avisos de partits masculins."
 
-#: ilovevoley/core/models.py:267
+#: ilovevoley/core/models.py:270
 msgid "Rama femenina activa"
 msgstr "Branca femenina activa"
 
-#: ilovevoley/core/models.py:268
+#: ilovevoley/core/models.py:271
 msgid "Recibir avisos de partidos femeninos."
 msgstr "Rebre avisos de partits femenins."
 
-#: ilovevoley/core/models.py:272
+#: ilovevoley/core/models.py:275
 msgid "Rama mixta activa"
 msgstr "Branca mixta activa"
 
-#: ilovevoley/core/models.py:273
+#: ilovevoley/core/models.py:276
 msgid "Recibir avisos de partidos mixtos."
 msgstr "Rebre avisos de partits mixtos."
 
@@ -6063,7 +6230,7 @@ msgstr "La teva imatge \"%(title)s\" ha estat %(status)s"
 
 #: ilovevoley/core/templates/core/about.html:4
 #: ilovevoley/core/templates/core/about.html:11
-#: ilovevoley/templates/base.html:317 ilovevoley/templates/base_auth.html:120
+#: ilovevoley/templates/base.html:303 ilovevoley/templates/base_auth.html:120
 msgid "Quiénes Somos"
 msgstr "Qui Som"
 
@@ -6224,12 +6391,6 @@ msgstr "Anar al meu perfil"
 #: ilovevoley/core/templates/core/about.html:144
 msgid "Únete a la Comunidad"
 msgstr "Uneix-te a la comunitat"
-
-#: ilovevoley/core/templates/core/image_transparency.html:4
-#: ilovevoley/core/templates/core/image_transparency.html:10
-#: ilovevoley/templates/base.html:354
-msgid "Quién ve las fotos"
-msgstr "Qui veu les fotos"
 
 #: ilovevoley/core/templates/core/image_transparency.html:12
 msgid ""
@@ -6747,7 +6908,7 @@ msgstr "Vols rebutjar aquesta sol·licitud de vincle?"
 
 #: ilovevoley/core/templates/core/privacy_policy.html:4
 #: ilovevoley/core/templates/core/privacy_policy.html:11
-#: ilovevoley/templates/base.html:350
+#: ilovevoley/templates/base.html:336
 msgid "Política de Privacidad"
 msgstr "Política de Privacitat"
 
@@ -7153,110 +7314,110 @@ msgstr ""
 "Has superat el límit d'intents permès. Si us plau, espera un moment abans de "
 "tornar-ho a intentar."
 
-#: ilovevoley/core/views.py:303
+#: ilovevoley/core/views.py:301
 msgid "Plataforma comunitaria de gestión, vídeos y seguimiento de voleibol"
 msgstr "Plataforma comunitària de gestió, vídeos i seguiment de voleibol"
 
-#: ilovevoley/core/views.py:354
+#: ilovevoley/core/views.py:352
 msgid "Hoy / este finde"
 msgstr "Avui / aquest cap de setmana"
 
-#: ilovevoley/core/views.py:356
+#: ilovevoley/core/views.py:354
 msgid "Partidos y calendario de competición"
 msgstr "Partits i calendari de competició"
 
-#: ilovevoley/core/views.py:369
+#: ilovevoley/core/views.py:367
 msgid "Galerías de fotos de partidos"
 msgstr "Galeries de fotos de partits"
 
-#: ilovevoley/core/views.py:380 ilovevoley/core/views.py:381
+#: ilovevoley/core/views.py:378 ilovevoley/core/views.py:379
 #: ilovevoley/templates/users/profile.html:39
 msgid "Avisos"
 msgstr "Avisos"
 
-#: ilovevoley/core/views.py:382
+#: ilovevoley/core/views.py:380
 msgid "Activar y configurar avisos y notificaciones"
 msgstr "Activar i configurar avisos i notificacions"
 
-#: ilovevoley/core/views.py:513
+#: ilovevoley/core/views.py:511
 msgid "No autenticado"
 msgstr "No autenticat"
 
-#: ilovevoley/core/views.py:716
+#: ilovevoley/core/views.py:714
 #, python-format
 msgid "Usuario %(username)s aprobado correctamente"
 msgstr "Usuari %(username)s aprovat correctament"
 
-#: ilovevoley/core/views.py:723
+#: ilovevoley/core/views.py:721
 msgid "Usuario no encontrado o ya aprobado"
 msgstr "Usuari no trobat o ja aprovat"
 
-#: ilovevoley/core/views.py:769
+#: ilovevoley/core/views.py:767
 #, python-format
 msgid "Usuario %(username)s rechazado correctamente"
 msgstr "Usuari %(username)s rebutjat correctament"
 
-#: ilovevoley/core/views.py:776
+#: ilovevoley/core/views.py:774
 msgid "Usuario no encontrado o ya procesado"
 msgstr "Usuari no trobat o ja processat"
 
-#: ilovevoley/core/views.py:819
+#: ilovevoley/core/views.py:817
 #, fuzzy
 #| msgid "Solicitud no encontrada"
 msgid "Solicitud no encontrada o ya resuelta"
 msgstr "Sol·licitud no trobada"
 
-#: ilovevoley/core/views.py:838
+#: ilovevoley/core/views.py:836
 #, fuzzy
 #| msgid "Vídeo añadido correctamente"
 msgid "Vínculo aprobado correctamente"
 msgstr "Vídeo afegit correctament"
 
-#: ilovevoley/core/views.py:838
+#: ilovevoley/core/views.py:836
 #, fuzzy
 #| msgid "Solicitud descartada."
 msgid "Solicitud rechazada"
 msgstr "Sol·licitud descartada."
 
-#: ilovevoley/core/views.py:853
+#: ilovevoley/core/views.py:851
 msgid "La solicitud ya no está pendiente."
 msgstr "La sol·licitud ja no està pendent."
 
-#: ilovevoley/core/views.py:870
+#: ilovevoley/core/views.py:868
 msgid "Foto eliminada."
 msgstr "Foto eliminada."
 
-#: ilovevoley/core/views.py:873
+#: ilovevoley/core/views.py:871
 msgid "Solicitud descartada."
 msgstr "Sol·licitud descartada."
 
-#: ilovevoley/core/views.py:875
+#: ilovevoley/core/views.py:873
 msgid "Acción no válida."
 msgstr "Acció no vàlida."
 
-#: ilovevoley/core/views.py:916
+#: ilovevoley/core/views.py:914
 #, python-format
 msgid "Usuario %(username)s reactivado correctamente"
 msgstr "Usuari %(username)s reactivat correctament"
 
-#: ilovevoley/core/views.py:920 ilovevoley/core/views.py:944
+#: ilovevoley/core/views.py:918 ilovevoley/core/views.py:942
 msgid "Solicitud no encontrada"
 msgstr "Sol·licitud no trobada"
 
-#: ilovevoley/core/views.py:940
+#: ilovevoley/core/views.py:938
 #, python-format
 msgid "Solicitud de %(username)s descartada"
 msgstr "Sol·licitud de %(username)s descartada"
 
-#: ilovevoley/core/views.py:973 ilovevoley/core/views.py:1003
+#: ilovevoley/core/views.py:971 ilovevoley/core/views.py:1001
 msgid "Jugador convocado no encontrado"
 msgstr "Jugador convocat no trobat"
 
-#: ilovevoley/core/views.py:1046
+#: ilovevoley/core/views.py:1044
 msgid "Formato de temporada no válido."
 msgstr "Format de temporada no vàlid."
 
-#: ilovevoley/core/views.py:1053
+#: ilovevoley/core/views.py:1051
 #, python-format
 msgid "Temporada %(name)s activada (%(count)s liga(s) archivada(s))."
 msgstr "Temporada %(name)s activada (%(count)s lliga(es) arxivada(es))."
@@ -7584,7 +7745,7 @@ msgstr "Ja existeix una fitxa amb aquest nom, cognoms i any de naixement."
 
 #: ilovevoley/rosters/models/rosters.py:199
 #: ilovevoley/rosters/templates/rosters/person_detail.html:52
-#: ilovevoley/rosters/templates/rosters/person_list.html:251
+#: ilovevoley/rosters/templates/rosters/person_list.html:252
 #: ilovevoley/rosters/templates/rosters/role_form.html:50
 #: ilovevoley/teams/templates/teams/team_roster.html:243
 #: ilovevoley/teams/templates/teams/team_roster.html:277
@@ -7849,7 +8010,7 @@ msgid "Momento de la temporada"
 msgstr "Moment de la temporada"
 
 #: ilovevoley/rosters/player_card.py:280
-#: ilovevoley/rosters/season_wrapped.py:72
+#: ilovevoley/rosters/season_wrapped.py:73
 #, python-format
 msgid "%(n)s partido"
 msgid_plural "%(n)s partidos"
@@ -7874,7 +8035,7 @@ msgid "Ha jugado %(matches)s y %(sets)s; titular en %(starts)s."
 msgstr "Ha jugat %(matches)s i %(sets)s; titular en %(starts)s."
 
 #: ilovevoley/rosters/player_card.py:372
-#: ilovevoley/rosters/season_wrapped.py:26
+#: ilovevoley/rosters/season_wrapped.py:27
 msgid "Partidos oficiales · según actas"
 msgstr "Partits oficials · segons actes"
 
@@ -7888,45 +8049,45 @@ msgstr "Titularitats"
 msgid "nº %(n)s"
 msgstr "núm. %(n)s"
 
-#: ilovevoley/rosters/season_wrapped.py:57
+#: ilovevoley/rosters/season_wrapped.py:58
 msgid "Tu temporada"
 msgstr "La teva temporada"
 
-#: ilovevoley/rosters/season_wrapped.py:60
+#: ilovevoley/rosters/season_wrapped.py:61
 msgid "Tu temporada en palabras"
 msgstr "La teva temporada en paraules"
 
-#: ilovevoley/rosters/season_wrapped.py:62
+#: ilovevoley/rosters/season_wrapped.py:63
 msgid "Has jugado"
 msgstr "Has jugat"
 
-#: ilovevoley/rosters/season_wrapped.py:63
+#: ilovevoley/rosters/season_wrapped.py:64
 msgid "partido oficial"
 msgid_plural "partidos oficiales"
 msgstr[0] "partit oficial"
 msgstr[1] "partits oficials"
 
-#: ilovevoley/rosters/season_wrapped.py:65
+#: ilovevoley/rosters/season_wrapped.py:66
 msgid "Has disputado"
 msgstr "Has disputat"
 
-#: ilovevoley/rosters/season_wrapped.py:66
+#: ilovevoley/rosters/season_wrapped.py:67
 msgid "set"
 msgid_plural "sets"
 msgstr[0] "set"
 msgstr[1] "sets"
 
-#: ilovevoley/rosters/season_wrapped.py:68
+#: ilovevoley/rosters/season_wrapped.py:69
 msgid "Estuviste en"
 msgstr "Vas estar en"
 
-#: ilovevoley/rosters/season_wrapped.py:69
+#: ilovevoley/rosters/season_wrapped.py:70
 msgid "victoria"
 msgid_plural "victorias"
 msgstr[0] "victòria"
 msgstr[1] "victòries"
 
-#: ilovevoley/rosters/season_wrapped.py:71
+#: ilovevoley/rosters/season_wrapped.py:72
 msgid "Tu rival más repetido"
 msgstr "El teu rival més repetit"
 
@@ -7936,28 +8097,32 @@ msgstr "La remuntada"
 
 #: ilovevoley/rosters/season_wrapped.py:81
 #, python-format
-msgid "Jugaste el set %(set)s en el que remontasteis de %(hole)s a %(final)s contra %(rival)s"
-msgstr "Vas jugar el set %(set)s en què vau remuntar de %(hole)s a %(final)s contra %(rival)s"
+msgid ""
+"Jugaste el set %(set)s en el que remontasteis de %(hole)s a %(final)s contra "
+"%(rival)s"
+msgstr ""
+"Vas jugar el set %(set)s en què vau remuntar de %(hole)s a %(final)s contra "
+"%(rival)s"
 
-#: ilovevoley/rosters/season_wrapped.py:76
+#: ilovevoley/rosters/season_wrapped.py:90
 msgid "Has salido en"
 msgstr "Has sortit en"
 
-#: ilovevoley/rosters/season_wrapped.py:77
+#: ilovevoley/rosters/season_wrapped.py:91
 msgid "foto"
 msgid_plural "fotos"
 msgstr[0] "foto"
 msgstr[1] "fotos"
 
-#: ilovevoley/rosters/season_wrapped.py:80
+#: ilovevoley/rosters/season_wrapped.py:94
 msgid "Tu foto más votada"
 msgstr "La teva foto més votada"
 
-#: ilovevoley/rosters/season_wrapped.py:81
+#: ilovevoley/rosters/season_wrapped.py:95
 msgid "¡Gracias por la temporada!"
 msgstr "Gràcies per la temporada!"
 
-#: ilovevoley/rosters/season_wrapped.py:81
+#: ilovevoley/rosters/season_wrapped.py:95
 msgid "Nos vemos en la próxima"
 msgstr "Ens veiem a la pròxima"
 
@@ -8066,8 +8231,8 @@ msgstr "Wrapped"
 #: ilovevoley/rosters/templates/rosters/my_profile.html:4
 #: ilovevoley/rosters/templates/rosters/my_profile.html:9
 #: ilovevoley/rosters/templates/rosters/person_link_request.html:8
-#: ilovevoley/rosters/templates/rosters/person_list.html:224
-#: ilovevoley/rosters/templates/rosters/person_list.html:262
+#: ilovevoley/rosters/templates/rosters/person_list.html:225
+#: ilovevoley/rosters/templates/rosters/person_list.html:263
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:19
 #: ilovevoley/teams/templates/teams/team_roster.html:205
 #: ilovevoley/teams/templates/teams/team_roster.html:282
@@ -8075,7 +8240,7 @@ msgstr "Wrapped"
 #: ilovevoley/teams/templates/teams/team_roster.html:416
 #: ilovevoley/teams/templates/teams/team_roster.html:495
 #: ilovevoley/teams/templates/teams/team_roster.html:558
-#: ilovevoley/templates/includes/bottom_nav.html:48
+#: ilovevoley/templates/includes/bottom_nav.html:50
 #: ilovevoley/templates/includes/navbar.html:153
 #: ilovevoley/templates/includes/navbar.html:154
 #: ilovevoley/templates/includes/navbar.html:324
@@ -8151,6 +8316,7 @@ msgstr "Encara no tens rols registrats"
 
 #: ilovevoley/rosters/templates/rosters/person_card.html:4
 #: ilovevoley/rosters/templates/rosters/person_card.html:11
+#: ilovevoley/templates/core/_weekend_offseason.html:49
 #, python-format
 msgid "Cromo de %(name)s"
 msgstr "Cromo de %(name)s"
@@ -8209,7 +8375,7 @@ msgid "Volver a personas"
 msgstr "Tornar a persones"
 
 #: ilovevoley/rosters/templates/rosters/person_detail.html:41
-#: ilovevoley/rosters/templates/rosters/person_list.html:245
+#: ilovevoley/rosters/templates/rosters/person_list.html:246
 msgid "Provisional · sin completar"
 msgstr "Provisional · sense completar"
 
@@ -8218,7 +8384,7 @@ msgid "Usuario vinculado"
 msgstr "Usuari vinculat"
 
 #: ilovevoley/rosters/templates/rosters/person_detail.html:68
-#: ilovevoley/rosters/templates/rosters/person_list.html:271
+#: ilovevoley/rosters/templates/rosters/person_list.html:272
 msgid "Tu hijo"
 msgstr "El teu fill"
 
@@ -8440,33 +8606,33 @@ msgstr "de %(tenant_name)s"
 msgid "Agregar Persona"
 msgstr "Afegir persona"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:194
+#: ilovevoley/rosters/templates/rosters/person_list.html:195
 msgid "Buscar por nombre o email..."
 msgstr "Cerca per nom o email..."
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:201
+#: ilovevoley/rosters/templates/rosters/person_list.html:202
 #: ilovevoley/teams/templates/teams/team_roster.html:400
 msgid "Todos los roles"
 msgstr "Tots els rols"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:202
+#: ilovevoley/rosters/templates/rosters/person_list.html:203
 msgid "Solo Jugadores"
 msgstr "Només jugadors"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:203
+#: ilovevoley/rosters/templates/rosters/person_list.html:204
 msgid "Solo Staff"
 msgstr "Només staff"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:285
+#: ilovevoley/rosters/templates/rosters/person_list.html:286
 msgid "Jugador"
 msgstr "Jugador"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:290
-#: ilovevoley/rosters/templates/rosters/person_list.html:308
+#: ilovevoley/rosters/templates/rosters/person_list.html:291
+#: ilovevoley/rosters/templates/rosters/person_list.html:309
 msgid "Equipos:"
 msgstr "Equips:"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:303
+#: ilovevoley/rosters/templates/rosters/person_list.html:304
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:149
 #: ilovevoley/rosters/templates/rosters/roster_overview.html:207
 #: ilovevoley/teams/admin/teams.py:199
@@ -8474,36 +8640,36 @@ msgstr "Equips:"
 msgid "Staff"
 msgstr "Staff"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:319
+#: ilovevoley/rosters/templates/rosters/person_list.html:320
 msgid "Sin roles activos"
 msgstr "Sense rols actius"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:337
+#: ilovevoley/rosters/templates/rosters/person_list.html:338
 #, python-format
 msgid "Pág. %(number)s/%(total)s"
 msgstr "Pàg. %(number)s/%(total)s"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:349
+#: ilovevoley/rosters/templates/rosters/person_list.html:350
 msgid "Primera"
 msgstr "Primera"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:359
+#: ilovevoley/rosters/templates/rosters/person_list.html:360
 msgid "Última"
 msgstr "Última"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:368
+#: ilovevoley/rosters/templates/rosters/person_list.html:369
 msgid "No se encontraron personas"
 msgstr "No s'han trobat persones"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:369
+#: ilovevoley/rosters/templates/rosters/person_list.html:370
 msgid "Intenta ajustar los filtros"
 msgstr "Prova d'ajustar els filtres"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:369
+#: ilovevoley/rosters/templates/rosters/person_list.html:370
 msgid "Aún no hay personas registradas"
 msgstr "Encara no hi ha persones registrades"
 
-#: ilovevoley/rosters/templates/rosters/person_list.html:375
+#: ilovevoley/rosters/templates/rosters/person_list.html:376
 msgid "Agregar Primera Persona"
 msgstr "Afegir Primera Persona"
 
@@ -8680,6 +8846,7 @@ msgstr "Afegir Equip"
 
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:4
 #: ilovevoley/rosters/templates/rosters/season_wrapped.html:12
+#: ilovevoley/templates/core/_weekend_offseason.html:44
 #, python-format
 msgid "Wrapped de %(name)s"
 msgstr "Wrapped de %(name)s"
@@ -8791,8 +8958,8 @@ msgstr "Desar canvis"
 msgid "¡Información actualizada correctamente!"
 msgstr "Informació actualitzada correctament!"
 
-#: ilovevoley/rosters/views.py:858 ilovevoley/users/views.py:108
-#: ilovevoley/users/views.py:124 ilovevoley/users/views.py:234
+#: ilovevoley/rosters/views.py:858 ilovevoley/users/views.py:107
+#: ilovevoley/users/views.py:123 ilovevoley/users/views.py:233
 msgid "Por favor corrige los errores en el formulario."
 msgstr "Si us plau, corregeix els errors del formulari."
 
@@ -9153,7 +9320,7 @@ msgstr "Plantilla buida"
 
 #: ilovevoley/teams/templates/teams/team_roster.html:4
 #: ilovevoley/templates/admin/competitions/matchactaphoto/_roster_side.html:17
-#: ilovevoley/templates/includes/bottom_nav.html:41
+#: ilovevoley/templates/includes/bottom_nav.html:43
 msgid "Plantilla"
 msgstr "Plantilles"
 
@@ -10086,34 +10253,39 @@ msgstr "Vídeos i resultats del teu club a I Love Voley."
 msgid "Sin conexión. Datos guardados"
 msgstr "Sense connexió. Dades desades"
 
-#: ilovevoley/templates/base.html:203
+#: ilovevoley/templates/base.html:188
+msgid "Aplicando filtro…"
+msgstr "Aplicant filtre…"
+
+#: ilovevoley/templates/base.html:189
 #, python-format
 msgid "Sigue los partidos y fotos de %(club)s en I Love Voley"
 msgstr "Segueix els partits i fotos de %(club)s a I Love Voley"
 
-#: ilovevoley/templates/base.html:245
+#: ilovevoley/templates/base.html:231
 msgid "Galería del Club"
 msgstr "Galeria del Club"
 
-#: ilovevoley/templates/base.html:262
+#: ilovevoley/templates/base.html:248
 msgid "No hay fotos recientes"
 msgstr "No hi ha fotos recents"
 
-#: ilovevoley/templates/base.html:271 ilovevoley/templates/core/weekend.html:98
+#: ilovevoley/templates/base.html:257
+#: ilovevoley/templates/core/weekend.html:128
 msgid "Ver galería completa"
 msgstr "Veure galeria completa"
 
-#: ilovevoley/templates/base.html:307
+#: ilovevoley/templates/base.html:293
 msgid ""
 "Plataforma comunitaria para compartir partidos, fotos y momentos especiales."
 msgstr ""
 "Plataforma comunitària per compartir partits, fotos i moments especials."
 
-#: ilovevoley/templates/base.html:313
+#: ilovevoley/templates/base.html:299
 msgid "Enlaces"
 msgstr "Enllaços"
 
-#: ilovevoley/templates/base.html:328
+#: ilovevoley/templates/base.html:314
 #: ilovevoley/templates/includes/navbar.html:215
 #: ilovevoley/templates/includes/navbar.html:216
 #: ilovevoley/templates/includes/navbar.html:236
@@ -10122,11 +10294,11 @@ msgstr "Enllaços"
 msgid "Comparte con otra familia"
 msgstr "Comparteix amb una altra família"
 
-#: ilovevoley/templates/base.html:363
+#: ilovevoley/templates/base.html:349
 msgid "Sigue al club"
 msgstr "Segueix el club"
 
-#: ilovevoley/templates/base.html:387
+#: ilovevoley/templates/base.html:373
 #, python-format
 msgid ""
 "© %(year)s Desarrollado con 💜 por <a href=\"https://www.instagram.com/"
@@ -10141,7 +10313,7 @@ msgstr ""
 "                            class=\"font-semibold text-white underline "
 "underline-offset-2 hover:opacity-80 transition-colors\">trencaclosques</a>"
 
-#: ilovevoley/templates/base.html:394 ilovevoley/templates/base_auth.html:127
+#: ilovevoley/templates/base.html:380 ilovevoley/templates/base_auth.html:127
 msgid "Proyecto sin ánimo de lucro · Para la comunidad del voley balear"
 msgstr "Projecte sense ànim de lucre · Per a la comunitat del vòlei balear"
 
@@ -10207,60 +10379,170 @@ msgstr ""
 msgid "Activar avisos"
 msgstr "Activar avisos"
 
-#: ilovevoley/templates/cookies_banner.html:11
-msgid "Esta web utiliza cookies"
-msgstr "Aquesta web utilitza cookies"
-
-#: ilovevoley/templates/cookies_banner.html:14
+#: ilovevoley/templates/cookies_banner.html:6
 #, python-format
 msgid ""
-"Utilizamos cookies de sesión necesarias para el funcionamiento del sitio y "
-"cookies de Google OAuth para la autenticación. Al continuar navegando, "
-"aceptas su uso. <a href=\"%(privacy_url)s\" class=\"text-brand-text "
+"Solo usamos cookies necesarias: la de sesión y la de Google para iniciar "
+"sesión. <a href=\"%(privacy_url)s\" class=\"py-3.5 text-brand-text "
 "hover:opacity-80 underline font-medium\">Más información</a>"
 msgstr ""
-"Utilitzem cookies de sessió necessàries per al funcionament del lloc i "
-"cookies de Google OAuth per a l'autenticació. En continuar navegant, "
-"acceptes el seu ús. <a href=\"%(privacy_url)s\" class=\"text-brand-text "
+"Només fem servir cookies necessàries: la de sessió i la de Google per "
+"iniciar sessió. <a href=\"%(privacy_url)s\" class=\"py-3.5 text-brand-text "
 "hover:opacity-80 underline font-medium\">Més informació</a>"
 
-#: ilovevoley/templates/cookies_banner.html:23
+#: ilovevoley/templates/cookies_banner.html:11
 msgid "Aceptar"
 msgstr "Acceptar"
 
-#: ilovevoley/templates/core/weekend.html:4
-#: ilovevoley/templates/core/weekend.html:10
-#: ilovevoley/templates/includes/bottom_nav.html:34
-msgid "Este finde"
-msgstr "Aquest cap de setmana"
+#: ilovevoley/templates/core/_weekend_meta.html:3
+msgid "En casa"
+msgstr "A casa"
+
+#: ilovevoley/templates/core/_weekend_meta.html:4
+msgid "Fuera"
+msgstr "Fora"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:7
+#, python-format
+msgid "Vuelve el %(date)s"
+msgstr "Torna el %(date)s"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:15
+msgid "El calendario de la temporada nueva aún no está publicado"
+msgstr "El calendari de la temporada nova encara no està publicat"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:16
+msgid ""
+"Cuando la federación lo publique, aquí verás el primer partido de los tuyos."
+msgstr "Quan la federació el publiqui, aquí veuràs el primer partit dels teus."
+
+#: ilovevoley/templates/core/_weekend_offseason.html:24
+#, python-format
+msgid "Tu temporada %(season)s"
+msgstr "La teva temporada %(season)s"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:33
+#, python-format
+msgid "%(wins)s victorias, %(losses)s derrotas"
+msgstr "%(wins)s victòries, %(losses)s derrotes"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:61
+msgid "Último partido"
+msgstr "Darrer partit"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:67
+#: ilovevoley/templates/core/_weekend_results.html:12
+msgid "Victoria"
+msgstr "Victòria"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:69
+#: ilovevoley/templates/core/_weekend_results.html:14
+msgid "Derrota"
+msgstr "Derrota"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:84
+#: ilovevoley/templates/core/weekend.html:122
+#, python-format
+msgid "Foto %(n)s de %(total)s"
+msgstr "Foto %(n)s de %(total)s"
+
+#: ilovevoley/templates/core/_weekend_offseason.html:90
+msgid "Ver las fotos del partido"
+msgstr "Veure les fotos del partit"
+
+#: ilovevoley/templates/core/_weekend_results.html:4
+msgid "Resultados del finde"
+msgstr "Resultats del cap de setmana"
 
 #: ilovevoley/templates/core/weekend.html:12
-msgid "Este fin de semana en juego"
-msgstr "Aquest cap de setmana en joc"
+msgid "Fuera de temporada"
+msgstr "Fora de temporada"
 
 #: ilovevoley/templates/core/weekend.html:13
+msgid "Sin partidos este finde"
+msgstr "Sense partits aquest cap de setmana"
+
+#: ilovevoley/templates/core/weekend.html:14
 msgid "Resumen del fin de semana"
 msgstr "Resum del cap de setmana"
 
-#: ilovevoley/templates/core/weekend.html:14
-msgid "Lo que viene este fin de semana"
-msgstr "El que ve aquest cap de setmana"
+#: ilovevoley/templates/core/weekend.html:18
+msgid "Estás viendo los partidos de todo el club."
+msgstr "Estàs veient els partits de tot el club."
 
-#: ilovevoley/templates/core/weekend.html:25
+#: ilovevoley/templates/core/weekend.html:19
+msgid "Sigue a tu equipo para verlo primero"
+msgstr "Segueix el teu equip per veure'l primer"
+
+#: ilovevoley/templates/core/weekend.html:21
+msgid "Según los equipos y categorías que sigues."
+msgstr "Segons els equips i categories que segueixes."
+
+#: ilovevoley/templates/core/weekend.html:22
+msgid "Elegir equipos"
+msgstr "Triar equips"
+
+#: ilovevoley/templates/core/weekend.html:38
+msgid "Este finde el club no juega."
+msgstr "Aquest cap de setmana el club no juga."
+
+#: ilovevoley/templates/core/weekend.html:39
+msgid "Sigue a tu equipo y aquí verás sus partidos, resultados y fotos."
+msgstr ""
+"Segueix el teu equip i aquí veuràs els seus partits, resultats i fotos."
+
+#: ilovevoley/templates/core/weekend.html:41
+msgid "Sigue a tu equipo"
+msgstr "Segueix el teu equip"
+
+#: ilovevoley/templates/core/weekend.html:45
 msgid "Este finde no hay partidos ni fotos de los tuyos."
 msgstr "Aquest cap de setmana no hi ha partits ni fotos dels teus."
 
-#: ilovevoley/templates/core/weekend.html:26
+#: ilovevoley/templates/core/weekend.html:46
 msgid "Mira el calendario o la galería del club."
 msgstr "Consulta el calendari o la galeria del club."
 
-#: ilovevoley/templates/core/weekend.html:29
+#: ilovevoley/templates/core/weekend.html:49
 msgid "Ver galería"
 msgstr "Veure galeria"
 
-#: ilovevoley/templates/core/weekend.html:67
-msgid "Resultados del finde"
-msgstr "Resultats del cap de setmana"
+#: ilovevoley/templates/core/weekend.html:61
+msgid "Próximos 7 días"
+msgstr "Propers 7 dies"
+
+#: ilovevoley/templates/core/weekend.html:62
+msgid "El próximo finde"
+msgstr "El proper cap de setmana"
+
+#: ilovevoley/templates/core/weekend.html:72
+msgid "Marcador:"
+msgstr "Marcador:"
+
+#: ilovevoley/templates/core/weekend.html:73
+#, python-format
+msgid "Sets %(home)s-%(away)s"
+msgstr "Sets %(home)s-%(away)s"
+
+#: ilovevoley/templates/core/weekend.html:77
+msgid "Mañana"
+msgstr "Demà"
+
+#: ilovevoley/templates/core/weekend.html:85
+msgid "En juego"
+msgstr "En joc"
+
+#: ilovevoley/templates/core/weekend.html:97
+msgid "(abre el mapa)"
+msgstr "(obre el mapa)"
+
+#: ilovevoley/templates/core/weekend.html:100
+msgid "Pabellón por confirmar"
+msgstr "Pavelló per confirmar"
+
+#: ilovevoley/templates/core/weekend.html:105
+msgid "En directo · Ver"
+msgstr "En directe · Veure"
 
 #: ilovevoley/templates/emails/404_alert.html:4
 #, python-format
@@ -10708,7 +10990,7 @@ msgid "🔧 Acceder al Panel de Admin"
 msgstr "🔧 Accedir al Panell d'Admin"
 
 #: ilovevoley/templates/emails/account_erasure_confirm.html:5
-#: ilovevoley/users/views.py:712
+#: ilovevoley/users/views.py:709
 msgid "Confirmar el borrado de tu cuenta"
 msgstr "Confirmar l'eliminació del teu compte"
 
@@ -10746,7 +11028,8 @@ msgstr "Elecció per als teus continguts:"
 
 #: ilovevoley/templates/emails/account_erasure_confirm.html:21
 msgid "Has elegido eliminar las fotos y vídeos que has subido a la plataforma."
-msgstr "Has triat eliminar les fotos i els vídeos que has pujat a la plataforma."
+msgstr ""
+"Has triat eliminar les fotos i els vídeos que has pujat a la plataforma."
 
 #: ilovevoley/templates/emails/account_erasure_confirm.html:23
 msgid ""
@@ -10889,7 +11172,7 @@ msgid "Ir a mi perfil"
 msgstr "Anar al meu perfil"
 
 #: ilovevoley/templates/emails/data_export_ready.html:5
-#: ilovevoley/users/tasks.py:322
+#: ilovevoley/users/tasks.py:335
 msgid "Tus datos están listos"
 msgstr "Les teves dades estan a punt"
 
@@ -12400,17 +12683,21 @@ msgid "Resumen del finde"
 msgstr "Resum del cap de setmana"
 
 #: ilovevoley/templates/includes/_weekend_card.html:6
+msgid "Tu temporada, en resumen"
+msgstr "La teva temporada, en resum"
+
+#: ilovevoley/templates/includes/_weekend_card.html:7
 msgid "Mira qué viene este finde"
 msgstr "Mira què ve aquest cap de setmana"
 
-#: ilovevoley/templates/includes/_weekend_card.html:9
+#: ilovevoley/templates/includes/_weekend_card.html:10
 #, python-format
 msgid "%(counter)s partido de los tuyos"
 msgid_plural "%(counter)s partidos de los tuyos"
 msgstr[0] "%(counter)s partit dels teus"
 msgstr[1] "%(counter)s partits dels teus"
 
-#: ilovevoley/templates/includes/_weekend_card.html:11
+#: ilovevoley/templates/includes/_weekend_card.html:12
 msgid "Ver este finde"
 msgstr "Veure aquest cap de setmana"
 
@@ -13079,9 +13366,8 @@ msgid ""
 "pueden eliminarse mediante autoservicio. Ponte en contacto con el soporte "
 "técnico."
 msgstr ""
-"Els comptes amb permisos d'administració o equip tècnic (staff) no "
-"es poden eliminar mitjançant autoservei. Posa't en contacte amb el suport "
-"tècnic."
+"Els comptes amb permisos d'administració o equip tècnic (staff) no es poden "
+"eliminar mitjançant autoservei. Posa't en contacte amb el suport tècnic."
 
 #: ilovevoley/templates/users/delete_account.html:32
 msgid "Eres la única persona administradora activa en los siguientes clubes:"
@@ -13092,8 +13378,8 @@ msgid ""
 "Para poder borrar tu cuenta, primero debes asignar el rol de administración "
 "a otra persona activa en esos clubes."
 msgstr ""
-"Per poder eliminar el teu compte, primer has d'assignar el rol d'administració "
-"a una altra persona activa en aquests clubs."
+"Per poder eliminar el teu compte, primer has d'assignar el rol "
+"d'administració a una altra persona activa en aquests clubs."
 
 #: ilovevoley/templates/users/delete_account.html:43
 #: ilovevoley/templates/users/delete_account_email_sent.html:23
@@ -13143,8 +13429,7 @@ msgstr "Eliminar les meves fotos i vídeos"
 #: ilovevoley/templates/users/delete_account.html:70
 msgid ""
 "Se eliminarán permanentemente todas las imágenes y vídeos que hayas subido."
-msgstr ""
-"S'eliminaran permanentment totes les imatges i vídeos que hagis pujat."
+msgstr "S'eliminaran permanentment totes les imatges i vídeos que hagis pujat."
 
 #: ilovevoley/templates/users/delete_account.html:76
 msgid "Conservar fotos y vídeos para el club"
@@ -13161,10 +13446,6 @@ msgstr ""
 #: ilovevoley/templates/users/delete_account.html:85
 msgid "Enviar enlace de confirmación por correo"
 msgstr "Enviar enllaç de confirmació per correu"
-
-#: ilovevoley/users/views.py
-msgid "Esta cuenta no tiene correo. Añádelo en el perfil para poder confirmar el borrado."
-msgstr "Aquest compte no té correu. Afegeix-lo al perfil per poder confirmar l'eliminació."
 
 #: ilovevoley/templates/users/delete_account.html:88
 msgid "Cancelar y volver a mi perfil"
@@ -13235,8 +13516,8 @@ msgid ""
 "Para completar el borrado definitivo de tu cuenta, haz clic en el enlace del "
 "correo. El enlace caducará en 48 horas."
 msgstr ""
-"Per completar l'eliminació definitiva del teu compte, fes clic a l'enllaç del "
-"correu. L'enllaç caducarà en 48 hores."
+"Per completar l'eliminació definitiva del teu compte, fes clic a l'enllaç "
+"del correu. L'enllaç caducarà en 48 hores."
 
 #: ilovevoley/templates/users/delete_account_invalid.html:17
 msgid ""
@@ -13417,10 +13698,6 @@ msgstr "Les meves creacions"
 #: ilovevoley/templates/users/profile.html:202
 msgid "Stories y tarjetas de partido que has personalizado."
 msgstr "Stories i targetes de partit que has personalitzat."
-
-#: ilovevoley/templates/users/profile.html:226
-msgid "Paginación"
-msgstr "Paginació"
 
 #: ilovevoley/templates/users/profile.html:241
 msgid "Tus datos"
@@ -14188,55 +14465,55 @@ msgstr ""
 "Avís d'inactivitat: El teu compte a %(site_name)s es desactivarà en %(days)d "
 "dies"
 
-#: ilovevoley/users/tasks.py:336
+#: ilovevoley/users/tasks.py:312
 msgid "Error al generar la exportación de tus datos"
 msgstr "Error en generar l'exportació de les teves dades"
 
-#: ilovevoley/users/views.py:57
+#: ilovevoley/users/views.py:56
 msgid ""
 "Información familiar guardada correctamente. Tu cuenta será revisada pronto."
 msgstr ""
 "Informació familiar desada correctament. El teu compte serà revisat aviat."
 
-#: ilovevoley/users/views.py:102 ilovevoley/users/views.py:225
+#: ilovevoley/users/views.py:101 ilovevoley/users/views.py:224
 msgid "Preferencias de avisos guardadas correctamente."
 msgstr "Preferències d'avisos desades correctament."
 
-#: ilovevoley/users/views.py:105 ilovevoley/users/views.py:228
+#: ilovevoley/users/views.py:104 ilovevoley/users/views.py:227
 msgid "Preferencias guardadas. Un paso más: activa los avisos en este móvil."
 msgstr "Preferències desades. Un pas més: activa els avisos en aquest mòbil."
 
-#: ilovevoley/users/views.py:121 ilovevoley/users/views.py:231
+#: ilovevoley/users/views.py:120 ilovevoley/users/views.py:230
 msgid "Tu perfil ha sido actualizado correctamente."
 msgstr "El teu perfil s'ha actualitzat correctament."
 
-#: ilovevoley/users/views.py:463 ilovevoley/users/views.py:523
+#: ilovevoley/users/views.py:462 ilovevoley/users/views.py:522
 msgid "JSON inválido"
 msgstr "JSON no vàlid"
 
-#: ilovevoley/users/views.py:473
+#: ilovevoley/users/views.py:472
 msgid ""
 "Faltan parámetros obligatorios de la suscripción (endpoint, p256dh, auth)"
 msgstr ""
 "Falten paràmetres obligatoris de la subscripció (endpoint, p256dh, auth)"
 
-#: ilovevoley/users/views.py:478
+#: ilovevoley/users/views.py:477
 msgid "Endpoint de suscripción no válido"
 msgstr "Endpoint de subscripció no vàlid"
 
-#: ilovevoley/users/views.py:497
+#: ilovevoley/users/views.py:496
 msgid "No hay club activo"
 msgstr "No hi ha cap club actiu"
 
-#: ilovevoley/users/views.py:502
+#: ilovevoley/users/views.py:501
 msgid "Suscripción de otro usuario"
 msgstr "Subscripció d'un altre usuari"
 
-#: ilovevoley/users/views.py:617
+#: ilovevoley/users/views.py:616
 msgid "Ya hay una exportación en proceso. Recibirás el enlace por correo."
 msgstr "Ja hi ha una exportació en curs. Rebràs l'enllaç per correu."
 
-#: ilovevoley/users/views.py:636
+#: ilovevoley/users/views.py:635
 msgid ""
 "Estamos preparando la exportación de tus datos. Te enviaremos un correo con "
 "el enlace cuando esté lista."
@@ -14244,9 +14521,17 @@ msgstr ""
 "Estem preparant l'exportació de les teves dades. T'enviarem un correu amb "
 "l'enllaç quan estigui a punt."
 
-#: ilovevoley/users/views.py:698
+#: ilovevoley/users/views.py:687
 msgid "Debes elegir qué hacer con tus fotos y vídeos."
 msgstr "Has de triar què fer amb les teves fotos i vídeos."
+
+#: ilovevoley/users/views.py:696
+msgid ""
+"Esta cuenta no tiene correo. Añádelo en el perfil para poder confirmar el "
+"borrado."
+msgstr ""
+"Aquest compte no té correu. Afegeix-lo al perfil per poder confirmar "
+"l'eliminació."
 
 #: ilovevoley/videos/admin/periodic_tasks.py:26
 msgid "Elige aquí la tarea: solo aparecen las registradas en el worker."
@@ -14271,132 +14556,6 @@ msgstr ""
 "Arguments amb nom en JSON vàlid, per exemple {\"delay\": 2.0}. Han de "
 "coincidir amb la signatura de la tasca."
 
-#, python-format
-#~ msgid "[Aviso de Partido] Modificación federativa: %(home)s vs %(away)s"
-#~ msgstr "[Avís de Partit] Modificació federativa: %(home)s vs %(away)s"
-
-#, python-format
-#~ msgid "Modificación federativa: %(home)s vs %(away)s"
-#~ msgstr "Modificació federativa: %(home)s vs %(away)s"
-
-#~ msgid "Aviso de Modificación Federativa de Partido"
-#~ msgstr "Avís de Modificació Federativa de Partit"
-
-#~ msgid "Formatos: JPG, PNG, WebP, HEIC • Máximo 10MB por imagen"
-#~ msgstr "Formats: JPG, PNG, WebP, HEIC • Màxim 10MB per imatge"
-
-#~ msgid "es demasiado grande (máx 10MB)"
-#~ msgstr "és massa gran (màx. 10MB)"
-
-#~ msgid "Formatos: JPG, PNG, WebP, HEIC • Máximo 10MB"
-#~ msgstr "Formats: JPG, PNG, WebP, HEIC • Màxim 10MB"
-
-#~ msgid "El archivo es demasiado grande. Máximo 10MB"
-#~ msgstr "El fitxer és massa gran. Màxim 10MB"
-
-#~ msgid "otro club"
-#~ msgstr "un altre club"
-
-#, python-format
-#~ msgid ""
-#~ "El dorsal %(jersey)s ya está asignado en la plantilla; no se ha creado la "
-#~ "ficha."
-#~ msgstr ""
-#~ "El dorsal %(jersey)s ja està assignat a la plantilla; no s'ha creat la "
-#~ "fitxa."
-
-#~ msgid ""
-#~ "En Safari, pulsa el botón <strong>Compartir</strong> <span class=\"inline-"
-#~ "block px-1 bg-amber-200 dark:bg-amber-800 rounded\">⎋</span> (barra "
-#~ "inferior)."
-#~ msgstr ""
-#~ "A Safari, prem el botó <strong>Compartir</strong> <span class=\"inline-"
-#~ "block px-1 bg-amber-200 dark:bg-amber-800 rounded\">⎋</span> (barra "
-#~ "inferior)."
-
-#, python-format
-#~ msgid ""
-#~ "Añade %(club)s a tu pantalla de inicio para acceder rápidamente a "
-#~ "partidos, fotos y resultados."
-#~ msgstr ""
-#~ "Afegeix %(club)s a la teva pantalla d'inici per accedir ràpidament a "
-#~ "partits, fotos i resultats."
-
-#~ msgid ""
-#~ "Añade I Love Voley a tu pantalla de inicio para acceder rápidamente a "
-#~ "partidos, fotos y resultados."
-#~ msgstr ""
-#~ "Afegeix I Love Voley a la teva pantalla d'inici per accedir ràpidament a "
-#~ "partits, fotos i resultats."
-
-#~ msgid ""
-#~ "Desplázate hacia abajo y selecciona <strong>«Añadir a pantalla de "
-#~ "inicio»</strong>."
-#~ msgstr ""
-#~ "Desplaça't cap avall i selecciona <strong>«Afegir a la pantalla d'inici»</"
-#~ "strong>."
-
-msgid "Resumen del marcador"
-msgstr "Resum del marcador"
-
-msgid ""
-"Cronología y métricas enviadas por el marcador al cerrar el partido. El "
-"scraping federativo no las borra."
-msgstr ""
-"Cronologia i mètriques enviades pel marcador en tancar el partit. El "
-"scraping federatiu no les esborra."
-
-msgid "%(hours)s h %(minutes)s min"
-msgstr "%(hours)s h %(minutes)s min"
-
-msgid "%(hours)s h"
-msgstr "%(hours)s h"
-
-msgid "%(minutes)s min"
-msgstr "%(minutes)s min"
-
-msgid "%(seconds)s s"
-msgstr "%(seconds)s s"
-
-msgid "Duración %(duration)s"
-msgstr "Durada %(duration)s"
-
-msgid "Rachas %(home)s-%(away)s"
-msgstr "Ratxes %(home)s-%(away)s"
-
-msgid "%(team)s remontó %(points)s punto"
-msgid_plural "%(team)s remontó %(points)s puntos"
-msgstr[0] "%(team)s va remuntar %(points)s punt"
-msgstr[1] "%(team)s va remuntar %(points)s punts"
-
-msgid "Incluir rachas y duración"
-msgstr "Incloure ratxes i durada"
-
-msgid "Desarrollo del partido"
-msgstr "Desenvolupament del partit"
-
-msgid "Duración"
-msgstr "Durada"
-
-msgid "Racha máxima"
-msgstr "Ratxa màxima"
-
-msgid "Local por delante"
-msgstr "El local va per davant"
-
-msgid "Momentum del set %(number)s"
-msgstr "Momentum del set %(number)s"
-
-msgid "Visitante por delante"
-msgstr "El visitant va per davant"
-
-msgid "Sin cronología en este set"
-msgstr "Sense cronologia en aquest set"
-
-#: ilovevoley/competitions/templates/competitions/match_detail.html
-msgid "Vincular jugadores"
-msgstr "Vincular jugadors"
-
-#: ilovevoley/competitions/templates/competitions/match_detail.html
-msgid "Hecho"
-msgstr "Fet"
+#: ilovevoley/users/views.py
+msgid "No se ha podido generar el enlace del calendario."
+msgstr "No s'ha pogut generar l'enllaç del calendari."
