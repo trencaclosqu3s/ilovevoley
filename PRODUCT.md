@@ -10,7 +10,7 @@ web
 
 - **Familias del club** (principal): padres y madres que, desde el móvil, en la grada o en casa, siguen resultados, calendario, fotos, vídeos y la ficha de sus hijos/as.
 - **Jugadores/as** (principal): deportistas, muchos menores o adolescentes, que consultan su ficha, su cromo, su Wrapped de temporada, sus vídeos y fotos.
-- Audiencias secundarias: staff y managers del club (suben contenido, moderan miembros y vínculos de fichas, montan plantillas desde el acta) y público sin cuenta (portal de competición, «¿Dónde juega el rival?"; «Este finde» pide cuenta).
+- Audiencias secundarias: staff y managers del club (suben contenido, moderan miembros y vínculos de fichas, montan plantillas desde el acta) y público sin cuenta (portal de competición, «¿Dónde juega el rival?»; «Este finde» pide cuenta).
 
 ## Product Purpose
 
@@ -34,7 +34,7 @@ Plataforma multi-tenant por club de voleibol que reúne en un solo sitio, con la
 
 - Multi-tenant por subdominio; cada `Organization` tiene colores, logotipo y home configurable (`default_home`). El dominio raíz muestra la landing con los colores corporativos.
 - Idiomas `es` y `ca`, sin prefijo de URL; toda cadena nueva necesita traducción al catalán.
-- Modo claro y oscuro según la preferencia del sistema.
+- Modo claro por defecto; el oscuro se elige a mano y se recuerda en el dispositivo (`localStorage`).
 - Stack existente: Django con plantillas server-side, Tailwind (`tailwind.config.js`, `ilovevoley/static/css/input.css`), admin con django-unfold.
 - Roles de membresía: `admin`, `manager`, `member`. Contacto y notas de una ficha solo visibles para quien puede editarla.
 - Terminología de producto: «Tú» (vista propia), cromo, Wrapped, «Este finde», «¿Dónde juega el rival?», acta, ficha provisional.
