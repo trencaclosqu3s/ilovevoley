@@ -3,6 +3,7 @@
     <h3 class="font-display text-xl font-bold tracking-tight text-ink">
         {% if weekend_entry.variant == 'live' %}{% trans "Este finde hay partidos" %}
         {% elif weekend_entry.variant == 'summary' %}{% trans "Resumen del finde" %}
+        {% elif weekend_entry.variant == 'offseason' %}{% trans "Tu temporada, en resumen" %}
         {% else %}{% trans "Mira qué viene este finde" %}{% endif %}
     </h3>
     {% if weekend_entry.upcoming_count > 0 %}

@@ -6,7 +6,7 @@ Sistema de filtros que se aplican automáticamente al cambiar su valor, sin nece
 
 En la aplicación conviven dos patrones complementarios de auto-filtrado:
 
-1. **`auto_filters.js` (clase CSS `.auto-filter`)**: manipula directamente la URL (`window.location.search`) y recarga la página. Soporta debounce en campos de texto, resetea la paginación (`page`) y gestiona checkboxes con valores desmarcados.
+1. **`auto_filters.js` (clase CSS `.auto-filter`)**: manipula directamente la URL (`window.location.search`) y recarga la página al evento `change` (en campos de búsqueda al pulsar Intro o salir del campo, para no cerrar el teclado móvil al escribir), resetea la paginación (`page`) y gestiona checkboxes con valores desmarcados.
 2. **`data-submit-on-change` (manejador global `csp_actions.js`)**: delega el evento `change` para invocar nativamente `form.submit()`. Es la solución preferida para formularios estructurados con soporte progresivo (botón "Filtrar" para fallback sin JS) y formularios complejos con múltiples campos repetidos (ej. selección múltiple de equipos mediante chips en Resultados).
 
 ---
@@ -16,8 +16,8 @@ En la aplicación conviven dos patrones complementarios de auto-filtrado:
 - ✅ Aplicación automática de filtros al cambiar el valor
 - ✅ Dos mecanismos estándar según la complejidad del formulario (`.auto-filter` vs `data-submit-on-change`)
 - ✅ Indicador visual de carga en `auto_filters.js` mientras se aplica el filtro
-- ✅ Compatible con `<select>`, `<input type="text">` y `<input type="checkbox">`
-- ✅ Debounce automático para campos de texto (500ms en `auto_filters.js`)
+- ✅ Compatible con `<select>`, `<input type="search">` / `<input type="text">` y `<input type="checkbox">`
+- ✅ En campos de texto/búsqueda se dispara con `change` (al pulsar Intro o salir del campo; usar `type="search" enterkeyhint="search"`)
 - ✅ Limpieza automática de la paginación (`page`) al filtrar
 - ✅ Preservación de otros parámetros de URL existentes
 - ✅ Contrato compatible con `resolve_season_filter` para "Todas las temporadas" (`season=`)
@@ -53,11 +53,11 @@ Vistas que incluyen `<script src="{% static 'js/auto_filters.js' %}"></script>` 
 | Vista | Módulo / Función | Template | Filtros automáticos |
 |---|---|---|---|
 | **Lista de Ligas** | `ilovevoley.competitions.views.league_list` | `competitions/templates/competitions/league_list.html` | Categoría (`category`), amistosos (`show_friendly`), temporadas pasadas (`show_past`) |
-| **Galería de Imágenes** | `ilovevoley.content.views.image_gallery` | `content/templates/content/image_gallery.html` | Búsqueda (`search`, con debounce), categoría (`category`), temporada (`season`), estado de moderación (`status`) |
-| **Lista de Vídeos** | `ilovevoley.content.views.video_list` | `content/templates/content/video_list.html` | Búsqueda (`search`, con debounce), categoría (`category`), temporada (`season`) |
+| **Galería de Imágenes** | `ilovevoley.content.views.image_gallery` | `content/templates/content/image_gallery.html` | Búsqueda (`search`, al confirmar), categoría (`category`), temporada (`season`), estado de moderación (`status`) |
+| **Lista de Vídeos** | `ilovevoley.content.views.video_list` | `content/templates/content/video_list.html` | Búsqueda (`search`, al confirmar), categoría (`category`), temporada (`season`) |
 | **Calendario de Partidos** | `ilovevoley.competitions.views.calendar_view` | `competitions/templates/competitions/calendar.html` | Categoría (`category`), liga (`league`), checkbox "Todos los equipos" (`all_teams`) |
 | **Clasificación** | `ilovevoley.competitions.views.standings_view` | `competitions/templates/competitions/standings.html` | Liga (`league`), temporada por nombre (`season_name`), archivadas (`show_archived`) |
-| **Directorio de Personas** | `ilovevoley.rosters.views.person_list` | `rosters/templates/rosters/person_list.html` | Búsqueda (`search`, con debounce), tipo de rol (`role_type`) |
+| **Directorio de Personas** | `ilovevoley.rosters.views.person_list` | `rosters/templates/rosters/person_list.html` | Búsqueda (`search`, al confirmar), tipo de rol (`role_type`) |
 | **Visión Global de Plantillas** | `ilovevoley.rosters.views.roster_overview` | `rosters/templates/rosters/roster_overview.html` | Categoría (`category`), temporada (`season`) |
 
 ### 2. Páginas con `data-submit-on-change` (`csp_actions.js`)
@@ -125,7 +125,7 @@ No requiere JS adicional si `csp_actions.js` está incluido en la plantilla base
 
 ### Opción 2: Filtros directos con `auto_filters.js` (`.auto-filter`)
 
-Adecuada para barras de filtrado sin formulario tradicional o con inputs de texto con debounce:
+Adecuada para barras de filtrado sin formulario tradicional:
 
 ```django
 {% block extra_js %}
@@ -134,8 +134,8 @@ Adecuada para barras de filtrado sin formulario tradicional o con inputs de text
 ```
 
 ```html
-<!-- Input con debounce de 500ms -->
-<input type="text" name="search" class="auto-filter" placeholder="Buscar..." value="{{ search_query }}">
+<!-- Input de búsqueda: se aplica al pulsar Intro o salir del campo -->
+<input type="search" enterkeyhint="search" name="search" class="auto-filter" placeholder="Buscar..." value="{{ search_query }}">
 
 <!-- Select con recarga inmediata -->
 <select name="category" class="auto-filter">

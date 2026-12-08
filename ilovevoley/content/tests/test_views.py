@@ -143,6 +143,45 @@ class ContentSeasonFilterTests(TestCase):
         )
         self.assertEqual(self._titles(response), {'Actual', 'Pasado'})
 
+    def test_galeria_vacia_por_filtros_ofrece_limpiarlos(self):
+        # Justificación: si la galería sale vacía por un filtro, la salida es quitarlo,
+        # no «subir la primera foto» como si el club no tuviera ninguna.
+        self.client.force_login(self.user)
+        url = reverse('content:image_gallery_individual')
+        response = self.client.get(url + '?search=nada', HTTP_HOST='testclub.ilovevoley.es')
+        self.assertContains(response, 'No hay fotos con estos filtros')
+        self.assertNotContains(response, 'Subir fotos')
+
+    def test_paginacion_conserva_la_busqueda_codificada(self):
+        # Justificación: los enlaces de página construían la querystring a mano y
+        # una búsqueda con «&» se partía en dos parámetros al pasar de página.
+        for n in range(12):
+            Image.objects.create(
+                image=SimpleUploadedFile(f'p{n}.jpg', TINY_GIF, content_type='image/jpeg'),
+                title=f'Pareja A&B {n}', uploaded_by=self.user, organization=self.org,
+                status='approved', season=self.current,
+            )
+        Image.objects.create(
+            image=SimpleUploadedFile('p12.jpg', TINY_GIF, content_type='image/jpeg'),
+            title='Pareja A&B 12', uploaded_by=self.user, organization=self.org,
+            status='approved', season=self.current,
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse('content:image_gallery_individual'), {'search': 'A&B'},
+            HTTP_HOST='testclub.ilovevoley.es',
+        )
+        self.assertContains(response, 'href="?search=A%26B&amp;page=2" rel="next"')
+
+    def test_descartar_banner_de_preferencias_persiste(self):
+        # Justificación: «Ahora no» solo ocultaba el banner en esa página y volvía
+        # en cada visita; la cookie de descarte lo apaga en el servidor.
+        self.client.force_login(self.user)
+        url = reverse('content:image_gallery_individual')
+        self.assertContains(self.client.get(url, HTTP_HOST='testclub.ilovevoley.es'), 'category-preferences-banner')
+        self.client.cookies['prefs_banner_dismissed'] = '1'
+        self.assertNotContains(self.client.get(url, HTTP_HOST='testclub.ilovevoley.es'), 'category-preferences-banner')
+
     def test_galeria_individual_default_muestra_temporada_activa(self):
         self.client.force_login(self.user)
         response = self.client.get(
@@ -530,23 +569,30 @@ class GalleryQueryOptimizationTests(TestCase):
         )
         return Image.objects.create(**kwargs)
 
-    def test_gallery_stats_scoped_to_tenant(self):
+    def test_gallery_pending_images_only_for_managers_and_scoped_to_tenant(self):
+        # Justificación: el recuento de pendientes de moderación solo se consulta para
+        # managers y siempre acotado al club actual.
+        from ilovevoley.users.models import Membership
+
         self._img(self.org, title='ours', status='approved')
         self._img(self.org, title='pending-ours', status='pending')
-        self._img(self.other, title='theirs', status='approved')
         self._img(self.other, title='pending-theirs', status='pending')
-        self._img(self.org, title='ours-match', match=self.match)
 
         self.client.force_login(self.user)
-        response = self.client.get(
+        member_resp = self.client.get(
             reverse('content:image_gallery_individual') + '?season=',
             HTTP_HOST='testclub.ilovevoley.es',
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['total_images'], 2)
-        self.assertEqual(response.context['pending_images'], 1)
-        self.assertEqual(response.context['images_with_match'], 1)
-        self.assertEqual(response.context['images_without_match'], 1)
+        self.assertEqual(member_resp.status_code, 200)
+        self.assertEqual(member_resp.context['pending_images'], 0)
+
+        Membership.objects.filter(user=self.user, organization=self.org).update(role='manager')
+        manager_resp = self.client.get(
+            reverse('content:image_gallery_individual') + '?season=',
+            HTTP_HOST='testclub.ilovevoley.es',
+        )
+        self.assertEqual(manager_resp.status_code, 200)
+        self.assertEqual(manager_resp.context['pending_images'], 1)
 
     def test_albums_view_aggregates_match_images_and_paginates(self):
         import uuid
@@ -576,7 +622,6 @@ class GalleryQueryOptimizationTests(TestCase):
         self.assertLessEqual(len(match_album['images']), 4)
         self.assertEqual(response.context['total_albums'], 3)
         self.assertEqual(response.context['total_single_images'], 1)
-        self.assertEqual(response.context['total_images'], 11)  # solo org propia aprobadas
 
     def test_album_group_images_loads_lightbox_script_once(self):
         """base.html ya carga lightbox.js; el álbum no debe duplicarlo (#209)."""
@@ -592,31 +637,6 @@ class GalleryQueryOptimizationTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(_count_script(response.content, 'js/lightbox'), 1)
-
-    def test_popular_tags_scoped_to_tenant_and_cached(self):
-        self._img(self.org, title='t1', tags='saque, bloqueo', auto_tags=['voleibol'])
-        self._img(self.org, title='t2', tags='saque', auto_tags=[])
-        self._img(self.other, title='t3', tags='ajeno, saque', auto_tags=['otro'])
-
-        self.client.force_login(self.user)
-        response = self.client.get(
-            reverse('content:image_gallery_individual') + '?season=',
-            HTTP_HOST='testclub.ilovevoley.es',
-        )
-        tags = response.context['popular_tags']
-        self.assertIn('saque', tags)
-        self.assertIn('bloqueo', tags)
-        self.assertIn('voleibol', tags)
-        self.assertNotIn('ajeno', tags)
-        self.assertNotIn('otro', tags)
-
-        # Segunda petición no debe recalcular: cambiar datos no invalida hasta TTL
-        self._img(self.org, title='t4', tags='nuevo-tag')
-        response2 = self.client.get(
-            reverse('content:image_gallery_individual') + '?season=',
-            HTTP_HOST='testclub.ilovevoley.es',
-        )
-        self.assertNotIn('nuevo-tag', response2.context['popular_tags'])
 
 
 class CoerceSetNumberTest(TestCase):

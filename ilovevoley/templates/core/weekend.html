@@ -1,103 +1,137 @@
 {% extends 'base.html' %}
 {% load static i18n icons %}
 
-{% block title %}{% trans "Este finde" %} - I Love Voley{% endblock %}
+{% block title %}{% trans "Este finde" %} · {% if tenant %}{{ tenant.name }}{% else %}I Love Voley{% endif %}{% endblock %}
 
 {% block content %}
-<div class="space-y-8">
+<div class="mx-auto max-w-2xl space-y-8">
     <header class="flex items-start justify-between gap-4">
         <div>
             <h1 class="font-display text-3xl font-bold tracking-tight text-ink">{% trans "Este finde" %}</h1>
-            <p class="mt-1 text-sm text-muted">
-                {% if variant == 'live' %}{% trans "Este fin de semana en juego" %}
-                {% elif variant == 'summary' %}{% trans "Resumen del fin de semana" %}
-                {% else %}{% trans "Lo que viene este fin de semana" %}{% endif %}
+            {# Solo cuando dice algo que el título no dice: en la previa normal sobra. #}
+            {% if variant == 'offseason' %}<p class="mt-1 text-sm text-muted">{% trans "Fuera de temporada" %}</p>
+            {% elif window_expanded and not results %}<p class="mt-1 text-sm text-muted">{% trans "Sin partidos este finde" %}</p>
+            {% elif variant == 'summary' %}<p class="mt-1 text-sm text-muted">{% trans "Resumen del fin de semana" %}</p>{% endif %}
+            {# El py-3.5 de los enlaces da 44 px de objetivo sin abrir hueco en la línea. #}
+            <p class="mt-2 text-xs text-muted">
+            {% if club_wide %}
+            {% trans "Estás viendo los partidos de todo el club." %}
+            <a href="{% url 'profile' %}?tab=avisos" class="py-3.5 font-semibold text-brand-text underline underline-offset-2">{% trans "Sigue a tu equipo para verlo primero" %}</a>
+            {% else %}
+            {% trans "Según los equipos y categorías que sigues." %}
+            <a href="{% url 'profile' %}?tab=avisos" class="py-3.5 font-semibold text-brand-text underline underline-offset-2">{% trans "Elegir equipos" %}</a>
+            {% endif %}
             </p>
         </div>
         <a href="{% url 'competitions:calendar_view' %}"
-           class="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-text hover:underline">
+           class="shrink-0 -mr-2 inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-semibold text-brand-text hover:underline">
             {% icon 'calendar' 'w-4 h-4' %}{% trans "Calendario" %}
         </a>
     </header>
 
+    {% if variant == 'offseason' and has_content %}
+    {% include 'core/_weekend_offseason.html' %}
+    {% else %}
     {% if not has_content %}
     <section class="bg-surface rounded-3xl border border-line p-6 text-center">
+        {% if club_wide %}
+        <p class="text-ink font-semibold">{% trans "Este finde el club no juega." %}</p>
+        <p class="mt-1 text-sm text-muted">{% trans "Sigue a tu equipo y aquí verás sus partidos, resultados y fotos." %}</p>
+        <div class="mt-4 flex flex-wrap justify-center gap-3">
+            <a href="{% url 'profile' %}?tab=avisos" class="inline-flex min-h-[44px] items-center rounded-full bg-csj-purple-dark px-5 text-sm font-semibold text-white">{% trans "Sigue a tu equipo" %}</a>
+            <a href="{% url 'competitions:calendar_view' %}" class="inline-flex min-h-[44px] items-center rounded-full bg-tint px-5 text-sm font-semibold text-brand-text">{% trans "Ver calendario" %}</a>
+        </div>
+        {% else %}
         <p class="text-ink font-semibold">{% trans "Este finde no hay partidos ni fotos de los tuyos." %}</p>
         <p class="mt-1 text-sm text-muted">{% trans "Mira el calendario o la galería del club." %}</p>
         <div class="mt-4 flex flex-wrap justify-center gap-3">
-            <a href="{% url 'competitions:calendar_view' %}" class="inline-flex items-center rounded-full bg-csj-purple-dark px-4 py-2 text-sm font-semibold text-white">{% trans "Ver calendario" %}</a>
-            <a href="{% url 'content:image_gallery' %}" class="inline-flex items-center rounded-full bg-tint px-4 py-2 text-sm font-semibold text-brand-text">{% trans "Ver galería" %}</a>
+            <a href="{% url 'competitions:calendar_view' %}" class="inline-flex min-h-[44px] items-center rounded-full bg-csj-purple-dark px-5 text-sm font-semibold text-white">{% trans "Ver calendario" %}</a>
+            <a href="{% url 'content:image_gallery' %}" class="inline-flex min-h-[44px] items-center rounded-full bg-tint px-5 text-sm font-semibold text-brand-text">{% trans "Ver galería" %}</a>
         </div>
+        {% endif %}
     </section>
     {% endif %}
+
+    {% if results and variant == 'summary' %}{% include 'core/_weekend_results.html' %}{% endif %}
 
     {% if upcoming %}
     <section aria-labelledby="weekend-upcoming">
-        <h2 id="weekend-upcoming" class="font-display text-xl font-bold tracking-tight text-ink mb-3">{% trans "Próximos partidos" %}</h2>
+        {# En la previa normal es la única sección arriba y repetiría el título: queda para lectores de pantalla. #}
+        <h2 id="weekend-upcoming" class="{% if variant == 'summary' or window_expanded or results %}font-display text-xl font-bold tracking-tight text-ink mb-3{% else %}sr-only{% endif %}">
+            {% if window_expanded %}{% trans "Próximos 7 días" %}
+            {% elif variant == 'summary' %}{% trans "El próximo finde" %}
+            {% else %}{% trans "Próximos partidos" %}{% endif %}
+        </h2>
         <div class="space-y-3">
             {% for match in upcoming %}
-            <a href="{% url 'competitions:match_detail' match.id %}"
-               class="block bg-surface rounded-2xl border border-line p-4 shadow-sm hover:border-brand-text transition-colors">
-                <div class="flex items-center justify-between gap-2 text-xs text-muted">
-                    <span class="font-medium">
-                        {{ match.match_date|date:"D d/m" }}
-                        {% if match.match_date|date:"H:i" == "00:00" %}
-                        <span class="text-orange-600 dark:text-orange-400">{% trans "Sin horario confirmado" %}</span>
-                        {% else %}{{ match.match_date|date:"H:i" }}{% endif %}
-                    </span>
-                    {% if match.round_number %}<span>J{{ match.round_number }}</span>{% endif %}
-                </div>
-                <p class="mt-2 font-semibold text-ink break-words">{{ match.home_team_display }} <span class="text-muted font-normal">vs</span> {{ match.away_team_display }}</p>
-                <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    {% for category in match.league.categories.all %}
-                    <span class="bg-tint px-2 py-1 rounded">{{ category.name }}</span>
-                    {% endfor %}
-                    {% if match.venue or match.city %}
-                    <span class="inline-flex items-center gap-1">{% icon 'map-pin' 'w-3.5 h-3.5' %}{{ match.venue|default:"" }}{% if match.venue and match.city %} - {% endif %}{{ match.city|default:"" }}</span>
-                    {% endif %}
-                </div>
-            </a>
+            <div class="bg-surface rounded-2xl border border-line overflow-hidden hover:border-brand-text transition-colors">
+                <a href="{% url 'competitions:match_detail' match.id %}" class="block rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+                    <div class="flex items-start justify-between gap-3">
+                        {% if match.live_state %}
+                        <p class="font-display text-2xl font-bold leading-tight tabular-nums text-ink">
+                            <span class="sr-only">{% trans "Marcador:" %}</span>{{ match.live_state.home_points }}<span class="px-0.5 text-muted">-</span>{{ match.live_state.away_points }}
+                            <span class="block text-sm font-sans font-semibold text-muted">{% blocktrans with home=match.live_state.home_sets away=match.live_state.away_sets %}Sets {{ home }}-{{ away }}{% endblocktrans %}</span>
+                        </p>
+                        {% else %}
+                        <p class="font-display text-2xl font-bold leading-tight tabular-nums text-ink">
+                            <span class="text-base font-semibold text-muted">{% with day=match.match_date|date:"Y-m-d" %}{% if day == today %}{% trans "Hoy" %}{% elif day == tomorrow %}{% trans "Mañana" %}{% else %}{{ match.match_date|date:"D j/n" }}{% endif %}{% endwith %}</span>
+                            {% if match.match_date|date:"H:i" == "00:00" %}
+                            <span class="block text-sm font-sans font-semibold text-yellow-800 dark:text-yellow-300">{% trans "Sin horario confirmado" %}</span>
+                            {% else %}{{ match.match_date|date:"H:i" }}{% endif %}
+                        </p>
+                        {% endif %}
+                        {% if match.status == 'in_progress' or match.live_state %}
+                        <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800 dark:bg-red-900/40 dark:text-red-200">
+                            <span class="h-1.5 w-1.5 rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true"></span>{% trans "En juego" %}
+                        </span>
+                        {% elif match.round_number %}<span class="shrink-0 pt-1 text-xs text-muted">{% blocktrans with round=match.round_number %}Jornada {{ round }}{% endblocktrans %}</span>{% endif %}
+                    </div>
+                    <div class="mt-2">{% include 'core/_weekend_teams.html' %}</div>
+                    {% include 'core/_weekend_meta.html' %}
+                </a>
+                {% if match.venue or match.city %}
+                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ match.venue|default:''|urlencode }}%20{{ match.city|default:''|urlencode }}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="-mt-4 flex min-h-[44px] items-center gap-1.5 rounded-b-2xl px-4 pb-1 text-xs text-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+                    {% icon 'map-pin' 'w-3.5 h-3.5' %}<span class="underline underline-offset-2">{{ match.venue|default:"" }}{% if match.venue and match.city %} - {% endif %}{{ match.city|default:"" }}</span>
+                    <span class="sr-only">{% trans "(abre el mapa)" %}</span>
+                </a>
+                {% else %}
+                <p class="-mt-4 flex min-h-[44px] items-center gap-1.5 px-4 pb-1 text-xs text-muted">{% icon 'map-pin' 'w-3.5 h-3.5' %}{% trans "Pabellón por confirmar" %}</p>
+                {% endif %}
+                {% if match.our_side and match.is_live %}
+                <a href="{{ match.stream_url }}" target="_blank" rel="noopener noreferrer"
+                   class="flex min-h-[44px] items-center justify-center gap-2 bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 touch-manipulation">
+                    <span class="h-2 w-2 rounded-full bg-white" aria-hidden="true"></span>{% trans "En directo · Ver" %}
+                </a>
+                {% endif %}
+            </div>
             {% endfor %}
         </div>
     </section>
     {% endif %}
 
-    {% if results %}
-    <section aria-labelledby="weekend-results">
-        <h2 id="weekend-results" class="font-display text-xl font-bold tracking-tight text-ink mb-3">{% trans "Resultados del finde" %}</h2>
-        <div class="space-y-3">
-            {% for match in results %}
-            <a href="{% url 'competitions:match_detail' match.id %}"
-               class="block bg-surface rounded-2xl border border-line p-4 shadow-sm hover:border-brand-text transition-colors">
-                <div class="flex items-center justify-between gap-2 text-xs text-muted">
-                    <span class="font-medium">{{ match.match_date|date:"D d/m" }}</span>
-                    {% if match.round_number %}<span>J{{ match.round_number }}</span>{% endif %}
-                </div>
-                <p class="mt-2 font-semibold text-ink break-words">{{ match.home_team_display }} <span class="text-muted font-normal">vs</span> {{ match.away_team_display }}</p>
-                <p class="mt-1 text-sm font-bold text-brand-text">{{ match.result_display }}</p>
-            </a>
-            {% endfor %}
-        </div>
-        <div class="mt-3 text-center">
-            <a href="{% url 'competitions:results_view' %}" class="text-sm font-semibold text-brand-text hover:underline">{% trans "Ver todos los resultados" %}</a>
-        </div>
-    </section>
-    {% endif %}
+    {% if results and variant != 'summary' %}{% include 'core/_weekend_results.html' %}{% endif %}
 
     {% if photos %}
     <section aria-labelledby="weekend-photos">
         <h2 id="weekend-photos" class="font-display text-xl font-bold tracking-tight text-ink mb-3">{% trans "Fotos" %}</h2>
         <div class="grid grid-cols-3 gap-2">
             {% for photo in photos %}
-            <a href="{% url 'content:image_detail' photo.id %}" class="block aspect-square overflow-hidden rounded-xl">
-                {% include 'content/_thumbnail.html' with image=photo css_class="w-full h-full object-cover" sizes="(min-width: 768px) 25vw, 33vw" %}
+            <a href="{% url 'content:image_detail' photo.id %}" class="block aspect-square overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+               aria-label="{% blocktrans with n=forloop.counter total=photos|length %}Foto {{ n }} de {{ total }}{% endblocktrans %}">
+                {% include 'content/_thumbnail.html' with image=photo decorative=True css_class="w-full h-full object-cover" sizes="(min-width: 768px) 25vw, 33vw" %}
             </a>
             {% endfor %}
         </div>
         <div class="mt-3 text-center">
-            <a href="{% url 'content:image_gallery' %}" class="text-sm font-semibold text-brand-text hover:underline">{% trans "Ver galería completa" %}</a>
+            <a href="{% url 'content:image_gallery' %}" class="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-brand-text hover:underline">{% trans "Ver galería completa" %}</a>
         </div>
     </section>
     {% endif %}
+    {% endif %}
 </div>
 {% endblock %}
+
+{# La galería del lateral repetía las fotos de la propia página: la portada va a una columna. #}
+{% block sidebar %}{% endblock %}

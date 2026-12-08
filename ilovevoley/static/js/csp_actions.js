@@ -74,6 +74,12 @@
             if (target) {
                 target.classList.add("hidden");
             }
+            // data-dismiss-cookie="nombre": el descarte dura 30 días en este dispositivo
+            // y la plantilla lo lee en el servidor, sin parpadeo al cargar.
+            var cookie = el.getAttribute("data-dismiss-cookie");
+            if (cookie) {
+                document.cookie = cookie + "=1; max-age=2592000; path=/; SameSite=Lax";
+            }
             return;
         }
 

@@ -1,0 +1,8 @@
+{% load i18n %}{# Lado y categorías del partido: es lo que dice de quién es cuando juegan varios equipos del club. #}
+<div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+    {% if match.our_side == 'home' %}<span class="font-semibold text-ink">{% trans "En casa" %}</span>
+    {% elif match.our_side == 'away' %}<span class="font-semibold text-ink">{% trans "Fuera" %}</span>{% endif %}
+    {% for category in match.league.categories.all %}
+    <span class="rounded-full bg-tint px-2.5 py-0.5 font-medium text-brand-text">{{ category.name }}</span>
+    {% endfor %}
+</div>
