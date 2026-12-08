@@ -34,7 +34,7 @@ x-celery-base: &celery-base
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     labels:
       - com.centurylinklabs.watchtower.enable=true
       - com.centurylinklabs.watchtower.monitor-only=true
