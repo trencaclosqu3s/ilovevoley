@@ -190,7 +190,8 @@
     <script nonce="{{ csp_nonce }}">
             // Script inline para evitar flash de contenido
             (function () {
-                const theme = localStorage.getItem('theme') || 'light';
+                // Sin elección guardada, manda la preferencia del sistema.
+                const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
                 if (theme === 'dark') {
                     document.documentElement.classList.add('dark');
                 }

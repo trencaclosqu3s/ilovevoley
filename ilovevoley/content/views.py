@@ -568,6 +568,7 @@ def image_gallery(request):
         'has_preferences': request.user.has_preferred_categories(request.tenant),
         'view_mode': 'individual',
         'tagged_person': tagged_person,
+        'active_season': season_filter,
         **gallery_paging_context(request, page_obj),
     }
 
@@ -673,6 +674,7 @@ def image_gallery_albums(request):
         'show_all': show_all,
         'has_preferences': request.user.has_preferred_categories(request.tenant),
         'view_mode': 'albums',
+        'active_season': season_filter,
         **gallery_paging_context(request, page_obj),
     }
 

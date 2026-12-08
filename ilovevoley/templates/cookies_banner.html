@@ -1,31 +1,18 @@
 {% load i18n %}<!-- Banner de Cookies -->
 <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 bg-surface border-t border-line z-50 transform translate-y-full transition-transform duration-300 ease-in-out hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div class="lg:flex lg:items-center lg:justify-between">
-            <div class="lg:flex-1">
-                <div class="flex items-start space-x-3">
-                    <div class="flex-shrink-0">
-                        <svg class="w-7 h-7 text-brand-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 109 9 4 4 0 01-4-4 4 4 0 01-5-5zM9 11h.01M14 15h.01M8 15h.01"/></svg>
-                    </div>
-                    <div class="text-sm text-ink">
-                        <p class="font-medium mb-1">{% trans "Esta web utiliza cookies" %}</p>
-                        <p class="text-muted">
-                            {% url 'core:privacy_policy' as privacy_url %}
-                            {% blocktrans trimmed with privacy_url=privacy_url %}Utilizamos cookies de sesión necesarias para el funcionamiento del sitio y cookies de Google OAuth para la autenticación. 
-                            Al continuar navegando, aceptas su uso.
-                            <a href="{{ privacy_url }}" class="text-brand-text hover:opacity-80 underline font-medium">Más información</a>{% endblocktrans %}
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-4 lg:mt-0 lg:ml-6 flex space-x-3">
-                <button id="cookie-accept" class="bg-csj-purple-dark hover:opacity-90 text-white px-4 py-2 rounded-full font-semibold transition text-sm touch-manipulation">
-                    {% trans "Aceptar" %}
-                </button>
-                <button id="cookie-reject" class="bg-tint hover:opacity-80 text-ink px-4 py-2 rounded-full font-semibold transition text-sm touch-manipulation">
-                    {% trans "Rechazar" %}
-                </button>
-            </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-muted">
+            {% url 'core:privacy_policy' as privacy_url %}
+            {% blocktrans trimmed with privacy_url=privacy_url %}Solo usamos cookies necesarias: la de sesión y la de Google para iniciar sesión.
+            <a href="{{ privacy_url }}" class="py-3.5 text-brand-text hover:opacity-80 underline font-medium">Más información</a>{% endblocktrans %}
+        </p>
+        <div class="flex shrink-0 gap-2">
+            <button type="button" id="cookie-accept" class="inline-flex min-h-[44px] items-center bg-csj-purple-dark hover:opacity-90 text-white px-5 rounded-full font-semibold transition text-sm touch-manipulation">
+                {% trans "Aceptar" %}
+            </button>
+            <button type="button" id="cookie-reject" class="inline-flex min-h-[44px] items-center bg-tint hover:opacity-80 text-ink px-5 rounded-full font-semibold transition text-sm touch-manipulation">
+                {% trans "Rechazar" %}
+            </button>
         </div>
     </div>
 </div>

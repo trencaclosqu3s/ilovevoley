@@ -4,7 +4,7 @@
     
     // Obtener tema actual
     function getTheme() {
-        return localStorage.getItem('theme') || 'light';
+        return localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     }
     
     // Establecer tema
