@@ -188,7 +188,8 @@ document.addEventListener('DOMContentLoaded', function() {
         <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <!-- Búsqueda -->
             <div>
-                <input type="text" 
+                <input type="search"
+                       enterkeyhint="search"
                        name="search" 
                        value="{{ search }}"
                        placeholder="{% trans 'Buscar por nombre o email...' %}"

@@ -20,8 +20,9 @@ from ilovevoley.competitions.services.weekend import (
 )
 from ilovevoley.content.models import Image
 from ilovevoley.core.models import Category, Organization, Season
-from ilovevoley.rosters.models import Person, SeasonWrapped
+from ilovevoley.rosters.models import Person, PlayerRole, SeasonWrapped
 from ilovevoley.teams.models import Club, Team
+from ilovevoley.teams.tests.helpers import identity_of
 from ilovevoley.users.models import CategoryPreference, Membership
 
 
@@ -412,7 +413,14 @@ class WeekendServicesDataTests(TestCase):
 
     def test_weekend_entry_returns_none_without_follow_preferences(self):
         # Justificación: Protege el contrato ligero para la UI de navegación:
-        # si el usuario no tiene preferencias en el club, weekend_entry debe ser None.
+        # sin preferencias en el club, weekend_entry debe seguir siendo None incluso
+        # tras visitar /finde/ (que llama a weekend_overview con partidos del club).
+        self._match(
+            self.team_senior_a, self.team_external, self.league_senior,
+            self.now_friday + timedelta(days=1),
+        )
+        weekend_overview(self.user, self.org, now=self.now_friday)
+
         entry = weekend_entry(self.user, self.org, now=self.now_friday)
         self.assertIsNone(entry)
 
@@ -512,19 +520,61 @@ class WeekendOffseasonTests(TestCase):
             [(self.team_senior_a, 2, 0)],
         )
 
+    def test_season_balance_counts_both_teams_in_derby_when_both_count(self):
+        # Justificación: en un derbi entre dos equipos que cuentan para el usuario
+        # (sigue ambos o ve por categoría/club), el visitante no puede perder el partido
+        # de su balance anual.
+        pref = CategoryPreference.objects.get(user=self.user, organization=self.org)
+        pref.teams.set([self.team_senior_a, self.team_senior_b])
+        self._finished(self.team_senior_b, self.team_senior_a, datetime(2026, 10, 3, 18, 0, tzinfo=self.tz), 1, 3)
+
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+
+        self.assertEqual(
+            {(row['team'], row['wins'], row['losses']) for row in offseason['season_rows']},
+            {(self.team_senior_a, 1, 0), (self.team_senior_b, 0, 1)},
+        )
+
+    def test_season_balance_does_not_duplicate_multi_category_league(self):
+        # Justificación: si el usuario sigue varias categorías que coinciden en una
+        # misma liga M2M, los partidos no pueden multiplicarse en el balance anual.
+        pref = CategoryPreference.objects.get(user=self.user, organization=self.org)
+        pref.teams.clear()
+        pref.categories.set([self.senior, self.cadete])
+        self.league_senior.categories.add(self.cadete)
+        self._finished(self.team_senior_a, self.team_external, datetime(2026, 10, 10, 18, 0, tzinfo=self.tz), 3, 0)
+
+        offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']
+
+        self.assertEqual(
+            [(row['team'], row['wins'], row['losses']) for row in offseason['season_rows']],
+            [(self.team_senior_a, 1, 0)],
+        )
+
     def test_wrappeds_only_from_linked_people_in_that_season(self):
-        # Justificación: privacidad de menores; la portada solo enlaza el Wrapped de
-        # tu ficha y la de tus hijos/as, y el de la temporada que se resume.
+        # Justificación: privacidad de menores y aislamiento multi-club; la portada
+        # solo enlaza el Wrapped de tu ficha y la de tus hijos/as con rol en este club
+        # esa temporada (evita mostrar Wrappeds de otros clubes y cromos 404).
         self._finished(self.team_senior_a, self.team_external, datetime(2026, 10, 10, 18, 0, tzinfo=self.tz), 3, 0)
         own = Person.objects.create(first_name='Yo', last_name='Test', birth_year=1985, user=self.user)
         child = Person.objects.create(first_name='Hija', last_name='Test', birth_year=2014)
-        self.user.children.add(child)
+        other_club_child = Person.objects.create(first_name='HijoOtroClub', last_name='Test', birth_year=2012)
+        self.user.children.add(child, other_club_child)
         stranger = Person.objects.create(first_name='Otra', last_name='Test', birth_year=2014)
+
+        our_identity = identity_of(self.team_senior_a)
+        other_identity = identity_of(self.team_external)
+        PlayerRole.objects.create(person=own, identity=our_identity, season=self.season, jersey_number=1)
+        PlayerRole.objects.create(person=child, identity=our_identity, season=self.season, jersey_number=2)
+        PlayerRole.objects.create(person=stranger, identity=our_identity, season=self.season, jersey_number=3)
+        PlayerRole.objects.create(person=other_club_child, identity=other_identity, season=self.season, jersey_number=4)
+
         expected = {
             SeasonWrapped.objects.create(person=own, season=self.season),
             SeasonWrapped.objects.create(person=child, season=self.season),
         }
         SeasonWrapped.objects.create(person=stranger, season=self.season)
+        SeasonWrapped.objects.create(person=other_club_child, season=self.season)
         SeasonWrapped.objects.create(person=child, season=Season.objects.resolve('2025-2026'))
 
         offseason = weekend_overview(self.user, self.org, now=self.monday)['offseason']

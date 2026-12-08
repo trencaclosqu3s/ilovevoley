@@ -569,23 +569,30 @@ class GalleryQueryOptimizationTests(TestCase):
         )
         return Image.objects.create(**kwargs)
 
-    def test_gallery_stats_scoped_to_tenant(self):
+    def test_gallery_pending_images_only_for_managers_and_scoped_to_tenant(self):
+        # Justificación: el recuento de pendientes de moderación solo se consulta para
+        # managers y siempre acotado al club actual.
+        from ilovevoley.users.models import Membership
+
         self._img(self.org, title='ours', status='approved')
         self._img(self.org, title='pending-ours', status='pending')
-        self._img(self.other, title='theirs', status='approved')
         self._img(self.other, title='pending-theirs', status='pending')
-        self._img(self.org, title='ours-match', match=self.match)
 
         self.client.force_login(self.user)
-        response = self.client.get(
+        member_resp = self.client.get(
             reverse('content:image_gallery_individual') + '?season=',
             HTTP_HOST='testclub.ilovevoley.es',
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['total_images'], 2)
-        self.assertEqual(response.context['pending_images'], 1)
-        self.assertEqual(response.context['images_with_match'], 1)
-        self.assertEqual(response.context['images_without_match'], 1)
+        self.assertEqual(member_resp.status_code, 200)
+        self.assertEqual(member_resp.context['pending_images'], 0)
+
+        Membership.objects.filter(user=self.user, organization=self.org).update(role='manager')
+        manager_resp = self.client.get(
+            reverse('content:image_gallery_individual') + '?season=',
+            HTTP_HOST='testclub.ilovevoley.es',
+        )
+        self.assertEqual(manager_resp.status_code, 200)
+        self.assertEqual(manager_resp.context['pending_images'], 1)
 
     def test_albums_view_aggregates_match_images_and_paginates(self):
         import uuid
@@ -615,7 +622,6 @@ class GalleryQueryOptimizationTests(TestCase):
         self.assertLessEqual(len(match_album['images']), 4)
         self.assertEqual(response.context['total_albums'], 3)
         self.assertEqual(response.context['total_single_images'], 1)
-        self.assertEqual(response.context['total_images'], 11)  # solo org propia aprobadas
 
     def test_album_group_images_loads_lightbox_script_once(self):
         """base.html ya carga lightbox.js; el álbum no debe duplicarlo (#209)."""
@@ -631,31 +637,6 @@ class GalleryQueryOptimizationTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(_count_script(response.content, 'js/lightbox'), 1)
-
-    def test_popular_tags_scoped_to_tenant_and_cached(self):
-        self._img(self.org, title='t1', tags='saque, bloqueo', auto_tags=['voleibol'])
-        self._img(self.org, title='t2', tags='saque', auto_tags=[])
-        self._img(self.other, title='t3', tags='ajeno, saque', auto_tags=['otro'])
-
-        self.client.force_login(self.user)
-        response = self.client.get(
-            reverse('content:image_gallery_individual') + '?season=',
-            HTTP_HOST='testclub.ilovevoley.es',
-        )
-        tags = response.context['popular_tags']
-        self.assertIn('saque', tags)
-        self.assertIn('bloqueo', tags)
-        self.assertIn('voleibol', tags)
-        self.assertNotIn('ajeno', tags)
-        self.assertNotIn('otro', tags)
-
-        # Segunda petición no debe recalcular: cambiar datos no invalida hasta TTL
-        self._img(self.org, title='t4', tags='nuevo-tag')
-        response2 = self.client.get(
-            reverse('content:image_gallery_individual') + '?season=',
-            HTTP_HOST='testclub.ilovevoley.es',
-        )
-        self.assertNotIn('nuevo-tag', response2.context['popular_tags'])
 
 
 class CoerceSetNumberTest(TestCase):

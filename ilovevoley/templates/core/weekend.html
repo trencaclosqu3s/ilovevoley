@@ -10,7 +10,7 @@
             <h1 class="font-display text-3xl font-bold tracking-tight text-ink">{% trans "Este finde" %}</h1>
             {# Solo cuando dice algo que el título no dice: en la previa normal sobra. #}
             {% if variant == 'offseason' %}<p class="mt-1 text-sm text-muted">{% trans "Fuera de temporada" %}</p>
-            {% elif window_expanded and variant != 'summary' %}<p class="mt-1 text-sm text-muted">{% trans "Sin partidos este finde" %}</p>
+            {% elif window_expanded and not results %}<p class="mt-1 text-sm text-muted">{% trans "Sin partidos este finde" %}</p>
             {% elif variant == 'summary' %}<p class="mt-1 text-sm text-muted">{% trans "Resumen del fin de semana" %}</p>{% endif %}
             {# El py-3.5 de los enlaces da 44 px de objetivo sin abrir hueco en la línea. #}
             <p class="mt-2 text-xs text-muted">

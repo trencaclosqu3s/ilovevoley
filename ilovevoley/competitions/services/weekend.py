@@ -313,14 +313,18 @@ def _entry_cache_key(user, organization, now: datetime) -> str:
 def _prime_entry_cache(user, organization, payload: dict[str, Any], now: datetime) -> None:
     """Deja cacheado el resumen ligero para que la navegación no lo recalcule.
 
-    Solo debería llamarse para usuarios con preferencias de seguimiento (la vista de
-    /finde/ ya lo garantiza antes de calcular el overview): sembrar aquí la caché
-    evita pagar dos veces el mismo trabajo en esa página.
+    Si el usuario no tiene preferencias en el club, cachea ``None`` (igual que
+    ``weekend_entry``) para que visitar ``/finde/`` en modo club entero no active la
+    pestaña ni el card del sidebar fuera de ella.
     """
     if organization is None or user is None or not getattr(user, 'is_authenticated', False):
         return
+    cache_key = _entry_cache_key(user, organization, now)
+    if not has_follow_preferences(user, organization):
+        cache.set(cache_key, None, ENTRY_CACHE_TTL)
+        return
     cache.set(
-        _entry_cache_key(user, organization, now),
+        cache_key,
         {
             'has_content': payload['has_content'],
             'variant': payload['variant'],
@@ -330,7 +334,7 @@ def _prime_entry_cache(user, organization, payload: dict[str, Any], now: datetim
     )
 
 
-def _mark_our_side(matches, user, organization) -> None:
+def _mark_our_side(matches, user, organization, *, followed_ids=None) -> None:
     """Anota en cada partido qué lado es «de los tuyos» y, si terminó, si se ganó.
 
     ``our_side`` es 'home', 'away' o None: primero un equipo seguido y, si no, un
@@ -338,8 +342,9 @@ def _mark_our_side(matches, user, organization) -> None:
     (``club_team_names``, datos históricos sin club) quedan sin lado y sin marca.
     ``outcome`` es 'win', 'loss' o None (sin marcador o sin lado propio).
     """
-    teams, _categories = _follow_targets(user, organization)
-    followed_ids = set(teams.values_list('pk', flat=True))
+    if followed_ids is None:
+        teams, _categories = _follow_targets(user, organization)
+        followed_ids = set(teams.values_list('pk', flat=True))
     club_id = organization.club_id
 
     def followed(team):
@@ -391,7 +396,7 @@ def _offseason_overview(user, organization, now: datetime) -> dict[str, Any]:
       con sus Wrapped de esa temporada, uno por modalidad.
     - ``last_match`` y ``last_match_photos``: fotos aprobadas del último partido jugado.
     """
-    from ilovevoley.rosters.models import Person, SeasonWrapped
+    from ilovevoley.rosters.models import Person, PlayerRole, SeasonWrapped
 
     follow_q = following_match_filter(user, organization)
     next_match = Match.objects.filter(
@@ -400,35 +405,60 @@ def _offseason_overview(user, organization, now: datetime) -> dict[str, Any]:
         'league__categories'
     ).order_by('match_date').first()
 
-    finished = Match.objects.filter(follow_q, status='finished', match_date__lte=now)
+    finished = Match.objects.filter(
+        follow_q, status='finished', match_date__lte=now,
+    ).distinct()
     last_match = finished.select_related(
         'home_team', 'away_team', 'league__season'
     ).order_by('-match_date').first()
 
     season = last_match.league.season if last_match and last_match.league_id else None
+    featured = [match for match in (next_match, last_match) if match is not None]
+    followed_ids = None
+    if season is not None or featured:
+        teams, _categories = _follow_targets(user, organization)
+        followed_ids = set(teams.values_list('pk', flat=True))
+
     season_rows = []
     if season is not None:
+        club_id = organization.club_id
+
+        def counts_for_balance(team):
+            if team is None:
+                return False
+            if followed_ids:
+                return team.pk in followed_ids
+            return club_id is not None and team.club_id == club_id
+
         season_matches = list(
             finished.filter(league__season=season).select_related('home_team', 'away_team')
         )
-        _mark_our_side(season_matches, user, organization)
         by_team = {}
         for match in season_matches:
-            if not match.our_side:
-                continue
-            team = match.home_team if match.our_side == 'home' else match.away_team
-            row = by_team.setdefault(team.pk, {'team': team, 'wins': 0, 'losses': 0})
-            if match.outcome == 'win':
-                row['wins'] += 1
-            elif match.outcome == 'loss':
-                row['losses'] += 1
+            sides = (
+                (match.home_team, match.home_score, match.away_score),
+                (match.away_team, match.away_score, match.home_score),
+            )
+            for team, ours, theirs in sides:
+                if not counts_for_balance(team):
+                    continue
+                row = by_team.setdefault(team.pk, {'team': team, 'wins': 0, 'losses': 0})
+                if ours is not None and theirs is not None and ours != theirs:
+                    if ours > theirs:
+                        row['wins'] += 1
+                    else:
+                        row['losses'] += 1
         season_rows = sorted(
             by_team.values(), key=lambda r: (-(r['wins'] + r['losses']), r['team'].name)
         )[:SEASON_SUMMARY_LIMIT]
 
     wrappeds = []
     if season is not None:
-        people = Person.objects.filter(Q(user=user) | Q(parents=user)).distinct()
+        tenant_roles = PlayerRole.objects.for_tenant(organization).filter(season=season)
+        people = Person.objects.filter(
+            Q(user=user) | Q(parents=user),
+            player_roles__in=tenant_roles,
+        ).distinct()
         # Agrupado por persona: el cromo es uno por ficha y el Wrapped uno por modalidad.
         for wrapped in (
             SeasonWrapped.objects.filter(person__in=people, season=season)
@@ -444,10 +474,8 @@ def _offseason_overview(user, organization, now: datetime) -> dict[str, Any]:
             Image.objects.filter(organization=organization, status='approved', match=last_match)
             .order_by('-upload_date')[:PHOTOS_LIMIT]
         )
-    if next_match is not None:
-        _mark_our_side([next_match], user, organization)
-    if last_match is not None:
-        _mark_our_side([last_match], user, organization)
+    if featured:
+        _mark_our_side(featured, user, organization, followed_ids=followed_ids)
 
     return {
         'next_match': next_match,
