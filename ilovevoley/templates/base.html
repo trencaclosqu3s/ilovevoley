@@ -200,6 +200,7 @@
 </head>
 
 <body
+    data-filter-loading="{% trans 'Aplicando filtro…' %}"
     {% if tenant %}data-share-url="{{ tenant_url|default:request.build_absolute_uri }}" data-share-title="{{ tenant.name }}" data-share-text="{% blocktrans with club=tenant.name %}Sigue los partidos y fotos de {{ club }} en I Love Voley{% endblocktrans %}"{% endif %}
     class="bg-page text-ink font-sans min-h-screen flex flex-col {% if user.is_authenticated %}pb-24 md:pb-0{% endif %}">
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>

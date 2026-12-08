@@ -439,6 +439,22 @@ def video_detail(request, video_id):
     })
 
 
+# Parámetros que no son un filtro elegido por el usuario: navegar o ver todo no vacía la galería.
+_NON_FILTER_PARAMS = {'page', 'show_all'}
+
+
+def gallery_paging_context(request, page_obj):
+    """Paginación acotada y si hay filtros activos (decide el texto del estado vacío)."""
+    return {
+        'page_range': page_obj.paginator.get_elided_page_range(
+            page_obj.number, on_each_side=1, on_ends=1,
+        ),
+        'has_active_filters': any(
+            value for key, value in request.GET.items() if key not in _NON_FILTER_PARAMS
+        ),
+    }
+
+
 @tenant_access_required()
 def image_gallery(request):
     """Vista de galería de imágenes con filtros"""
@@ -552,6 +568,7 @@ def image_gallery(request):
         'has_preferences': request.user.has_preferred_categories(request.tenant),
         'view_mode': 'individual',
         'tagged_person': tagged_person,
+        **gallery_paging_context(request, page_obj),
     }
 
     return render(request, 'content/image_gallery.html', context)
@@ -656,6 +673,7 @@ def image_gallery_albums(request):
         'show_all': show_all,
         'has_preferences': request.user.has_preferred_categories(request.tenant),
         'view_mode': 'albums',
+        **gallery_paging_context(request, page_obj),
     }
 
     return render(request, 'content/image_gallery.html', context)

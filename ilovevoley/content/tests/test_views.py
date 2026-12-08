@@ -143,6 +143,45 @@ class ContentSeasonFilterTests(TestCase):
         )
         self.assertEqual(self._titles(response), {'Actual', 'Pasado'})
 
+    def test_galeria_vacia_por_filtros_ofrece_limpiarlos(self):
+        # Justificación: si la galería sale vacía por un filtro, la salida es quitarlo,
+        # no «subir la primera foto» como si el club no tuviera ninguna.
+        self.client.force_login(self.user)
+        url = reverse('content:image_gallery_individual')
+        response = self.client.get(url + '?search=nada', HTTP_HOST='testclub.ilovevoley.es')
+        self.assertContains(response, 'No hay fotos con estos filtros')
+        self.assertNotContains(response, 'Subir fotos')
+
+    def test_paginacion_conserva_la_busqueda_codificada(self):
+        # Justificación: los enlaces de página construían la querystring a mano y
+        # una búsqueda con «&» se partía en dos parámetros al pasar de página.
+        for n in range(12):
+            Image.objects.create(
+                image=SimpleUploadedFile(f'p{n}.jpg', TINY_GIF, content_type='image/jpeg'),
+                title=f'Pareja A&B {n}', uploaded_by=self.user, organization=self.org,
+                status='approved', season=self.current,
+            )
+        Image.objects.create(
+            image=SimpleUploadedFile('p12.jpg', TINY_GIF, content_type='image/jpeg'),
+            title='Pareja A&B 12', uploaded_by=self.user, organization=self.org,
+            status='approved', season=self.current,
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse('content:image_gallery_individual'), {'search': 'A&B'},
+            HTTP_HOST='testclub.ilovevoley.es',
+        )
+        self.assertContains(response, 'href="?search=A%26B&amp;page=2" rel="next"')
+
+    def test_descartar_banner_de_preferencias_persiste(self):
+        # Justificación: «Ahora no» solo ocultaba el banner en esa página y volvía
+        # en cada visita; la cookie de descarte lo apaga en el servidor.
+        self.client.force_login(self.user)
+        url = reverse('content:image_gallery_individual')
+        self.assertContains(self.client.get(url, HTTP_HOST='testclub.ilovevoley.es'), 'category-preferences-banner')
+        self.client.cookies['prefs_banner_dismissed'] = '1'
+        self.assertNotContains(self.client.get(url, HTTP_HOST='testclub.ilovevoley.es'), 'category-preferences-banner')
+
     def test_galeria_individual_default_muestra_temporada_activa(self):
         self.client.force_login(self.user)
         response = self.client.get(
