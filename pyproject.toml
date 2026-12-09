@@ -5,12 +5,12 @@ description = "Plataforma de gestión de vídeos, imágenes, competiciones y pla
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "Django==6.0.9",
-    "django-unfold==0.110.1",
+    "django-unfold==0.111.0",
     "psycopg2-binary==2.9.13",
     "python-decouple==3.8",
     "Pillow==13.0.0",
     "pillow-heif==1.9.0",
-    "django-allauth==65.22.1",
+    "django-allauth==65.23.0",
     "requests==2.34.2",
     # Requerido por allauth para verificar ID tokens de Google OAuth2
     # (evita el extra [socialaccount] que arrastra oauthlib/CVE-2026-49265)
@@ -27,7 +27,7 @@ dependencies = [
     "gunicorn==27.0.1",
     "django-ical==1.10.0",
     "pypdf>=6.21.4",
-    "sentry-sdk==3.0.1",
+    "sentry-sdk==3.0.2",
     "django-ratelimit==4.1.0",
     "pywebpush==2.5.0",
 ]
