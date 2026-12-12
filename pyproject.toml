@@ -15,7 +15,7 @@ dependencies = [
     # Requerido por allauth para verificar ID tokens de Google OAuth2
     # (evita el extra [socialaccount] que arrastra oauthlib/CVE-2026-49265)
     "PyJWT==2.15.1",
-    "cryptography==50.0.2",
+    "cryptography==51.0.1",
     "unidecode==1.4.0",
     "beautifulsoup4==4.15.0",
     "celery[redis]==5.7.0",
