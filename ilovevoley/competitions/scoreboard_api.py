@@ -412,8 +412,10 @@ def api_scoreboard_match_result(request, tenant):
     """Guarda el resultado provisional enviado desde el marcador (#576).
 
     La federación manda (D-07): si el partido ya tiene ``acta_data``, ``acta_html``
-    o ``result_penalized``, responde 409 sin tocar nada. Cuando el scraping
-    federativo llega después y difiere del resultado del marcador (D-08 / RES-04),
+    o ``result_penalized``, responde 409 sin tocar el resultado. El ``summary``
+    (cronología punto a punto, que la federación no tiene) sí se guarda si los
+    parciales del marcador coinciden con los ya guardados; ``summary_saved``
+    lo indica. Cuando el scraping federativo llega después y difiere del resultado del marcador (D-08 / RES-04),
     ``detect_and_record_match_changes`` registra un ``MatchChangeLog`` con
     ``change_type='score'``, pero los hooks de push solo filtran ``datetime``,
     ``venue`` y ``status``, así que el cambio queda registrado y no se reenvía
@@ -439,19 +441,24 @@ def api_scoreboard_match_result(request, tenant):
     # fila: si el scraping escribe el acta entre medias, no se pisa.
     with transaction.atomic():
         match = Match.objects.select_for_update().get(pk=match.pk)
-        if match.acta_data or match.acta_html or match.result_penalized:
-            raise ScoreboardApiError(
-                {'success': False, 'error': 'federation result'}, 409
-            )
-        match.home_score = home
-        match.away_score = away
-        match.set_scores = partials
-        match.status = 'finished'
-        update_fields = ['home_score', 'away_score', 'set_scores', 'status']
-        if has_summary:
-            match.scoreboard_summary = summary
-            update_fields.append('scoreboard_summary')
-        match.save(update_fields=update_fields)
+        federation = bool(match.acta_data or match.acta_html or match.result_penalized)
+        summary_saved = False
+        if federation:
+            # El resultado no se toca, pero la cronología punto a punto solo la
+            # tiene el marcador: se guarda si sus parciales son los del acta.
+            if summary is not None and partials and match.set_scores == partials:
+                match.scoreboard_summary = summary
+                match.save(update_fields=['scoreboard_summary'])
+                summary_saved = True
+        else:
+            _save_scoreboard_result(match, home, away, partials, has_summary, summary)
+
+    if federation:
+        return JsonResponse({
+            'success': False,
+            'error': 'federation result',
+            'summary_saved': summary_saved,
+        }, status=409)
 
     notified = False
     try:
@@ -464,6 +471,19 @@ def api_scoreboard_match_result(request, tenant):
         'match_id': match.pk,
         'notified': bool(notified),
     })
+
+
+def _save_scoreboard_result(match, home, away, partials, has_summary, summary):
+    """Guarda el resultado del marcador en un partido sin resultado federativo."""
+    match.home_score = home
+    match.away_score = away
+    match.set_scores = partials
+    match.status = 'finished'
+    update_fields = ['home_score', 'away_score', 'set_scores', 'status']
+    if has_summary:
+        match.scoreboard_summary = summary
+        update_fields.append('scoreboard_summary')
+    match.save(update_fields=update_fields)
 
 
 @scoreboard_api()
