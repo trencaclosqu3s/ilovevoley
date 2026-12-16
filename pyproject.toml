@@ -5,7 +5,7 @@ description = "Plataforma de gestión de vídeos, imágenes, competiciones y pla
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "Django==6.0.11",
-    "django-unfold==0.111.0",
+    "django-unfold==0.112.0",
     "psycopg2-binary==2.9.13",
     "python-decouple==3.8",
     "Pillow==13.0.0",
@@ -21,7 +21,7 @@ dependencies = [
     "celery[redis]==5.7.0",
     "django-celery-beat==2.9.0",
     "google-cloud-vision==3.16.0",
-    "google-auth==2.63.3",
+    "google-auth==2.63.4",
     "django-storages==1.14.6",
     "redis==8.2.0",
     "gunicorn==27.0.1",
