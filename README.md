@@ -149,7 +149,7 @@ docker compose -f docker-compose.dev.yml run --rm web python manage.py setup_lea
 Para ejecutar el scraping de todas las ligas activas:
 
 ```bash
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --verbose
+docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues
 ```
 
 ## URLs Principales
