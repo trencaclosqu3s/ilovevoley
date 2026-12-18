@@ -3,7 +3,8 @@ import logging
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.conf import settings
-from .models import Image, League, ScrapingEndpoint
+from ilovevoley.content.models import Image
+from ilovevoley.competitions.models import League, ScrapingEndpoint
 from ilovevoley.core.email_utils import enqueue_on_commit
 from ilovevoley.core.tasks import notify_image_pending_task
 

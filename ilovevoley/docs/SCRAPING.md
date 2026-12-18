@@ -24,7 +24,7 @@ Este sistema permite obtener automáticamente datos de ligas de voleibol desde l
 - **`FederationScraper`**: Coordinador principal del scraping
 - **`scrape_clubs`** (tarea Celery y management command): importación de clubes y asociación equipo → club
 
-Viven en `ilovevoley/competitions/scraping/` (`base.py`, `parsers.py`, `federation.py`, `rfevb.py`, `acta.py`); `ilovevoley/videos/scraping/` solo reexporta para compatibilidad (#593).
+Viven en `ilovevoley/competitions/scraping/` (`base.py`, `parsers.py`, `federation.py`, `rfevb.py`, `acta.py`).
 
 ## Configuración de Nueva Liga
 

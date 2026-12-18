@@ -235,7 +235,9 @@ from django.core.management import call_command
 from io import StringIO
 
 from ilovevoley.core.models import Season
-from ilovevoley.videos.models import League, Team, Match, Standing, Category
+from ilovevoley.competitions.models import League, Match, Standing
+from ilovevoley.teams.models import Team
+from ilovevoley.core.models import Category
 
 
 class ScrapeRFEVBFaseCommandTests(TestCase):

@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
-from ilovevoley.videos.models import League
+from ilovevoley.competitions.models import League
 from ilovevoley.competitions.scraping.federation import FederationScraper
 import logging
 

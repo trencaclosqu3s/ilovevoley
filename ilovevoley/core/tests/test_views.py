@@ -1,4 +1,4 @@
-from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -20,9 +20,6 @@ def _count_script(content, needle):
     return len(re.findall(rb'<script[^>]+src="[^"]*' + needle.encode() + rb'[^"]*"', content))
 
 from ilovevoley.content.models import Image
-from ilovevoley.core import views as core_views
-from ilovevoley.videos.views import moderation as vid_moderation
-from ilovevoley.videos.views import pages as vid_pages
 
 TINY_GIF = (
     b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!'
@@ -119,17 +116,6 @@ class LandingViewTest(TestCase):
         css_idx = content.find('css/app.css')
         style_idx = content.find('--brand: #112233')
         self.assertLess(css_idx, style_idx, "app.css debe cargarse antes del <style> del tenant")
-
-
-class CoreReExportCompatibilityTest(SimpleTestCase):
-    """Verifica que las importaciones históricas desde videos sigan funcionando."""
-
-    def test_views_are_reexported(self):
-        self.assertIs(vid_pages.about, core_views.about)
-        self.assertIs(vid_moderation.moderation_panel, core_views.moderation_panel)
-        self.assertIs(vid_moderation.moderation_counts_api, core_views.moderation_counts_api)
-        self.assertIs(vid_moderation.approve_user_api, core_views.approve_user_api)
-        self.assertIs(vid_moderation.reject_user_api, core_views.reject_user_api)
 
 
 @override_settings(ALLOWED_HOSTS=['testclub.ilovevoley.es', 'localhost'])

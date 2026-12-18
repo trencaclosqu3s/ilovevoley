@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 from ilovevoley.core.models import Season
-from ilovevoley.videos.models import League, ScrapingEndpoint
+from ilovevoley.competitions.models import League, ScrapingEndpoint
 
 
 class Command(BaseCommand):

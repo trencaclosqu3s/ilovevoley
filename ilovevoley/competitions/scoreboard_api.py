@@ -22,7 +22,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from ilovevoley.content.models.content import Video
-from ilovevoley.videos.scraping.base import validate_volleyball_score
+from ilovevoley.competitions.scraping.base import validate_volleyball_score
 
 from .models import Match, MatchMark
 from .services.notifications import notify_match_result

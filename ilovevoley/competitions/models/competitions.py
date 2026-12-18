@@ -73,7 +73,6 @@ class LeagueQuerySet(TenantQuerySet):
         return self.all()
 
 
-# Nombre público histórico del manager (reexportado por ``videos.models``).
 LeagueManager = models.Manager.from_queryset(LeagueQuerySet)
 
 

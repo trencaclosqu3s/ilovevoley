@@ -2,7 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 from ilovevoley.core.models import Season
-from ilovevoley.videos.models import League, Category, ScrapingEndpoint
+from ilovevoley.competitions.models import League, ScrapingEndpoint
+from ilovevoley.core.models import Category
 from ilovevoley.competitions.scraping.federation import FederationScraper
 import logging
 

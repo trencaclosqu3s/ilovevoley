@@ -1,7 +1,8 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 from ilovevoley.teams.services import resolve_team_clubs
-from ilovevoley.videos.models import Club, Match, Team
+from ilovevoley.teams.models import Club, Team
+from ilovevoley.competitions.models import Match
 import requests
 import logging
 import time
