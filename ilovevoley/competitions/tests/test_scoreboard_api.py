@@ -276,7 +276,8 @@ class ScoreboardMatchResultTest(TestCase):
     Justificación (docs/ai-guidelines/testing-guidelines.md):
     - D-05: validación del marcador de sets y coherencia/ganador de cada parcial
       (con ``set_scores`` opcional para cuando se usan los botones ``set +/-``).
-    - D-07: un resultado federativo previo (acta o penalización) bloquea con 409.
+    - D-07: un resultado federativo previo (acta o penalización) bloquea con 409;
+      solo el ``summary`` se guarda, y únicamente si los parciales coinciden.
     - D-06: reenviar corrige el marcador pero envía la push una sola vez.
     - #652: el bloque ``summary`` se persiste; si no viene, el resultado sigue
       guardándose y no borra un resumen ya almacenado. El scrape posterior
@@ -382,24 +383,52 @@ class ScoreboardMatchResultTest(TestCase):
         self.match.refresh_from_db()
         self.assertIsNone(self.match.set_scores)
 
-    def test_federation_result_returns_409_without_changes(self):
-        """D-07: si ya hay acta o penalización federativa, devuelve 409 y no modifica el partido."""
-        self.match.home_score = 0
+    @patch('ilovevoley.users.tasks.notify_web_push_organization_task.delay')
+    def test_federation_result_returns_409_and_only_keeps_summary_if_partials_match(self, mock_push):
+        """D-07: con acta o penalización, 409 sin tocar el resultado ni notificar.
+
+        El summary (cronología que la federación no tiene) solo se guarda si los
+        parciales del marcador son los del acta; si no, quedaría incoherente.
+        """
+        acta_partials = [[20, 25], [25, 22], [18, 25], [23, 25]]
+        self.match.home_score = 1
         self.match.away_score = 3
+        self.match.set_scores = acta_partials
         self.match.status = 'finished'
         self.match.acta_data = {'sets': []}
-        self.match.save(update_fields=['home_score', 'away_score', 'status', 'acta_data'])
+        self.match.save(update_fields=['home_score', 'away_score', 'set_scores', 'status', 'acta_data'])
+        summary = self._summary()
 
-        response = self._post({
+        mismatch = self._post({
             'match_id': self.match.pk,
             'home_score': 3,
             'away_score': 1,
             'set_scores': [[25, 20], [22, 25], [25, 18], [25, 23]],
+            'summary': summary,
         })
-        self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json(), {'success': False, 'error': 'federation result'})
+        self.assertEqual(mismatch.status_code, 409)
+        self.assertEqual(
+            mismatch.json(),
+            {'success': False, 'error': 'federation result', 'summary_saved': False},
+        )
         self.match.refresh_from_db()
-        self.assertEqual((self.match.home_score, self.match.away_score), (0, 3))
+        self.assertIsNone(self.match.scoreboard_summary)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            matching = self._post({
+                'match_id': self.match.pk,
+                'home_score': 1,
+                'away_score': 3,
+                'set_scores': acta_partials,
+                'summary': summary,
+            })
+        self.assertEqual(matching.status_code, 409)
+        self.assertTrue(matching.json()['summary_saved'])
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.scoreboard_summary, summary)
+        self.assertEqual((self.match.home_score, self.match.away_score), (1, 3))
+        self.assertEqual(self.match.set_scores, acta_partials)
+        mock_push.assert_not_called()
 
         self.match.acta_data = None
         self.match.result_penalized = True
@@ -412,7 +441,7 @@ class ScoreboardMatchResultTest(TestCase):
         })
         self.assertEqual(penalized.status_code, 409)
         self.match.refresh_from_db()
-        self.assertEqual((self.match.home_score, self.match.away_score), (0, 3))
+        self.assertEqual((self.match.home_score, self.match.away_score), (1, 3))
 
     @patch('ilovevoley.users.tasks.notify_web_push_organization_task.delay')
     def test_resending_valid_result_corrects_score_without_second_push(self, mock_push):
