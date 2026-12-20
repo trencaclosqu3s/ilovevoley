@@ -15,14 +15,15 @@ dependencies = [
     # Requerido por allauth para verificar ID tokens de Google OAuth2
     # (evita el extra [socialaccount] que arrastra oauthlib/CVE-2026-49265)
     "PyJWT==2.15.1",
+    # PyJWT solo verifica RS256 (ID tokens de Google) con cryptography, que no
+    # declara como dependencia; además lo importa generate_vapid_keys.
     "cryptography==50.0.2",
     "unidecode==1.4.0",
     "beautifulsoup4==4.15.0",
     "celery[redis]==5.7.0",
     "django-celery-beat==2.9.0",
     "google-cloud-vision==3.16.0",
-    "google-auth==2.63.3",
-    "django-storages==1.14.6",
+    # Lo usa directamente el cache de Django (RedisCache), no solo Celery.
     "redis==8.2.0",
     "gunicorn==27.0.1",
     "django-ical==1.10.0",
