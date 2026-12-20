@@ -13,6 +13,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
@@ -22,6 +23,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from ilovevoley.content.models import Image, ImageRemovalRequest
+from ilovevoley.rosters.models import Person
 from ilovevoley.core.context_processors import DEFAULT_BRAND
 from ilovevoley.core.forms import SeasonWizardForm
 from ilovevoley.core.models import Organization, Season
@@ -50,20 +52,6 @@ def custom_400(request, exception=None):
     return render(request, '400.html', status=400)
 
 
-def custom_403(request, exception=None):
-    """
-    Custom 403 Forbidden error page.
-    """
-    return render(request, '403.html', status=403)
-
-
-def custom_404(request, exception=None):
-    """
-    Custom 404 Not Found error page.
-    """
-    return render(request, '404.html', status=404)
-
-
 def custom_500(request):
     """
     Custom 500 Internal Server Error page.
@@ -85,32 +73,6 @@ def custom_429(request, exception=None):
             'detail': _('Has superado el límite de intentos permitido. Por favor, espera un momento antes de volver a intentarlo.')
         }, status=429)
     return render(request, '429.html', status=429)
-
-
-# Test views for error pages (only for development)
-def test_400(request):
-    """Test view for 400 error page."""
-    return custom_400(request)
-
-
-def test_403(request):
-    """Test view for 403 error page."""
-    return custom_403(request)
-
-
-def test_404(request):
-    """Test view for 404 error page."""
-    return custom_404(request)
-
-
-def test_500(request):
-    """Test view for 500 error page."""
-    return custom_500(request)
-
-
-def test_429(request):
-    """Test view for 429 error page."""
-    return custom_429(request)
 
 
 def landing(request):
@@ -177,9 +139,9 @@ def about(request):
 
 def privacy_policy(request):
     """Página de política de privacidad (art. 13 RGPD) adaptada a la plataforma familiar."""
-    contact_email = parseaddr(getattr(settings, 'PRIVACY_CONTACT_EMAIL', '') or '')[1]
+    contact_email = parseaddr(settings.PRIVACY_CONTACT_EMAIL or '')[1]
     if not contact_email:
-        contact_email = parseaddr(getattr(settings, 'DEFAULT_FROM_EMAIL', '') or '')[1] or 'privacidad@ilovevoley.es'
+        contact_email = parseaddr(settings.DEFAULT_FROM_EMAIL or '')[1] or 'privacidad@ilovevoley.es'
     context = {
         'privacy_email': contact_email,
         'current_year': timezone.now().year,
@@ -190,9 +152,9 @@ def privacy_policy(request):
 @login_required
 def image_transparency(request):
     """Página en claro: quién ve fotos e imagen (#222). No sustituye la política legal."""
-    contact_email = parseaddr(getattr(settings, 'PRIVACY_CONTACT_EMAIL', '') or '')[1]
+    contact_email = parseaddr(settings.PRIVACY_CONTACT_EMAIL or '')[1]
     if not contact_email:
-        contact_email = parseaddr(getattr(settings, 'DEFAULT_FROM_EMAIL', '') or '')[1] or 'privacidad@ilovevoley.es'
+        contact_email = parseaddr(settings.DEFAULT_FROM_EMAIL or '')[1] or 'privacidad@ilovevoley.es'
     return render(request, 'core/image_transparency.html', {
         'privacy_email': contact_email,
     })
@@ -633,6 +595,11 @@ def moderation_panel(request):
             pending_images = Image.objects.none()
     else:
         pending_images = Image.objects.none()
+    pending_images = pending_images.annotate(
+        no_consent_count=Count(
+            'persons', filter=Q(persons__image_consent=Person.ImageConsent.NONE), distinct=True
+        )
+    )
 
     from ilovevoley.competitions.models import CallUpPlayer
 
@@ -701,7 +668,7 @@ def approve_user_api(request, user_id):
         approve_user_membership(user, tenant)
 
         # Enviar email de confirmación si está configurado
-        if getattr(settings, 'NOTIFICATION_EMAIL_ENABLED', False) and user.email:
+        if settings.NOTIFICATION_EMAIL_ENABLED and user.email:
             try:
                 from ilovevoley.core.email_utils import enqueue_on_commit
                 from ilovevoley.core.tasks import notify_user_moderation_result_task
@@ -754,7 +721,7 @@ def reject_user_api(request, user_id):
             reject_user_membership(user, tenant)
 
         # Enviar email de rechazo si está configurado
-        if getattr(settings, 'NOTIFICATION_EMAIL_ENABLED', False) and user.email:
+        if settings.NOTIFICATION_EMAIL_ENABLED and user.email:
             try:
                 from ilovevoley.core.email_utils import enqueue_on_commit
                 from ilovevoley.core.tasks import notify_user_moderation_result_task
@@ -1087,13 +1054,7 @@ def weekend_home(request):
 
 __all__ = [
     'custom_400',
-    'custom_403',
-    'custom_404',
     'custom_500',
-    'test_400',
-    'test_403',
-    'test_404',
-    'test_500',
     'landing',
     'about',
     'healthz',

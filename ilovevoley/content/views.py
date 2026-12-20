@@ -5,7 +5,7 @@ import uuid
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -47,14 +47,13 @@ from .services import apply_image_tags, moderate_image, taggable_persons
 from .forms import (
     CommentForm,
     ImageFilterForm,
-    ImageModerationForm,
     ImageUploadForm,
     VideoBulkSharedForm,
     VideoEntryFormSet,
     VideoForm,
 )
 from .favorites import annotate_favorites
-from .models import Comment, Image, ImageFavorite, ImageRemovalRequest, SharedUpload, Video
+from .models import Image, ImageFavorite, ImageRemovalRequest, SharedUpload, Video
 from .services import queue_match_media_push, queue_upload_batch_notifications
 from .thumbnails import schedule_thumbnail_generation
 
@@ -422,9 +421,12 @@ def gallery_paging_context(request, page_obj):
     }
 
 
-@tenant_access_required()
-def image_gallery(request):
-    """Vista de galería de imágenes con filtros"""
+def _filtered_gallery_images(request):
+    """Imágenes aprobadas del tenant con los filtros del formulario, las categorías
+    preferidas (salvo ``show_all``) y la temporada. Común a galería y álbumes.
+
+    Devuelve ``(images, filter_form, show_all, season_filter, selected_season)``.
+    """
     images = Image.objects.select_related(
         'match__home_team', 'match__away_team', 'match__league',
         'uploaded_by'
@@ -433,7 +435,6 @@ def image_gallery(request):
         status='approved',
     ).order_by('-upload_date')
     
-    # Variable para controlar si mostrar todo el contenido
     show_all = request.GET.get('show_all', '0') == '1'
     
     # Aplicar filtros
@@ -495,6 +496,18 @@ def image_gallery(request):
             user_categories = request.user.preferred_categories_for(request.tenant)
             images = images.filter(categories__in=user_categories).distinct()
 
+    # Filtrar por temporada (activa por defecto)
+    season_filter, selected_season = resolve_season_filter(request)
+    if season_filter:
+        images = images.filter(season=season_filter)
+    return images, filter_form, show_all, season_filter, selected_season
+
+
+@tenant_access_required()
+def image_gallery(request):
+    """Vista de galería de imágenes con filtros"""
+    images, filter_form, show_all, season_filter, selected_season = _filtered_gallery_images(request)
+
     # Galería "Fotos de X": filtra por deportista etiquetado, acotado al club.
     tagged_person = None
     person_param = request.GET.get('person')
@@ -504,11 +517,6 @@ def image_gallery(request):
         ).first()
         if tagged_person is not None:
             images = images.filter(persons=tagged_person)
-
-    # Filtrar por temporada (activa por defecto)
-    season_filter, selected_season = resolve_season_filter(request)
-    if season_filter:
-        images = images.filter(season=season_filter)
 
     images = annotate_favorites(images, request.user)
 
@@ -537,81 +545,7 @@ def image_gallery(request):
 @tenant_access_required()
 def image_gallery_albums(request):
     """Vista de galería de imágenes agrupadas por partido (álbumes)"""
-    # Obtener imágenes con sus partidos relacionados
-    images = Image.objects.select_related(
-        'match__home_team', 'match__away_team', 'match__league',
-        'uploaded_by'
-    ).prefetch_related('categories').filter(
-        organization=request.tenant,
-        status='approved',
-    ).order_by('-upload_date')
-    
-    # Variable para controlar si mostrar todo el contenido
-    show_all = request.GET.get('show_all', '0') == '1'
-    
-    # Aplicar filtros (reutilizar lógica de image_gallery)
-    filter_form = ImageFilterForm(request.GET)
-    if filter_form.is_valid():
-        search = filter_form.cleaned_data.get('search')
-        tags = filter_form.cleaned_data.get('tags')
-        image_type = filter_form.cleaned_data.get('image_type')
-        match_filter = filter_form.cleaned_data.get('match_filter')
-        category = filter_form.cleaned_data.get('category')
-        status_filter = filter_form.cleaned_data.get('status')
-        
-        # Búsqueda general en título, descripción, etiquetas y deportistas etiquetados
-        if search:
-            matched_persons = Person.objects.filter(
-                Q(first_name__icontains=search) | Q(last_name__icontains=search)
-            ).values('pk')
-            images = images.filter(
-                Q(title__icontains=search) | 
-                Q(description__icontains=search) |
-                Q(tags__icontains=search) |
-                Q(persons__in=matched_persons)
-            )
-        
-        # Búsqueda específica por etiquetas (incluye auto_tags)
-        if tags:
-            tag_queries = Q()
-            for tag in tags.split(','):
-                tag = tag.strip()
-                if tag:
-                    tag_queries |= (
-                        Q(tags__icontains=tag) |
-                        Q(auto_tags__icontains=tag)
-                    )
-            images = images.filter(tag_queries)
-        
-        # Filtro por tipo de imagen
-        if image_type:
-            images = images.filter(image_type=image_type)
-        
-        # Filtro por partido vinculado
-        if match_filter == 'with_match':
-            images = images.filter(match__isnull=False)
-        elif match_filter == 'without_match':
-            images = images.filter(match__isnull=True)
-        
-        if category:
-            images = images.filter(categories=category)
-        elif not show_all and request.user.has_preferred_categories(request.tenant):
-            # Filtrar por preferencias solo si no hay filtro de categoría específico
-            user_categories = request.user.preferred_categories_for(request.tenant)
-            images = images.filter(categories__in=user_categories).distinct()
-            
-        if status_filter:
-            images = images.filter(status=status_filter)
-    else:
-        # Si no hay filtros válidos, aplicar preferencias por defecto
-        if not show_all and request.user.has_preferred_categories(request.tenant):
-            user_categories = request.user.preferred_categories_for(request.tenant)
-            images = images.filter(categories__in=user_categories).distinct()
-
-    # Filtrar por temporada (activa por defecto)
-    season_filter, selected_season = resolve_season_filter(request)
-    if season_filter:
-        images = images.filter(season=season_filter)
+    images, filter_form, show_all, season_filter, selected_season = _filtered_gallery_images(request)
 
     page_obj, total_albums, total_single_images = build_album_gallery_page(
         images, request.GET.get('page'), user=request.user
@@ -749,6 +683,34 @@ def image_share_target(request):
     return redirect(f"{reverse('content:image_bulk_upload')}?share={batch}")
 
 
+def _auto_approve_for_superuser(image, user):
+    """El superusuario publica sin moderación ni Vision. Devuelve si se aplicó."""
+    if not user.is_superuser:
+        return False
+    image.status = 'approved'
+    image.moderated_by = user
+    image.moderation_date = timezone.now()
+    image.moderation_notes = _('Aprobada automáticamente por superusuario')
+    image.vision_api_checked = False
+    image.vision_api_safe = True
+    image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
+    return True
+
+
+def _after_new_image_saved(image, manual_categories):
+    """Miniaturas y categorías de una imagen recién guardada.
+
+    ``Image.save()`` ya hereda las categorías del partido; las elegidas a mano
+    solo se aplican si el partido no aportó ninguna.
+    """
+    try:
+        schedule_thumbnail_generation(image)
+    except Exception as exc:
+        logger.error("Error generando miniaturas para '%s': %s", image.title, exc)
+    if manual_categories and not image.categories.exists():
+        image.categories.set(manual_categories)
+
+
 @tenant_access_required()
 def image_upload(request):
     """Vista para subir imágenes"""
@@ -792,18 +754,9 @@ def image_upload(request):
                 else:
                     image.title = build_descriptive_title(base_title=_('Foto'), seq=seq)
 
-            # Si el usuario es superuser, aprobar directamente sin pasar por Vision API
             enqueue_vision = False
-            if request.user.is_superuser:
-                image.status = 'approved'
-                image.moderated_by = request.user
-                image.moderation_date = timezone.now()
-                image.moderation_notes = _('Aprobada automáticamente por superusuario')
-                image.vision_api_checked = False
-                image.vision_api_safe = True
-                image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
-                logger.info(f"Imagen aprobada automáticamente para superusuario {request.user.username}")
-            elif getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+            approved = _auto_approve_for_superuser(image, request.user)
+            if not approved and settings.GOOGLE_VISION_ENABLED:
                 # Vision en Celery tras commit; el signal no debe avisar hasta el resultado
                 image._skip_pending_email = True
                 enqueue_vision = True
@@ -813,36 +766,8 @@ def image_upload(request):
                 from ilovevoley.content.tasks import analyze_image_with_vision_task
                 enqueue_on_commit(analyze_image_with_vision_task, image.id, True)
 
-            try:
-                schedule_thumbnail_generation(image)
-            except Exception as e:
-                logger.error(f"Error generando miniaturas para '{image.title}': {e}")
+            _after_new_image_saved(image, list(form.cleaned_data.get('categories') or []))
 
-            # Asignar categorías
-            categories_to_add = []
-            
-            # Prioridad 1: Si hay match, usar categorías del partido
-            if image.match:
-                match = image.match
-                if match.home_team and match.home_team.category:
-                    categories_to_add.append(match.home_team.category)
-                if match.away_team and match.away_team.category:
-                    categories_to_add.append(match.away_team.category)
-                if match.league:
-                    categories_to_add.extend(list(match.league.categories.all()))
-            
-            # Prioridad 2: Si no hay match, usar categorías seleccionadas manualmente
-            if not categories_to_add:
-                category_ids = form.cleaned_data.get('categories', [])
-                if category_ids:
-                    categories_to_add = list(category_ids)
-            
-            # Asignar categorías (eliminar duplicados)
-            if categories_to_add:
-                # Convertir a set para eliminar duplicados, luego a list
-                unique_categories = list(set(categories_to_add))
-                image.categories.set(unique_categories)
-            
             # Mensaje dinámico según el estado de la imagen
             if image.status == 'approved':
                 auto_tags_msg = (
@@ -1082,21 +1007,11 @@ def image_bulk_upload(request):
                     **shared_data
                 )
 
-                # Si el usuario es superuser, aprobar directamente sin pasar por Vision API
                 enqueue_vision = False
-                if request.user.is_superuser:
-                    image.status = 'approved'
-                    image.moderated_by = request.user
-                    image.moderation_date = timezone.now()
-                    image.moderation_notes = _('Aprobada automáticamente por superusuario')
-                    image.vision_api_checked = False
-                    image.vision_api_safe = True
-                    image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
-                    logger.info(f"Imagen aprobada automáticamente para superusuario {request.user.username}")
-                else:
+                if not _auto_approve_for_superuser(image, request.user):
                     # Bulk: nunca N emails individuales; Vision en background si está habilitado
                     image._skip_pending_email = True
-                    if getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+                    if settings.GOOGLE_VISION_ENABLED:
                         enqueue_vision = True
 
                 # Guardar imagen
@@ -1108,35 +1023,10 @@ def image_bulk_upload(request):
                 if enqueue_vision:
                     vision_ids.append(image.id)
 
-                try:
-                    schedule_thumbnail_generation(image)
-                except Exception as e:
-                    logger.error(f"Error generando miniaturas para '{title}': {e}")
-
-                # Asignar categorías
-                categories_to_add = []
-
-                # Prioridad 1: Si hay match, usar categorías del partido
-                if 'match' in shared_data and shared_data['match']:
-                    match = shared_data['match']
-                    if match.home_team and match.home_team.category:
-                        categories_to_add.append(match.home_team.category)
-                    if match.away_team and match.away_team.category:
-                        categories_to_add.append(match.away_team.category)
-                    if match.league:
-                        categories_to_add.extend(list(match.league.categories.all()))
-
-                # Prioridad 2: Si no hay match, usar categorías seleccionadas manualmente
-                if not categories_to_add:
-                    category_ids = request.POST.getlist('categories')
-                    if category_ids:
-                        categories_to_add = Category.objects.filter(id__in=category_ids)
-
-                # Asignar categorías (eliminar duplicados)
-                if categories_to_add:
-                    # Convertir a set para eliminar duplicados, luego a list
-                    unique_categories = list(set(categories_to_add))
-                    image.categories.set(unique_categories)
+                category_ids = request.POST.getlist('categories')
+                _after_new_image_saved(
+                    image, list(Category.objects.filter(id__in=category_ids)) if category_ids else []
+                )
 
                 success_count += 1
                 logger.info(f"Imagen subida exitosamente: {title} por {request.user.username}")
@@ -1497,17 +1387,9 @@ def image_queue_upload_api(request):
     )
 
     enqueue_vision = False
-    if request.user.is_superuser:
-        image.status = 'approved'
-        image.moderated_by = request.user
-        image.moderation_date = timezone.now()
-        image.moderation_notes = _('Aprobada automáticamente por superusuario')
-        image.vision_api_checked = False
-        image.vision_api_safe = True
-        image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
-    else:
+    if not _auto_approve_for_superuser(image, request.user):
         image._skip_pending_email = True
-        if getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+        if settings.GOOGLE_VISION_ENABLED:
             enqueue_vision = True
 
     try:
@@ -1518,26 +1400,10 @@ def image_queue_upload_api(request):
             status=400,
         )
 
-    try:
-        schedule_thumbnail_generation(image)
-    except Exception as exc:
-        logger.error("Error generando miniaturas para '%s': %s", image.title, exc)
-
-    categories_to_add = []
-    if match:
-        if match.home_team and match.home_team.category:
-            categories_to_add.append(match.home_team.category)
-        if match.away_team and match.away_team.category:
-            categories_to_add.append(match.away_team.category)
-        if match.league:
-            categories_to_add.extend(list(match.league.categories.all()))
-    if not categories_to_add:
-        raw_cats = request.POST.getlist('categories')
-        cat_ids = [int(c) for c in raw_cats if str(c).isdigit()]
-        if cat_ids:
-            categories_to_add = list(Category.objects.filter(id__in=cat_ids, is_active=True))
-    if categories_to_add:
-        image.categories.set(list(set(categories_to_add)))
+    cat_ids = [int(c) for c in request.POST.getlist('categories') if str(c).isdigit()]
+    _after_new_image_saved(
+        image, list(Category.objects.filter(id__in=cat_ids, is_active=True)) if cat_ids else []
+    )
 
     if idem_key:
         cache.set(idem_key, image.id, timeout=UPLOAD_IDEMPOTENCY_TTL)
@@ -1547,7 +1413,7 @@ def image_queue_upload_api(request):
         enqueue_on_commit(analyze_image_with_vision_task, image.id, False)
 
     batch_id = (request.POST.get('batch_id') or '').strip() or str(client_upload_uuid or uuid.uuid4())
-    cat_ids_for_push = [c.id for c in categories_to_add]
+    cat_ids_for_push = list(image.categories.values_list('id', flat=True))
     queue_upload_batch_notifications(
         organization_id=tenant.id,
         batch_id=batch_id,
@@ -1848,104 +1714,6 @@ def album_group_images(request, album_group_id):
 # Vistas de moderación de imágenes
 # ---------------------------------------------------------------------------
 
-@tenant_access_required(staff=True)
-def image_moderation(request):
-    """Vista de moderación para admins y managers del tenant actual."""
-    images = Image.objects.select_related(
-        'match__home_team', 'match__away_team', 'match__league',
-        'uploaded_by'
-    ).prefetch_related('categories').filter(status='pending').for_tenant(
-        request.tenant
-    ).annotate(
-        no_consent_count=Count(
-            'persons', filter=Q(persons__image_consent=Person.ImageConsent.NONE), distinct=True
-        )
-    ).order_by('upload_date')
-    
-    # Paginación
-    paginator = Paginator(images, 20)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-    
-    context = {
-        'page_obj': page_obj,
-        'pending_count': page_obj.paginator.count,
-    }
-    
-    return render(request, 'content/image_moderation.html', context)
-
-
-@tenant_access_required(staff=True)
-def image_moderate_action(request, image_id):
-    """Acción de moderación individual acotada al tenant actual."""
-    image = get_tenant_object_or_404(
-        Image.objects, request.tenant, id=image_id, status='pending'
-    )
-    
-    if request.method == 'POST':
-        form = ImageModerationForm(request.POST, instance=image)
-        if form.is_valid():
-            action = form.cleaned_data['action']
-            notes = form.cleaned_data['moderation_notes']
-            
-            moderate_image(
-                actor=request.user,
-                tenant=request.tenant,
-                image=image,
-                decision=action,
-                notes=notes,
-            )
-            
-            action_text = _('aprobada') if action == 'approve' else _('rechazada')
-            messages.success(request, _('Imagen %(action)s correctamente.') % {'action': action_text})
-            return redirect('content:image_moderation')
-    else:
-        form = ImageModerationForm()
-    
-    context = {
-        'image': image,
-        'form': form,
-        'persons_without_consent': image.persons.filter(image_consent=Person.ImageConsent.NONE),
-    }
-    
-    return render(request, 'content/image_moderate.html', context)
-
-
-@tenant_access_required(staff=True)
-def image_moderate_bulk(request):
-    """Moderación masiva de imágenes acotada al tenant actual."""
-    if request.method == 'POST':
-        action = request.POST.get('action')
-        image_ids = request.POST.getlist('image_ids')
-        notes = request.POST.get('notes', '')
-        
-        if action in ['approve', 'reject'] and image_ids:
-            images = Image.objects.filter(
-                id__in=image_ids, status='pending'
-            ).for_tenant(request.tenant)
-            count = 0
-            for image in images:
-                try:
-                    moderate_image(
-                        actor=request.user,
-                        tenant=request.tenant,
-                        image=image,
-                        decision=action,
-                        notes=notes,
-                        validate_permission=False,
-                    )
-                    count += 1
-                except ValueError:
-                    continue
-            
-            action_text = _('aprobadas') if action == 'approve' else _('rechazadas')
-            messages.success(request, _('%(count)s imágenes %(action)s.') % {'count': count, 'action': action_text})
-        
-        return redirect('content:image_moderation')
-    
-    return redirect('content:image_moderation')
-
-
 @ratelimit(key='user_or_ip', rate='30/m', block=True)
 @login_required
 @require_POST
@@ -2053,7 +1821,6 @@ def favorite_images(request):
     })
 
 
-
 __all__ = [
     'video_list',
     'video_create',
@@ -2068,9 +1835,6 @@ __all__ = [
     'image_detail',
     'match_images',
     'album_group_images',
-    'image_moderation',
-    'image_moderate_action',
-    'image_moderate_bulk',
     'moderate_image_api',
     'toggle_image_favorite',
     'favorite_images',

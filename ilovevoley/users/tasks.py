@@ -141,7 +141,7 @@ def _send_inactivity_warning_email(user, warning_level, days_remaining, deadline
     token = generate_deactivation_token(user)
     deactivation_url = build_absolute_url(reverse('deactivate_account', args=[token]), tenant=tenant)
 
-    resolved_site_name = site_name or (tenant.name if tenant else getattr(settings, 'SITE_NAME', 'I Love Voley'))
+    resolved_site_name = site_name or (tenant.name if tenant else settings.SITE_NAME)
 
     if warning_level == 2:
         subject = lambda: _('Último aviso: Tu cuenta en %(site_name)s se desactivará en %(days)d días') % {

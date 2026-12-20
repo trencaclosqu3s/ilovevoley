@@ -528,7 +528,8 @@
 </div>
 
 <!-- Modal Recorte de Avatar -->
-<div id="crop-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+<dialog id="crop-modal" class="m-0 h-full w-full max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/60">
+<div class="flex h-full items-center justify-center p-4" data-crop-backdrop>
     <div class="bg-surface rounded-[24px] border border-line max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         <div class="px-6 py-4 border-b border-line">
             <h3 class="text-lg font-bold text-ink">{% trans "Recortar Imagen de Perfil" %}</h3>
@@ -554,6 +555,7 @@
         </div>
     </div>
 </div>
+</dialog>
 
 <!-- Modal Tutorial Calendario -->
 <div id="calendar-tutorial-modal" class="fixed inset-0 bg-black/50 overflow-y-auto h-full w-full z-50 hidden flex items-center justify-center p-4">
@@ -801,7 +803,7 @@
         const img = document.getElementById('crop-image');
         if (cropper) cropper.destroy();
         img.src = imgSrc;
-        modal.classList.remove('hidden');
+        modal.showModal();
 
         img.onload = function() {
             cropper = new Cropper(img, {
@@ -813,8 +815,7 @@
     }
 
     function closeCropModal() {
-        const modal = document.getElementById('crop-modal');
-        if (modal) modal.classList.add('hidden');
+        document.getElementById('crop-modal')?.close();
         if (cropper) {
             cropper.destroy();
             cropper = null;
@@ -826,6 +827,12 @@
         cancelCropBtn.addEventListener('click', function() {
             closeCropModal();
             if (avatarInput) avatarInput.value = '';
+        });
+        // Escape (cancel de <dialog>) equivale a «Cancelar». Sin cierre por clic fuera:
+        // soltar un arrastre del recorte sobre el fondo dispararía el click y lo perdería.
+        document.getElementById('crop-modal').addEventListener('cancel', function(event) {
+            event.preventDefault();
+            cancelCropBtn.click();
         });
     }
 

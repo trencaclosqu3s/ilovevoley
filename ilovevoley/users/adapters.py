@@ -92,7 +92,7 @@ class CustomAccountAdapter(DefaultAccountAdapter):
     @staticmethod
     def _inactive_since_last_login(user):
         """Si el login anterior queda a umbral o más de distancia (0 lo desactiva)."""
-        days = getattr(settings, 'LOGIN_PROFILE_REVIEW_INACTIVITY_DAYS', 0) or 0
+        days = settings.LOGIN_PROFILE_REVIEW_INACTIVITY_DAYS or 0
         if days <= 0 or user.last_login is None:
             return False
         return timezone.now() - user.last_login >= timedelta(days=days)

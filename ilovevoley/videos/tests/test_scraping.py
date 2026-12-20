@@ -180,6 +180,15 @@ class RFEVBPhaseParserTests(TestCase):
         self.assertEqual(first['points_against'], 65)
 
 
+class ParseFedDatetimeTests(TestCase):
+    def test_sin_hora_queda_a_medianoche_como_hora_pendiente(self):
+        """Sin HORA el partido queda a 00:00, que la app muestra como «hora pendiente»."""
+        from ilovevoley.competitions.scraping.base import parse_fed_datetime
+
+        dt = timezone.localtime(parse_fed_datetime('24/10/2025'))
+        self.assertEqual((dt.year, dt.month, dt.day, dt.hour, dt.minute), (2025, 10, 24, 0, 0))
+
+
 class StandingsParserTests(TestCase):
     """voleibolib no fija el orden de columnas: la liga 7990 publica `PG PP NP`."""
 
@@ -235,7 +244,9 @@ from django.core.management import call_command
 from io import StringIO
 
 from ilovevoley.core.models import Season
-from ilovevoley.videos.models import League, Team, Match, Standing, Category
+from ilovevoley.competitions.models import League, Match, Standing
+from ilovevoley.teams.models import Team
+from ilovevoley.core.models import Category
 
 
 class ScrapeRFEVBFaseCommandTests(TestCase):
@@ -523,6 +534,23 @@ class ProcessJsonMatchesUnifiedTests(TestCase):
         expected_date = datetime(2026, 10, 3, 12, 0, tzinfo=ZoneInfo('Europe/Madrid'))
         self.assertEqual(existing_match.match_date, expected_date)
         self.assertEqual(existing_match.venue, 'Es Viver')
+
+    def test_guarda_arbitros_y_delegado_al_crear_y_al_actualizar(self):
+        """El flujo unificado es el único que escribe árbitros y delegado desde #704."""
+        partido = {
+            'ID': 85900, 'ELOCAL': 'CLUB VOLEIBOL EIVISSA', 'EVISITANTE': 'CD MESTRAL IBIZA VOLEY',
+            'FECHA': '03/10/2026', 'HORA': '12:00', 'TORNEO': 8246,
+            'arbitro1': 'Ana Pons', 'delegado': 'Joan Mari',
+        }
+        self.scraper._process_json_matches_unified(self.league, [partido], 'Juvenil', '8246', '1')
+        match = Match.objects.get(federation_id='85900')
+        self.assertEqual((match.referee1, match.delegate), ('Ana Pons', 'Joan Mari'))
+
+        self.scraper._process_json_matches_unified(
+            self.league, [{**partido, 'arbitro1': 'Pep Torres'}], 'Juvenil', '8246', '1'
+        )
+        match.refresh_from_db()
+        self.assertEqual(match.referee1, 'Pep Torres')
 
     def test_updates_existing_withdrawn_match_by_federation_id(self):
         from zoneinfo import ZoneInfo

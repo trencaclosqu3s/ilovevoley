@@ -55,11 +55,11 @@ def get_technical_alert_emails():
     gestionar contenido y no entender (ni querer) los avisos de infraestructura.
     Prioridad: TECHNICAL_ALERT_EMAILS > ADMIN_EMAIL_LIST > superusers.
     """
-    technical = getattr(settings, 'TECHNICAL_ALERT_EMAILS', None)
+    technical = settings.TECHNICAL_ALERT_EMAILS
     if technical:
         return list(technical)
 
-    admin_list = getattr(settings, 'ADMIN_EMAIL_LIST', None)
+    admin_list = settings.ADMIN_EMAIL_LIST
     if admin_list:
         return list(admin_list)
 
@@ -73,7 +73,7 @@ def send_technical_alert(subject, message):
 
     Devuelve True si el email se envió correctamente, False en caso contrario.
     """
-    if not getattr(settings, 'NOTIFICATION_EMAIL_ENABLED', False):
+    if not settings.NOTIFICATION_EMAIL_ENABLED:
         return False
 
     recipients = get_technical_alert_emails()
@@ -262,7 +262,7 @@ def send_admin_email_to_users(subject, message_body, recipients, admin_user=None
     if not hasattr(recipients, '__iter__') or isinstance(recipients, (str, bytes)):
         recipients = [recipients]
 
-    site_name = getattr(settings, 'SITE_NAME', 'I Love Voley')
+    site_name = settings.SITE_NAME
     from_email = settings.DEFAULT_FROM_EMAIL
     
     # Configurar Reply-To con el email del admin si está disponible

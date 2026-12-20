@@ -41,8 +41,6 @@ QUEUE_BY_TASK = {
     'scrape_json_upcoming': 'scraping',
     'process_json_unified': 'scraping',
     'enrich_matches_json': 'scraping',
-    'enrich_single_league_json': 'scraping',
-    'enrich_upcoming_matches': 'scraping',
     'scrape_rfevb_competition': 'scraping',
     'scrape_rfevb_final_classification': 'scraping',
     'scrape_balearic_callups': 'scraping',

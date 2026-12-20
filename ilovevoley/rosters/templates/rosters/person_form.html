@@ -227,7 +227,8 @@
 </div>
 
 <!-- Modal para recorte de imagen -->
-<div id="crop-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+<dialog id="crop-modal" class="m-0 h-full w-full max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/50">
+<div class="flex h-full items-center justify-center p-4" data-crop-backdrop>
     <div class="bg-surface rounded-[20px] border border-line-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
         <div class="px-6 py-4 border-b border-line">
             <h3 class="text-lg font-semibold text-ink">{% trans "Recortar Foto" %}</h3>
@@ -255,6 +256,7 @@
         </div>
     </div>
 </div>
+</dialog>
 
 <!-- Cargar Cropper.js -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" integrity="sha512-hvNR0F/e2J7zPPfLC9auFe3/SE0yG4aJCOd/qxew74NN7eyiSKjr7xJJMu1Jy2wf7FXITpWS1E/RY8yzuXN7VA==" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -409,7 +411,7 @@
         cropImage.src = imageSrc;
         
         // Mostrar modal
-        modal.classList.remove('hidden');
+        modal.showModal();
         
         // Inicializar cropper después de que la imagen se cargue
         cropImage.onload = function() {
@@ -487,8 +489,7 @@
     }
     
     function closeCropModal() {
-        const modal = document.getElementById('crop-modal');
-        modal.classList.add('hidden');
+        document.getElementById('crop-modal').close();
         
         if (cropper) {
             cropper.destroy();
@@ -496,18 +497,11 @@
         }
     }
     
-    // Cerrar modal al hacer clic fuera
-    document.getElementById('crop-modal').addEventListener('click', function(event) {
-        if (event.target === this) {
-            document.getElementById('cancel-crop').click();
-        }
-    });
-    
-    // Cerrar modal con tecla Escape
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && !document.getElementById('crop-modal').classList.contains('hidden')) {
-            document.getElementById('cancel-crop').click();
-        }
+    // Escape (cancel de <dialog>) equivale a «Cancelar». Sin cierre por clic fuera:
+    // soltar un arrastre del recorte sobre el fondo dispararía el click y lo perdería.
+    document.getElementById('crop-modal').addEventListener('cancel', function(event) {
+        event.preventDefault();
+        document.getElementById('cancel-crop').click();
     });
 </script>
 

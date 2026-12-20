@@ -2,7 +2,7 @@
 from difflib import SequenceMatcher
 import html
 import re
-import unicodedata
+from unidecode import unidecode
 
 __all__ = [
     'find_duplicate_team_by_name',
@@ -48,8 +48,7 @@ def normalize_team_name(name):
     normalized = html.unescape(normalized)
 
     # Quitar acentos y diacríticos
-    normalized = unicodedata.normalize('NFD', normalized)
-    normalized = ''.join(c for c in normalized if unicodedata.category(c) != 'Mn')
+    normalized = unidecode(normalized)
 
     # Convertir a mayúsculas y limpiar espacios
     normalized = normalized.upper().strip()

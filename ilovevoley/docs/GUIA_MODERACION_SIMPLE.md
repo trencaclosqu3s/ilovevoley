@@ -106,7 +106,7 @@ Si alguien sube **varias fotos de golpe** (cola de subida desde el móvil), en v
 **¡Sí! Totalmente seguros:**
 
 - ✅ Los enlaces están **firmados** con tecnología de Django
-- ✅ Solo funcionan durante **60 minutos** (`MODERATION_TOKEN_MAX_AGE`) y **una sola vez**
+- ✅ Solo funcionan durante **60 minutos** y **una sola vez**
 - ✅ Solo pueden aprobar/rechazar **esa imagen específica**
 - ✅ No pueden hacer nada más en la web
 - ✅ Necesitas tener la **sesión iniciada** con una cuenta que pueda moderar ese club (si no, te pedirá entrar)

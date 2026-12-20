@@ -22,70 +22,25 @@ El sistema de scraping ha sido expandido para soportar diferentes tipos de ligas
 3. **historical**: Histórica (solo admin)
 4. **external**: Externa (solo admin)
 
-## Comandos de Gestión
-
-### 1. Scraping de Ligas Históricas
+## Alta y scraping de ligas históricas, de referencia y externas
 
 ```bash
-
-# Scraping masivo de ligas históricas
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_historical_leagues \
-    --visibility-type historical \
-    --verbose
-
-# Modo dry-run para probar
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_historical_leagues \
-    --visibility-type historical \
-    --dry-run \
-    --verbose
-```
-
-### 2. Scraping de Ligas Externas
-
-```bash
-# Scraping masivo de ligas externas
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_external_leagues \
-    --federation-base-url "https://www.voleibolib.net" \
-    --season "2024-25" \
-    --category "Senior" \
-    --competition-type regular \
-    --max-leagues 20 \
-    --verbose
-
-# Scraping de liga externa específica
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_external_leagues \
-    --federation-base-url "https://www.voleibolib.net" \
-    --season "2024-25" \
-    --category "Senior" \
-    --dry-run \
-    --verbose
-```
-
-### 3. Scraping de Ligas de Referencia
-
-```bash
-# Crear ligas de referencia para análisis
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_historical_leagues \
-    --league-id "2001" \
-    --season "2024-25" \
-    --visibility-type reference \
-    --league-name "Liga Catalana Senior" \
-    --category "Senior" \
-    --verbose
-```
-
-### 4. Ligas históricas de categorías base (#404)
-
-```bash
-# Propone candidatas históricas (Alevín a Juvenil) de las 5 temporadas anteriores
+# Propone candidatas históricas (Alevín a Juvenil) de las 5 temporadas anteriores (#404)
 docker compose -f docker-compose.dev.yml run --rm web python manage.py discover_historical_leagues --seasons 5
 ```
 
 No crea ligas: deja `LeagueCandidate` pendientes con `is_historical=True` (también
 la tarea `discover_historical_leagues`, sin programar en `config/celery_schedule.py`).
-Tras aprobarlas, la acción del admin de ligas *Sincronizar resultados históricos
-(una pasada)* encola `scrape_historical_leagues`, que trae clasificación, calendario
-y todas las jornadas de resultados (alimenta el H2H), un job por liga.
+Las de vóley playa las propone `discover_seasonal_beach_leagues`. Al aprobar una
+candidata, `LeagueCandidate.approve()` crea la liga con su visibilidad y formato
+(histórica, o de referencia con `tournament_3sets` si es playa).
+
+Una liga fuera del descubrimiento (por ejemplo, una externa para comparar) se da de
+alta a mano en el admin con su `federation_id`: la señal `post_save` le crea los 3
+endpoints. Para traer sus datos de una vez, la acción del admin de ligas
+*Sincronizar resultados históricos (una pasada)* encola `scrape_historical_leagues`,
+que trae clasificación, calendario y todas las jornadas de resultados (alimenta el
+H2H), un job por liga. Solo actúa sobre ligas marcadas `is_historical`.
 
 ## Configuración en Admin
 
@@ -114,42 +69,9 @@ from ilovevoley.competitions.models import League
 # Ligas principales (visibles en app)
 main_leagues = League.objects.visible_in_app()
 
-# Ligas de referencia (solo admin)
-reference_leagues = League.objects.reference_leagues()
-
-# Ligas históricas
-historical_leagues = League.objects.historical_leagues()
-
-# Ligas externas
-external_leagues = League.objects.external_leagues()
-
-# Todas las ligas para admin
-all_leagues = League.objects.all_for_admin()
-```
-
-### 2. Scraping de Datos Históricos
-```bash
-# Scraping de temporadas anteriores
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_historical_leagues \
-    --league-id "1234" \
-    --season "2022-23" \
-    --visibility-type historical \
-    --league-name "Liga Nacional 2022-23" \
-    --category "Senior" \
-    --delay 2.0 \
-    --verbose
-```
-
-### 3. Análisis de Competencia
-```bash
-# Scraping de ligas de otros equipos/regiones
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_external_leagues \
-    --federation-base-url "https://www.voleibolib.net" \
-    --season "2024-25" \
-    --category "Senior" \
-    --max-leagues 10 \
-    --delay 3.0 \
-    --verbose
+# El resto, filtrando por tipo de visibilidad
+historical_leagues = League.objects.filter(visibility_type='historical')
+external_leagues = League.objects.filter(visibility_type='external')
 ```
 
 ## Configuración de Endpoints Históricos

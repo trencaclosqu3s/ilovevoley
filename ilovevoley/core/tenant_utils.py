@@ -68,7 +68,7 @@ def get_organization_by_slug(slug):
 
 
 def get_tenant_base_domain(request=None):
-    configured = getattr(settings, 'TENANT_BASE_DOMAIN', None)
+    configured = settings.TENANT_BASE_DOMAIN
     if configured:
         return configured
     if request is not None:

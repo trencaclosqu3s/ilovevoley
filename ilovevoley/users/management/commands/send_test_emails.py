@@ -4,8 +4,6 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
-from ilovevoley.videos.models import Image, Category, Match
-from ilovevoley.core.middleware import send_404_daily_report
 from ilovevoley.core.email_utils import get_admin_emails
 import secrets
 

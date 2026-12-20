@@ -8,7 +8,7 @@ def environment_callback(request):
 
 
 def pending_images_badge(request):
-    from ilovevoley.videos.models import Image
+    from ilovevoley.content.models import Image
     count = Image.objects.filter(status='pending').count()
     return count or None
 

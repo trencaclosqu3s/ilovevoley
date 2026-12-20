@@ -1,250 +1,38 @@
 """Tareas de enriquecimiento y scraping mediante endpoints JSON."""
 
-import json
 import logging
 
-from celery import chord, shared_task
-from django.conf import settings
-from django.db import models as django_models
+from celery import shared_task
 
 from ilovevoley.core.email_utils import send_technical_alert
-from ilovevoley.competitions.models import League, Match, ScrapingEndpoint
+from ilovevoley.competitions.models import League
 from ilovevoley.teams.models import Club, Team
 from ilovevoley.competitions.scraping.federation import FederationScraper
 from ilovevoley.competitions.tasks_scraping import (
-    _get_league,
     build_scrape_all_leagues_workflow,
 )
 
 logger = logging.getLogger(__name__)
 
-def _enrich_league(league, json_url=None):
-    """Enriquece una liga con el JSON de la federación y devuelve sus estadísticas."""
-    stats = {'league': league.name, 'success': True, 'enriched': 0, 'new': 0, 'errors': []}
-    try:
-        scraper = FederationScraper(league)
-        result = scraper.enrich_matches_with_json(json_url=json_url) if json_url else scraper.enrich_matches_with_json()
-        if 'error' in result:
-            logger.error(f'{league.name} - Error: {result["error"]}')
-            stats['success'] = False
-            stats['errors'].append({'league': league.name, 'error': result['error']})
-        else:
-            stats['enriched'] = result.get('enriched_matches', 0)
-            stats['new'] = result.get('new_matches', 0)
-            logger.info(f'{league.name}: {stats["enriched"]} partidos enriquecidos, {stats["new"]} partidos nuevos')
-    except Exception as e:
-        stats['success'] = False
-        logger.error(f'Error crítico en {league.name}: {e}', exc_info=True)
-        stats['errors'].append({'league': league.name, 'error': str(e)})
-    return stats
+def _run_unified_json():
+    """Corre una vez el flujo JSON unificado: resultados (op=0) y próximos (op=1).
 
-
-def _summarize_enrichment(league_stats):
+    El JSON trae todas las ligas de la BD, así que no hay nada que repartir por liga.
+    """
     return {
-        'status': 'success',
-        'leagues_processed': len(league_stats),
-        'leagues_success': sum(1 for s in league_stats if s['success']),
-        'leagues_errors': sum(1 for s in league_stats if not s['success']),
-        'total_enriched': sum(s['enriched'] for s in league_stats),
-        'total_new': sum(s['new'] for s in league_stats),
-        'errors': [e for s in league_stats for e in s['errors']],
+        'results': scrape_json_results_task(),
+        'upcoming': scrape_json_upcoming_task(),
     }
-
-
-def _enrich_leagues_workflow(league_pks, delay, json_url=None, notify=True):
-    """
-    Una tarea por liga y un callback de resumen. La separación entre ligas es un
-    `countdown` escalonado, no un `sleep` que retenga al worker (#601).
-    """
-    header = [
-        enrich_league_stats_task.s(pk, json_url).set(countdown=i * delay)
-        for i, pk in enumerate(league_pks)
-    ]
-    return chord(header)(enrich_leagues_summary_task.s(notify=notify))
-
-
-@shared_task(name='enrich_league_stats', bind=True)
-def enrich_league_stats_task(self, league_pk, json_url=None):
-    """Enriquece una liga y devuelve sus estadísticas (parte del chord de enrich_matches_json)."""
-    league, failed = _get_league(league_pk, {'enriched': 0, 'new': 0})
-    return failed or _enrich_league(league, json_url)
-
-
-@shared_task(name='enrich_leagues_summary', bind=True)
-def enrich_leagues_summary_task(self, league_stats, notify=True):
-    """Callback del chord: agrega las estadísticas por liga y avisa a admins si hubo errores."""
-    total_results = _summarize_enrichment(league_stats)
-    logger.info(
-        f"Enriquecimiento JSON completado - Procesadas: {total_results['leagues_processed']}, "
-        f"Exitosas: {total_results['leagues_success']}, "
-        f"Con errores: {total_results['leagues_errors']}, "
-        f"Partidos enriquecidos: {total_results['total_enriched']}, "
-        f"Partidos nuevos: {total_results['total_new']}"
-    )
-    if notify and total_results['leagues_errors'] > 0:
-        subject = "[VideosVoley] Errores en enriquecimiento JSON de partidos"
-        message = f"""
-        Se han detectado errores durante el enriquecimiento JSON de partidos:
-
-        - Ligas procesadas: {total_results['leagues_processed']}
-        - Ligas exitosas: {total_results['leagues_success']}
-        - Ligas con errores: {total_results['leagues_errors']}
-
-        Datos obtenidos:
-        - Partidos enriquecidos: {total_results['total_enriched']}
-        - Partidos nuevos: {total_results['total_new']}
-
-        Errores detectados:
-        {chr(10).join([f"- {e['league']}: {e['error']}" for e in total_results['errors'][:10]])}
-        """
-        send_technical_alert(subject, message)
-    return total_results
 
 
 @shared_task(name='enrich_matches_json', bind=True)
 def enrich_matches_json_task(self, league_id=None, delay=1.0):
+    """Nombre de la PeriodicTask ``enrich-matches``: delega en el flujo JSON unificado.
+
+    ``league_id`` y ``delay`` se aceptan por compatibilidad y no tienen efecto.
     """
-    Ejecuta enriquecimiento de partidos con datos JSON de la federación.
+    return _run_unified_json()
 
-    Si se proporciona league_id, enriquece solo esa liga (en línea, sin espera).
-    Si no, lanza una tarea por liga activa; el resumen y el email de errores
-    los produce `enrich_leagues_summary`.
-
-    Args:
-        league_id: ID de la federación de la liga (opcional)
-        delay: Segundos entre el arranque de una liga y la siguiente (default: 1.0)
-    """
-    logger.info("Iniciando enriquecimiento de partidos con datos JSON")
-
-    if league_id:
-        try:
-            league = League.objects.get(federation_id=league_id, is_active=True)
-        except League.DoesNotExist:
-            error_msg = f'Liga con ID {league_id} no encontrada o inactiva'
-            logger.error(error_msg)
-            return {'status': 'error', 'message': error_msg}
-        return _summarize_enrichment([_enrich_league(league)])
-
-    league_pks = list(League.objects.filter(is_active=True).values_list('pk', flat=True))
-    if not league_pks:
-        error_msg = 'No se encontraron ligas activas'
-        logger.warning(error_msg)
-        return {'status': 'error', 'message': error_msg}
-    _enrich_leagues_workflow(league_pks, delay)
-    return {'status': 'queued', 'leagues_queued': len(league_pks)}
-
-
-@shared_task(name='enrich_single_league_json', bind=True)
-def enrich_single_league_json_task(self, league_id, delay=1.0):
-    """
-    Ejecuta enriquecimiento JSON de una liga específica.
-    
-    Args:
-        league_id: ID de la federación de la liga a enriquecer
-        delay: Tiempo de espera en segundos (default: 1.0)
-    
-    Returns:
-        dict: Resultados del enriquecimiento
-    """
-    logger.info(f"Iniciando enriquecimiento JSON de liga con ID: {league_id}")
-    
-    try:
-        league = League.objects.get(federation_id=league_id, is_active=True)
-    except League.DoesNotExist:
-        error_msg = f'Liga con ID {league_id} no encontrada o inactiva'
-        logger.error(error_msg)
-        return {'status': 'error', 'message': error_msg}
-    
-    logger.info(f'Enriqueciendo liga: {league.name}')
-    
-    scraper = FederationScraper(league)
-    
-    try:
-        result = scraper.enrich_matches_with_json()
-        
-        if 'error' in result:
-            logger.error(f'Error: {result["error"]}')
-            return {
-                'status': 'error',
-                'league': league.name,
-                'league_id': league_id,
-                'message': result['error']
-            }
-        
-        enriched = result.get('enriched_matches', 0)
-        new_matches = result.get('new_matches', 0)
-        
-        summary = {
-            'status': 'success',
-            'league': league.name,
-            'league_id': league_id,
-            'enriched_matches': enriched,
-            'new_matches': new_matches,
-            'total_processed': enriched + new_matches
-        }
-        
-        logger.info(f'Enriquecimiento completado para {league.name}: {enriched} enriquecidos, {new_matches} nuevos')
-        return summary
-    
-    except Exception:
-        # Relanzar: Celery marca FAILURE y Sentry captura el traceback
-        raise
-
-
-@shared_task(name='enrich_upcoming_matches', bind=True)
-def enrich_upcoming_matches_task(self, delay=1.0):
-    """
-    Enriquece partidos próximos usando el endpoint op=1 que muestra los próximos partidos
-    """
-    try:
-        logger.info("Iniciando enriquecimiento de partidos próximos con datos JSON")
-        
-        from ilovevoley.competitions.scraping.federation import FederationScraper
-        
-        # Usar endpoint específico para próximos partidos
-        json_url = "https://www.voleibolib.net/JSON/get_partidos_desglose_competiciones.asp?op=1&fini=&ffin="
-        
-        # Obtener todas las ligas activas
-        from ilovevoley.competitions.models import League
-        leagues = League.objects.filter(is_active=True)
-        
-        # Filtrar solo ligas que tienen datos en el JSON actual
-        leagues_with_data = []
-        try:
-            import requests
-            response = requests.get(json_url, timeout=30)
-            json_data = json.loads(response.text)
-            
-            # Obtener IDs de grupos disponibles en el JSON
-            available_group_ids = set()
-            for categoria in json_data.get('categorias', []):
-                for competicion in categoria.get('competiciones', []):
-                    for fase in competicion.get('fases', []):
-                        for grupo in fase.get('grupos', []):
-                            available_group_ids.add(grupo.get('id'))
-            
-            # Filtrar ligas que tienen datos en el JSON
-            for league in leagues:
-                if str(league.federation_id) in available_group_ids:
-                    leagues_with_data.append(league)
-                else:
-                    logger.info(f"Saltando {league.name} - No hay datos en el JSON (federation_id: {league.federation_id})")
-            
-            leagues = leagues_with_data
-            logger.info(f"Ligas con datos en JSON: {len(leagues)} de {League.objects.filter(is_active=True).count()}")
-            
-        except Exception:
-            logger.exception("No se pudo filtrar ligas por datos JSON; se procesan todas las ligas activas")
-        
-        league_pks = [league.pk for league in leagues]
-        if not league_pks:
-            return {'status': 'error', 'error': 'No hay ligas activas para enriquecer'}
-        _enrich_leagues_workflow(league_pks, delay, json_url=json_url, notify=False)
-        return {'status': 'queued', 'leagues_queued': len(league_pks)}
-
-    except Exception:
-        # Relanzar: Celery marca FAILURE y Sentry captura el traceback
-        raise
 
 @shared_task(name='scrape_and_enrich_all', bind=True)
 def scrape_and_enrich_all_task(self, round_number=None, category_filter=None, delay=2.0):
@@ -272,7 +60,7 @@ def scrape_and_enrich_all_task(self, round_number=None, category_filter=None, de
 
 
 @shared_task(name='scrape_json_results', bind=True)
-def scrape_json_results_task(self, league_id=None, category_filter=None, delay=1.0, create_endpoint=False):
+def scrape_json_results_task(self, league_id=None, category_filter=None):
     """
     Ejecuta scraping de resultados usando el endpoint JSON op=0 (op=2 dejó de ser válido, #463).
     Usa el nuevo sistema unificado para máxima eficiencia.
@@ -280,8 +68,6 @@ def scrape_json_results_task(self, league_id=None, category_filter=None, delay=1
     Args:
         league_id: ID de la liga específica a procesar (opcional)
         category_filter: Filtrar solo ligas de una categoría específica (opcional)
-        delay: Tiempo de espera entre requests en segundos (default: 1.0)
-        create_endpoint: Crear endpoint de resultados JSON si no existe (default: False)
     
     Returns:
         dict: Estadísticas del scraping realizado
@@ -294,13 +80,11 @@ def scrape_json_results_task(self, league_id=None, category_filter=None, delay=1
         op_type='2',
         league_id=league_id,
         category_filter=category_filter,
-        delay=delay,
-        create_endpoint=create_endpoint
     )
 
 
 @shared_task(name='scrape_json_upcoming', bind=True)
-def scrape_json_upcoming_task(self, league_id=None, category_filter=None, delay=1.0, create_endpoint=False):
+def scrape_json_upcoming_task(self, league_id=None, category_filter=None):
     """
     Ejecuta scraping de partidos próximos usando el endpoint JSON op=1.
     Usa el nuevo sistema unificado para máxima eficiencia.
@@ -308,8 +92,6 @@ def scrape_json_upcoming_task(self, league_id=None, category_filter=None, delay=
     Args:
         league_id: ID de la liga específica a procesar (opcional)
         category_filter: Filtrar solo ligas de una categoría específica (opcional)
-        delay: Tiempo de espera entre requests en segundos (default: 1.0)
-        create_endpoint: Crear endpoint de partidos próximos JSON si no existe (default: False)
     
     Returns:
         dict: Estadísticas del scraping realizado
@@ -322,20 +104,11 @@ def scrape_json_upcoming_task(self, league_id=None, category_filter=None, delay=
         op_type='1',
         league_id=league_id,
         category_filter=category_filter,
-        delay=delay,
-        create_endpoint=create_endpoint
     )
 
 
-def _process_json_matches_from_group(league, partidos_data, categoria_name, grupo_id):
-    """Procesa los partidos encontrados en un grupo específico del JSON de resultados."""
-    scraper = FederationScraper(league)
-    return scraper._process_json_matches_unified(league, partidos_data, categoria_name, grupo_id, op_type='2')
-
-
-
 @shared_task(name='process_json_unified', bind=True)
-def process_json_unified_task(self, json_url, op_type='1', league_id=None, category_filter=None, delay=1.0, create_endpoint=False):
+def process_json_unified_task(self, json_url, op_type='1', league_id=None, category_filter=None):
     """
     Tarea genérica para procesar cualquier endpoint JSON de forma unificada.
     
@@ -344,8 +117,6 @@ def process_json_unified_task(self, json_url, op_type='1', league_id=None, categ
         op_type: Tipo de operación ('1' para próximos, '2' para resultados, etc.)
         league_id: ID de la liga específica a procesar (opcional)
         category_filter: Filtrar solo ligas de una categoría específica (opcional)
-        delay: Tiempo de espera entre requests en segundos (default: 1.0)
-        create_endpoint: Crear endpoint si no existe (default: False)
     
     Returns:
         dict: Estadísticas del procesamiento realizado
@@ -383,38 +154,6 @@ def process_json_unified_task(self, json_url, op_type='1', league_id=None, categ
             filter_by_db_leagues=True
         )
         
-        # Crear endpoints si es necesario
-        if create_endpoint and result.get('status') == 'success':
-            from ilovevoley.competitions.models import ScrapingEndpoint
-            
-            # Determinar el tipo de endpoint según op_type
-            if op_type == '1':
-                endpoint_type = 'json_matches'
-                parser_type = 'json_matches'
-            elif op_type == '2':
-                endpoint_type = 'json_results'
-                parser_type = 'json_results'
-            else:
-                endpoint_type = 'json_unified'
-                parser_type = 'json_unified'
-            
-            for league in leagues:
-                endpoint = league.endpoints.filter(
-                    endpoint_type=endpoint_type,
-                    is_active=True
-                ).first()
-                
-                if not endpoint:
-                    ScrapingEndpoint.objects.create(
-                        league=league,
-                        endpoint_type=endpoint_type,
-                        url_pattern=json_url,
-                        parser_type=parser_type,
-                        is_active=True,
-                        extra_params={'op_type': op_type}
-                    )
-                    logger.info(f'Endpoint {endpoint_type} creado para {league.name}')
-        
         # Enviar email de notificación si hay errores
         if result.get('errors'):
             subject = f'Errores en procesamiento JSON (op={op_type}) - {result.get("leagues_errors", 0)} ligas con problemas'
@@ -433,8 +172,6 @@ def process_json_unified_task(self, json_url, op_type='1', league_id=None, categ
 
 __all__ = [
     'enrich_matches_json_task',
-    'enrich_single_league_json_task',
-    'enrich_upcoming_matches_task',
     'scrape_and_enrich_all_task',
     'scrape_json_results_task',
     'scrape_json_upcoming_task',

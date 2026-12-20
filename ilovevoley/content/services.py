@@ -280,7 +280,7 @@ def queue_upload_batch_notifications(
     from django.core.cache import cache
     from django.db import transaction
 
-    debounce_seconds = getattr(settings, 'UPLOAD_BATCH_DEBOUNCE_SECONDS', 15)
+    debounce_seconds = settings.UPLOAD_BATCH_DEBOUNCE_SECONDS
     keys = upload_batch_cache_keys(organization_id, batch_id, album_group_id)
     state = cache.get(keys['state']) or {
         'pending_ids': [],

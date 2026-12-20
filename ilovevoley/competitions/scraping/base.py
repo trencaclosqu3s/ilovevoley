@@ -3,8 +3,10 @@
 import logging
 import re
 import time
+from datetime import datetime
 from typing import Any, Dict
 
+from django.utils import timezone
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -220,9 +222,20 @@ class BaseParser:
 
 
 
+def parse_fed_datetime(fecha: str, hora: str = ''):
+    """Fecha federativa ``dd/mm/YYYY`` y hora ``HH:MM`` opcional a datetime aware.
+
+    Sin hora queda a medianoche, que en la app significa «hora pendiente».
+    Lanza ``ValueError`` si no encaja con el formato.
+    """
+    if hora:
+        return timezone.make_aware(datetime.strptime(f'{fecha} {hora}', '%d/%m/%Y %H:%M'))
+    return timezone.make_aware(datetime.strptime(fecha, '%d/%m/%Y'))
+
 
 __all__ = [
     'clean_venue_name',
+    'parse_fed_datetime',
     'validate_volleyball_score',
     'validate_set_scores',
     'league_max_sets',

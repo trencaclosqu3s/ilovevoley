@@ -20,11 +20,6 @@ def _active_leagues(category_filter=None):
     return leagues
 
 
-def _mail_admins_on_errors(subject, message):
-    """Retrocompatibilidad interna: redirige a send_technical_alert."""
-    send_technical_alert(subject, message)
-
-
 def _get_league(league_pk, empty_stats):
     """
     (league, None), o (None, stats_fallidas) si la liga no se puede cargar.
@@ -747,10 +742,17 @@ def scrape_teams_task(league_id, category_name, dry_run=False, delay=1.0):
     logger.info(f"Iniciando scraping de equipos - Liga ID: {league_id}, Categoría: {category_name}")
     
     try:
+        # Sin liga registrada no hay endpoints que scrapear: la crea el descubrimiento o el admin.
+        scraper_league = League.objects.filter(federation_id=league_id).first()
+        if not scraper_league:
+            message = f'Liga con ID {league_id} no registrada'
+            logger.warning(message)
+            return {'status': 'error', 'league_id': league_id, 'category_name': category_name, 'message': message}
+
         # Buscar o crear la categoría
         category = None
         category_created = False
-        
+
         try:
             category = Category.objects.get(name=category_name)
             logger.info(f'Usando categoría existente: {category.name}')
@@ -765,80 +767,15 @@ def scrape_teams_task(league_id, category_name, dry_run=False, delay=1.0):
                 )
                 category_created = True
                 logger.info(f'Categoría creada: {category.name}')
-        
-        # Verificar si ya existe una liga con ese federation_id
-        existing_league = League.objects.filter(federation_id=league_id).first()
-        
-        if existing_league:
-            logger.info(f'Liga encontrada: {existing_league.name}')
-            # Verificar si la categoría ya está asignada a la liga
-            existing_categories = existing_league.categories.all()
-            if existing_categories and category not in existing_categories:
-                existing_cat_names = ', '.join([c.name for c in existing_categories])
-                logger.warning(
-                    f'ADVERTENCIA: La liga existente tiene categorías "{existing_cat_names}" '
-                    f'pero se especificó "{category_name}". Se usará la especificada.'
-                )
-        else:
-            logger.info(f'No se encontró liga con ID {league_id}. Se usará solo para scraping.')
-        
-        # Si existe una liga, usar esa; si no, crear una temporal
-        if existing_league:
-            # Usar liga existente
-            scraper_league = existing_league
-            logger.info(f'Usando liga existente: {scraper_league.name}')
-        else:
-            # Para equipos de ligas no registradas, usar la lógica del comando directo
-            # Reutilizar la lógica del comando scrape_teams
-            from django.core.management.base import CommandError
-            from ilovevoley.videos.management.commands.scrape_teams import Command as ScrapeTeamsCommand
-            
-            # Crear instancia del comando y ejecutar
-            command = ScrapeTeamsCommand()
-            
-            # Simular argumentos del comando
-            options = {
-                'league_id': league_id,
-                'category': category_name,
-                'verbose': True,
-                'dry_run': dry_run
-            }
-            
-            try:
-                # Capturar output del comando
-                import io
-                from contextlib import redirect_stdout, redirect_stderr
-                
-                stdout_capture = io.StringIO()
-                stderr_capture = io.StringIO()
-                
-                with redirect_stdout(stdout_capture), redirect_stderr(stderr_capture):
-                    command.handle(**options)
-                
-                # El comando maneja toda la lógica, solo devolvemos un resumen
-                summary = {
-                    'status': 'success',
-                    'league_id': league_id,
-                    'category_name': category_name,
-                    'category_created': category_created,
-                    'dry_run': dry_run,
-                    'message': 'Scraping completado usando comando directo',
-                    'command_output': stdout_capture.getvalue(),
-                    'command_errors': stderr_capture.getvalue()
-                }
-                
-                logger.info(f"Scraping de equipos completado usando comando directo")
-                return summary
-                
-            except CommandError as e:
-                logger.error(f"Error en comando de scraping: {e}")
-                return {
-                    'status': 'error',
-                    'league_id': league_id,
-                    'category_name': category_name,
-                    'message': str(e)
-                }
-        
+
+        existing_categories = scraper_league.categories.all()
+        if existing_categories and category not in existing_categories:
+            existing_cat_names = ', '.join([c.name for c in existing_categories])
+            logger.warning(
+                f'ADVERTENCIA: La liga existente tiene categorías "{existing_cat_names}" '
+                f'pero se especificó "{category_name}". Se usará la especificada.'
+            )
+
         logger.info(f'Iniciando scraping de equipos usando liga: {scraper_league.name}')
         if dry_run:
             logger.info('[MODO DRY RUN - No se guardarán cambios]')

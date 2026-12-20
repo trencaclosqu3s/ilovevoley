@@ -1,5 +1,5 @@
 from django import template
-from ilovevoley.videos.models import Image
+from ilovevoley.content.models import Image
 
 register = template.Library()
 

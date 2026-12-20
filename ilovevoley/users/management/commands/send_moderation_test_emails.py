@@ -3,7 +3,7 @@ Comando para probar emails de moderación con tokens de aprobación/rechazo
 """
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from ilovevoley.videos.models import Image, Match
+from ilovevoley.content.models import Image
 from ilovevoley.core.email_utils import send_notification_email
 from ilovevoley.core.moderation_views import generate_moderation_token
 import os

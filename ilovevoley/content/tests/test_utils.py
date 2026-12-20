@@ -5,11 +5,7 @@ from django.test import SimpleTestCase
 from PIL import Image as PILImage
 from PIL.ExifTags import Base, GPS
 
-from ilovevoley.videos.utils import (
-    convert_heic_to_jpeg,
-    process_uploaded_image,
-    sanitize_image,
-)
+from ilovevoley.videos.utils import sanitize_image
 
 
 def _create_image_with_gps(width=100, height=80, orientation=None, format='JPEG'):
@@ -40,6 +36,9 @@ class ImageSanitizationTests(SimpleTestCase):
         exif = sanitized_img.getexif()
         self.assertEqual(dict(exif.get_ifd(Base.GPSInfo)), {})
         self.assertNotIn(Base.Make, exif)
+        # El nombre original no se conserva: se sustituye por un UUID.
+        base_name = sanitized.name.split('.')[0]
+        self.assertEqual(uuid.UUID(base_name).hex, base_name)
 
     def test_sanitize_image_applies_exif_orientation_transpose(self):
         # Orientation 6 means 90 degrees CW rotation.
@@ -82,35 +81,6 @@ class ImageSanitizationTests(SimpleTestCase):
         sanitized_img = PILImage.open(sanitized)
         self.assertEqual(sanitized_img.mode, 'RGB')
         self.assertEqual(sanitized_img.format, 'JPEG')
-
-    def test_process_uploaded_image_sanitizes_and_reports_conversion(self):
-        cases = [
-            ('phone_pic.jpg', 'image/jpeg', 'JPEG', '.jpg', False),
-            ('phone_pic.png', 'image/png', 'PNG', '.png', True),
-        ]
-
-        for filename, content_type, img_format, expected_ext, expected_converted in cases:
-            with self.subTest(filename=filename):
-                raw_image = _create_image_with_gps(format=img_format)
-                uploaded = SimpleUploadedFile(filename, raw_image.read(), content_type=content_type)
-
-                processed_file, original_ext, was_converted = process_uploaded_image(uploaded)
-
-                self.assertEqual(original_ext, expected_ext)
-                self.assertEqual(was_converted, expected_converted)
-                # Check that EXIF/GPS was purged
-                processed_img = PILImage.open(processed_file)
-                self.assertEqual(dict(processed_img.getexif().get_ifd(Base.GPSInfo)), {})
-                # Name should be UUID
-                base_name = processed_file.name.split('.')[0]
-                self.assertEqual(uuid.UUID(base_name).hex, base_name)
-
-    def test_convert_heic_to_jpeg_purges_exif(self):
-        raw_image = _create_image_with_gps()
-        uploaded = SimpleUploadedFile('photo.heic', raw_image.read(), content_type='image/heic')
-        jpeg_buf = convert_heic_to_jpeg(uploaded)
-        saved_img = PILImage.open(jpeg_buf)
-        self.assertEqual(dict(saved_img.getexif().get_ifd(Base.GPSInfo)), {})
 
 
 from django.test import TestCase

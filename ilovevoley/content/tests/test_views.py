@@ -54,42 +54,6 @@ class ContentViewUrlTests(TestCase):
             user=self.user, organization=self.org, is_approved=True
         )
 
-    def test_image_moderation_requires_staff(self):
-        url = reverse('content:image_moderation')
-        # Anónimo redirige a login
-        response = self.client.get(url, HTTP_HOST='testclub.ilovevoley.es')
-        self.assertEqual(response.status_code, 302)
-        self.assertIn('/accounts/login/', response.url)
-
-        # Usuario normal recibe 403
-        self.client.force_login(self.user)
-        response = self.client.get(url, HTTP_HOST='testclub.ilovevoley.es')
-        self.assertEqual(response.status_code, 403)
-
-        # Usuario superusuario pasa con 200
-        self.user.is_superuser = True
-        self.user.save()
-        response = self.client.get(url, HTTP_HOST='testclub.ilovevoley.es')
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'content/image_moderation.html')
-
-        # Tenant admin pasa con 200 sin ser superusuario
-        from ilovevoley.users.models import Membership
-        self.user.is_superuser = False
-        self.user.save()
-        Membership.objects.filter(user=self.user, organization=self.org).update(role='admin')
-        response = self.client.get(url, HTTP_HOST='testclub.ilovevoley.es')
-        self.assertEqual(response.status_code, 200)
-
-        # Usuario con is_staff=True pero rol member en el tenant recibe 403
-        Membership.objects.filter(user=self.user, organization=self.org).update(role='member')
-        self.user.is_staff = True
-        self.user.save()
-        response = self.client.get(url, HTTP_HOST='testclub.ilovevoley.es')
-        self.assertEqual(response.status_code, 403)
-
-
-
 @override_settings(ALLOWED_HOSTS=['testclub.ilovevoley.es', 'localhost'])
 class ContentSeasonFilterTests(TestCase):
     """Vídeos y galería filtran por temporada activa por defecto."""
@@ -227,65 +191,6 @@ class ImageModerationTenantIsolationTests(TestCase):
             organization=self.org_b,
             status='pending',
         )
-
-    def test_image_moderation_view_only_lists_images_for_current_tenant(self):
-        self.client.force_login(self.staff_a)
-        url = reverse('content:image_moderation')
-        response = self.client.get(url, HTTP_HOST='cluba.ilovevoley.es')
-        self.assertEqual(response.status_code, 200)
-
-        images = list(response.context['page_obj'].object_list)
-        self.assertIn(self.image_a, images)
-        self.assertNotIn(self.image_b, images)
-        self.assertEqual(response.context['pending_count'], 1)
-
-    def test_image_moderate_action_returns_404_for_other_tenant_image(self):
-        self.client.force_login(self.staff_a)
-        url = reverse('content:image_moderate_action', args=[self.image_b.id])
-        response = self.client.get(url, HTTP_HOST='cluba.ilovevoley.es')
-        self.assertEqual(response.status_code, 404)
-
-        # POST también debe fallar con 404
-        post_response = self.client.post(
-            url, {'action': 'approve', 'moderation_notes': 'intento'}, HTTP_HOST='cluba.ilovevoley.es'
-        )
-        self.assertEqual(post_response.status_code, 404)
-        self.image_b.refresh_from_db()
-        self.assertEqual(self.image_b.status, 'pending')
-
-    def test_image_moderate_action_allows_own_tenant_image(self):
-        self.client.force_login(self.staff_a)
-        url = reverse('content:image_moderate_action', args=[self.image_a.id])
-        response = self.client.post(
-            url, {'action': 'approve', 'moderation_notes': 'Aprobada OK'}, HTTP_HOST='cluba.ilovevoley.es'
-        )
-        self.assertRedirects(response, reverse('content:image_moderation'))
-        self.image_a.refresh_from_db()
-        self.assertEqual(self.image_a.status, 'approved')
-        self.assertEqual(self.image_a.moderated_by, self.staff_a)
-        self.assertEqual(self.image_a.moderation_notes, 'Aprobada OK')
-
-    def test_image_moderate_bulk_only_modifies_own_tenant_images(self):
-        self.client.force_login(self.staff_a)
-        url = reverse('content:image_moderate_bulk')
-        response = self.client.post(
-            url,
-            {
-                'action': 'approve',
-                'image_ids': [self.image_a.id, self.image_b.id],
-                'notes': 'Bulk test',
-            },
-            HTTP_HOST='cluba.ilovevoley.es',
-        )
-        self.assertRedirects(response, reverse('content:image_moderation'))
-
-        self.image_a.refresh_from_db()
-        self.assertEqual(self.image_a.status, 'approved')
-
-        # image_b debe permanecer intacta en pending
-        self.image_b.refresh_from_db()
-        self.assertEqual(self.image_b.status, 'pending')
-        self.assertIsNone(self.image_b.moderated_by)
 
     def test_moderate_image_api_returns_404_for_other_tenant_image(self):
         self.client.force_login(self.staff_a)

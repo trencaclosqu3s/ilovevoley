@@ -214,7 +214,7 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.SUCCESS('  ✓ ALLOWED_HOSTS configurado'))
         
-        csrf_origins = getattr(settings, 'CSRF_TRUSTED_ORIGINS', [])
+        csrf_origins = settings.CSRF_TRUSTED_ORIGINS
         self.stdout.write(f'  CSRF_TRUSTED_ORIGINS: {", ".join(csrf_origins) if csrf_origins else "No configurado"}')
         if not csrf_origins:
             self.stdout.write(self.style.WARNING('  ⚠ CSRF_TRUSTED_ORIGINS no configurado'))

@@ -1,6 +1,7 @@
 """Scraper principal para la federación."""
 
-from datetime import datetime, timedelta
+from collections import Counter
+from datetime import timedelta
 import json
 import logging
 import re
@@ -10,7 +11,6 @@ from typing import Any, Dict, List, Optional
 
 from django.db import models, transaction
 from django.db.models import prefetch_related_objects
-from django.utils import timezone
 import requests
 
 from ilovevoley.competitions.services.delta_detector import (
@@ -40,7 +40,6 @@ logger = logging.getLogger(__name__)
 # Jornadas a cada lado de la actual en las que se busca un partido que no está en ella.
 MAX_ROUND_DISTANCE = 2
 MAX_LEAGUE_ROUNDS = 60  # tope de seguridad al recorrer una liga entera
-
 
 
 class FederationScraper:
@@ -301,9 +300,6 @@ class FederationScraper:
     
     def _process_json_matches_unified(self, league, partidos_data, categoria_name, grupo_id, op_type, round_map=None):
         """Procesa los partidos encontrados en un grupo específico del JSON usando el parser unificado"""
-        from unidecode import unidecode
-        from datetime import datetime
-        from django.utils import timezone
         
         from ilovevoley.teams.identity import notify_new_identity_candidates
 
@@ -662,31 +658,15 @@ class FederationScraper:
         Para formato alevín (3 sets, 2-1/1-2/3-0/0-3) estos contadores no aplican; en la vista
         se ocultan las estadísticas detalladas para ligas alevín.
         """
-        stats = {
-            'wins_3_0': 0, 'wins_3_1': 0, 'wins_3_2': 0,
-            'losses_2_3': 0, 'losses_1_3': 0, 'losses_0_3': 0
+        keys = {
+            (3, 0): 'wins_3_0', (3, 1): 'wins_3_1', (3, 2): 'wins_3_2',
+            (2, 3): 'losses_2_3', (1, 3): 'losses_1_3', (0, 3): 'losses_0_3',
         }
-        
         # Ligas alevín: no usamos el desglose 3-0/3-1/... (siempre 3 sets, 2-1 o 1-2)
         if self.league.match_format == 'alevin_balear':
-            return stats
-
-        for sets_won, sets_lost in results:
-            # Asegurarse de tener resultados válidos
-            if sets_won is None or sets_lost is None:
-                continue
-
-            # Clasificar resultado (formato estándar 5 sets)
-            if sets_won == 3:
-                if sets_lost == 0: stats['wins_3_0'] += 1
-                elif sets_lost == 1: stats['wins_3_1'] += 1
-                elif sets_lost == 2: stats['wins_3_2'] += 1
-            elif sets_lost == 3:
-                if sets_won == 2: stats['losses_2_3'] += 1
-                elif sets_won == 1: stats['losses_1_3'] += 1
-                elif sets_won == 0: stats['losses_0_3'] += 1
-                
-        return stats
+            return dict.fromkeys(keys.values(), 0)
+        counts = Counter(keys[r] for r in results if r in keys)
+        return {key: counts[key] for key in keys.values()}
 
     @transaction.atomic
     def update_standings(self, standings_data: List[Dict[str, Any]], team_objects: Dict[str, Team]):
@@ -733,7 +713,6 @@ class FederationScraper:
     @transaction.atomic
     def update_matches(self, matches_data: List[Dict[str, Any]], team_objects: Dict[str, Team]):
         """Actualiza partidos en la base de datos evitando duplicados"""
-        from datetime import timedelta
 
         # Partidos que este scrape confirma como vigentes: la federación es la
         # autoridad de qué fila del calendario vive y cuál es espejo (#485).
@@ -1394,416 +1373,6 @@ class FederationScraper:
         
         return result_summary
     
-    def enrich_matches_with_json(self, json_url: str = "https://www.voleibolib.net/JSON/get_partidos_desglose_competiciones.asp") -> Dict[str, Any]:
-        """
-        Enriquece partidos existentes con información del endpoint JSON de la federación.
-        Este endpoint proporciona información adicional como árbitros, personal técnico, etc.
-        OPTIMIZADO: Solo procesa grupos/ligas que tenemos en la base de datos.
-        """
-        try:
-            logger.info(f"Enriching matches with JSON data from: {json_url}")
-            
-            # Obtener IDs de ligas que tenemos en la base de datos
-            db_league_ids = set(League.objects.filter(federation_id__isnull=False).values_list('federation_id', flat=True))
-            logger.info(f"Found {len(db_league_ids)} leagues in database: {sorted(db_league_ids)}")
-            
-            # Obtener datos del JSON
-            response = self._fetch_json_with_retry(json_url)
-
-            # Parsear JSON
-            json_data = self._parse_json_response(response)
-            
-            enriched_count = 0
-            new_matches_count = 0
-            processed_groups = 0
-            skipped_groups = 0
-            
-            # Recopilar todos los partidos de grupos que tenemos en la BD
-            all_matches = []
-            group_league_map = {}  # Mapeo grupo_id -> league
-            
-            # Crear mapeo de grupo_id a league en una sola query
-            group_league_map = {
-                league.federation_id: league
-                for league in League.objects.filter(federation_id__in=db_league_ids, is_active=True)
-            }
-            
-            # Procesar cada categoría del JSON
-            for categoria in json_data.get('categorias', []):
-                categoria_name = categoria.get('nombre', '')
-                logger.debug(f"Processing category: {categoria_name}")
-                
-                # Procesar partidos de esta categoría
-                for competicion in categoria.get('competiciones', []):
-                    for fase in competicion.get('fases', []):
-                        for grupo in fase.get('grupos', []):
-                            grupo_id = str(grupo.get('id', ''))
-                            grupo_nombre = grupo.get('nombre', '')
-                            
-                            # Solo procesar si tenemos esta liga en la BD
-                            if grupo_id in db_league_ids:
-                                league = group_league_map.get(grupo_id)
-                                if league:
-                                    logger.info(f"Processing group: {grupo_nombre} (ID: {grupo_id}) -> League: {league.name}")
-                                    processed_groups += 1
-                                    
-                                    # Recopilar partidos de este grupo
-                                    for partido_data in grupo.get('partidos', []):
-                                        # Añadir información de la liga al partido para facilitar el procesamiento
-                                        partido_data['_league'] = league
-                                        partido_data['_grupo_id'] = grupo_id
-                                        all_matches.append(partido_data)
-                                else:
-                                    logger.warning(f"League not found for group {grupo_nombre} (ID: {grupo_id})")
-                            else:
-                                logger.debug(f"Skipping group {grupo_nombre} (ID: {grupo_id}) - not in database")
-                                skipped_groups += 1
-            
-            logger.info(f"Collected {len(all_matches)} matches from {processed_groups} groups (skipped {skipped_groups} groups)")
-            
-            # Ids ya en BD en una consulta, no un exists() por partido (#677)
-            existing_ids = set(Match.all_objects.filter(
-                federation_id__in={str(p.get('ID', '')) for p in all_matches} - {''}
-            ).values_list('federation_id', flat=True))
-
-            # Procesar todos los partidos recopilados
-            for partido_data in all_matches:
-                league = partido_data.pop('_league')
-                grupo_id = partido_data.pop('_grupo_id')
-                
-                # Verificar si el partido ya existe
-                json_match_id = str(partido_data.get('ID', ''))
-                match_exists = json_match_id in existing_ids
-
-                enriched = self._enrich_single_match(partido_data, league)
-                if enriched and json_match_id:
-                    existing_ids.add(json_match_id)  # un id repetido en el JSON ya existe la segunda vez
-                if enriched:
-                    if match_exists:
-                        enriched_count += 1
-                    else:
-                        new_matches_count += 1
-            
-            result = {
-                'status': 'success',
-                'enriched_matches': enriched_count,
-                'new_matches': new_matches_count,
-                'processed_groups': processed_groups,
-                'skipped_groups': skipped_groups,
-                'total_matches_processed': len(all_matches)
-            }
-            
-            logger.info(f"JSON enrichment completed: {enriched_count} matches enriched, {new_matches_count} new matches created from {processed_groups} groups")
-            return result
-            
-        except Exception as e:
-            logger.error(f"Error enriching matches with JSON: {e}", exc_info=True)
-            return {'error': str(e)}
-    
-    def _enrich_single_match(self, partido_data: Dict, league: League) -> bool:
-        """Enriquece un partido existente con datos del JSON"""
-        
-        # Buscar partido existente por federation_id del JSON
-        json_match_id = str(partido_data.get('ID', ''))
-        if not json_match_id:
-            return False
-        
-        logger.debug(f"Intentando enriquecer partido JSON ID={json_match_id} para liga {league.name}")
-        
-        match = None
-        
-        # Primero intentar buscar por federation_id del JSON (incluye withdrawn)
-        try:
-            match = self._visible_twin(Match.all_objects.get(federation_id=json_match_id))
-        except Match.DoesNotExist:
-            # Si no existe, buscar por otros criterios
-            # Extraer datos del partido del JSON
-            fecha_str = partido_data.get('FECHA', '')
-            hora_str = partido_data.get('HORA', '')
-            equipo_local = (partido_data.get('ELOCAL') or '').strip()
-            equipo_visitante = (partido_data.get('EVISITANTE') or '').strip()
-            club_local_id = str(partido_data.get('ID_CLUB_LOCAL', ''))
-            club_visitante_id = str(partido_data.get('ID_CLUB_VISITANTE', ''))
-            
-            if fecha_str and (equipo_local and equipo_visitante or (club_local_id and club_visitante_id)):
-                try:
-                    # Convertir fecha del formato DD/MM/YYYY a datetime
-                    from datetime import datetime
-                    fecha_obj = datetime.strptime(fecha_str, '%d/%m/%Y').date()
-                    
-                    # ESTRATEGIA 1: Buscar por IDs de clubes (más preciso)
-                    if club_local_id and club_visitante_id:
-                        from ilovevoley.teams.models import Club
-                        
-                        # Buscar clubes por federation_id
-                        club_local = Club.objects.filter(federation_id=club_local_id).first()
-                        club_visitante = Club.objects.filter(federation_id=club_visitante_id).first()
-                        
-                        if club_local and club_visitante:
-                            # Buscar partido por fecha y clubes
-                            matches_fecha = Match.objects.filter(
-                                league=league,
-                                match_date__date=fecha_obj
-                            )
-                            
-                            for match_candidate in matches_fecha:
-                                # Verificar si los equipos pertenecen a los clubes correctos
-                                local_team = match_candidate.home_team
-                                visitante_team = match_candidate.away_team
-                                
-                                if (local_team and local_team.club == club_local and 
-                                    visitante_team and visitante_team.club == club_visitante):
-                                    match = match_candidate
-                                    logger.info(f"Partido encontrado por IDs de clubes: {match}")
-                                    break
-                                elif (local_team and local_team.club == club_visitante and 
-                                      visitante_team and visitante_team.club == club_local):
-                                    match = match_candidate
-                                    logger.info(f"Partido encontrado por IDs de clubes (orden invertido): {match}")
-                                    break
-                    
-                    # ESTRATEGIA 2: Si no se encontró por clubes, buscar por nombres (fallback)
-                    if not match and equipo_local and equipo_visitante:
-                        equipo_local_norm = normalize_team_name(equipo_local)
-                        equipo_visitante_norm = normalize_team_name(equipo_visitante)
-                        logger.info(f"Nombres normalizados - JSON: local='{equipo_local_norm}', visitante='{equipo_visitante_norm}'")
-                        
-                        # Buscar partido por fecha, equipos y liga con búsqueda flexible
-                        matches_fecha = Match.objects.filter(
-                            league=league,
-                            match_date__date=fecha_obj
-                        )
-                        
-                        for match_candidate in matches_fecha:
-                            # Normalizar nombres de la BD
-                            local_bd = normalize_team_name(match_candidate.home_team_text or (match_candidate.home_team.name if match_candidate.home_team else ""))
-                            visitante_bd = normalize_team_name(match_candidate.away_team_text or (match_candidate.away_team.name if match_candidate.away_team else ""))
-                            logger.info(f"Nombres normalizados - BD: local='{local_bd}', visitante='{visitante_bd}'")
-                            
-                            # Verificar si coinciden (considerando que pueden estar en orden diferente)
-                            # Usar búsqueda de subcadenas más flexible
-                            def teams_match(team1_json, team2_json, team1_bd, team2_bd):
-                                """Verifica si dos equipos coinciden considerando subcadenas"""
-                                # Buscar coincidencias parciales
-                                match1 = (team1_json in team1_bd or team1_bd in team1_json) and \
-                                        (team2_json in team2_bd or team2_bd in team2_json)
-                                match2 = (team1_json in team2_bd or team2_bd in team1_json) and \
-                                        (team2_json in team1_bd or team1_bd in team2_json)
-                                return match1 or match2
-                            
-                            if teams_match(equipo_local_norm, equipo_visitante_norm, local_bd, visitante_bd):
-                                match = match_candidate
-                                logger.info(f"Partido encontrado por búsqueda flexible: {match}")
-                                break
-                        
-                except ValueError:
-                    # Error en formato de fecha
-                    pass
-        
-        if not match:
-            logger.info(f"No se encontró partido para enriquecer: ID={json_match_id}, fecha={fecha_str}, local={equipo_local}, visitante={equipo_visitante}")
-            
-            # Intentar crear un partido nuevo si no existe
-            try:
-                created = self._create_match_from_json(partido_data, league)
-                if created:
-                    logger.info(f"Created new match from JSON: ID={json_match_id}")
-                    return True
-            except Exception as e:
-                logger.error(f"Error creating new match from JSON: {e}", exc_info=True)
-            
-            # Buscar partidos similares para debug
-            if fecha_str and equipo_local and equipo_visitante:
-                try:
-                    from datetime import datetime
-                    fecha_obj = datetime.strptime(fecha_str, '%d/%m/%Y').date()
-                    matches_similares = Match.objects.filter(
-                        league=league,
-                        match_date__date=fecha_obj
-                    )
-                    logger.info(f"Partidos encontrados en la misma fecha: {matches_similares.count()}")
-                    for m in matches_similares[:3]:
-                        logger.info(f"  - {m}: local='{m.home_team_text or (m.home_team.name if m.home_team else 'N/A')}', visitante='{m.away_team_text or (m.away_team.name if m.away_team else 'N/A')}'")
-                except Exception as e:
-                    logger.info(f"Error buscando partidos similares: {e}")
-            return False
-        
-        # Extraer datos de enriquecimiento
-        referee1 = (partido_data.get('arbitro1') or '').strip()
-        referee2 = (partido_data.get('arbitro2') or '').strip()
-        scorer = (partido_data.get('anotador') or '').strip()
-        timekeeper = (partido_data.get('cronometrador') or '').strip()
-        delegate = (partido_data.get('delegado') or '').strip()
-        field_address = (partido_data.get('Direccion_Campo') or '').strip()
-        
-        # Actualizar campos si están vacíos o si hay nueva información
-        updated = False
-        
-        if referee1 and not match.referee1:
-            match.referee1 = referee1
-            updated = True
-        
-        if referee2 and not match.referee2:
-            match.referee2 = referee2
-            updated = True
-        
-        if scorer and not match.scorer:
-            match.scorer = scorer
-            updated = True
-        
-        if timekeeper and not match.timekeeper:
-            match.timekeeper = timekeeper
-            updated = True
-        
-        if delegate and not match.delegate:
-            match.delegate = delegate
-            updated = True
-        
-        if field_address and not match.field_address:
-            match.field_address = field_address
-            updated = True
-
-        if 'COMENTARIO' in partido_data:
-            comment = (partido_data['COMENTARIO'] or '').strip()
-            if comment != match.federation_comment:
-                match.federation_comment = comment
-                updated = True
-        
-        # Actualizar IDs de clubes de la federación
-        federation_club_local_id = str(partido_data.get('ID_CLUB_LOCAL', ''))
-        federation_club_away_id = str(partido_data.get('ID_CLUB_VISITANTE', ''))
-        
-        if federation_club_local_id and not match.federation_club_local_id:
-            match.federation_club_local_id = federation_club_local_id
-            updated = True
-        
-        if federation_club_away_id and not match.federation_club_away_id:
-            match.federation_club_away_id = federation_club_away_id
-            updated = True
-        
-        # Actualizar acta si está disponible
-        acta_url = build_acta_url(partido_data.get('acta_html'), partido_data.get('ID'))
-        if acta_url and (not match.acta_html or not match.acta_html.startswith(('http://', 'https://'))):
-            match.acta_html = acta_url
-            updated = True
-            logger.debug(f"URL del acta construida: {acta_url}")
-        
-        if updated:
-            match.save()
-            logger.debug(f"Enriched match: {match}")
-        
-        return updated
-    
-    def _build_acta_url(self, partido_data: Dict) -> str:
-        """Construye la URL completa del acta usando el ID del partido"""
-        return build_acta_url(partido_data.get('acta_html'), partido_data.get('ID'))
-    
-    def _create_match_from_json(self, partido_data: Dict, league: League) -> bool:
-        """Crea un partido nuevo desde datos JSON si no existe"""
-        
-        # Solo crear si no existe ya
-        json_match_id = str(partido_data.get('ID', ''))
-        if not json_match_id:
-            return False
-            
-        # Verificar si ya existe un partido con este federation_id (incluye withdrawn)
-        if Match.all_objects.filter(federation_id=json_match_id).exists():
-            logger.debug(f"Match with federation_id {json_match_id} already exists, skipping creation")
-            return False
-        
-        # Extraer equipos
-        home_team_name = (partido_data.get('ELOCAL') or '').strip()
-        away_team_name = (partido_data.get('EVISITANTE') or '').strip()
-        
-        if not home_team_name or not away_team_name:
-            return False
-        
-        # Buscar equipos en la base de datos
-        home_sponsor = (partido_data.get('ELOCALPAT') or '').strip()
-        away_sponsor = (partido_data.get('EVISITANTEPAT') or '').strip()
-        home_team = self._find_team_by_name(home_team_name, league, sponsor_name=home_sponsor)
-        away_team = self._find_team_by_name(away_team_name, league, sponsor_name=away_sponsor)
-        
-        if not home_team or not away_team:
-            logger.debug(f"Teams not found for JSON match: {home_team_name} vs {away_team_name}")
-            return False
-
-        self._sync_sponsor_name(home_team, home_team_name, home_sponsor)
-        self._sync_sponsor_name(away_team, away_team_name, away_sponsor)
-        
-        # Parsear fecha
-        fecha_str = partido_data.get('FECHA', '')
-        hora_str = partido_data.get('HORA', '')
-        
-        if not fecha_str:
-            return False
-        
-        try:
-            if hora_str:
-                match_datetime = datetime.strptime(f"{fecha_str} {hora_str}", "%d/%m/%Y %H:%M")
-            else:
-                match_datetime = datetime.strptime(fecha_str, "%d/%m/%Y")
-            
-            match_datetime = timezone.make_aware(match_datetime)
-            
-        except ValueError:
-            return False
-        
-        # VERIFICAR DUPLICADOS: Buscar si ya existe un partido con los mismos equipos y fecha
-        from datetime import timedelta
-        date_start = match_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
-        date_end = date_start + timedelta(days=1)
-        
-        existing_match = Match.all_objects.filter(
-            league=league,
-            home_team=home_team,
-            away_team=away_team,
-            match_date__gte=date_start,
-            match_date__lt=date_end,
-            is_friendly=False  # Solo verificar partidos oficiales
-        ).first()
-
-        if existing_match:
-            logger.info(f"Match already exists (by teams and date): {home_team.name} vs {away_team.name} on {match_datetime.date()}")
-            return False
-        
-        # Validar resultado antes de crear nuevo partido
-        home_score = partido_data.get('RESULTADO_LOCAL')
-        away_score = partido_data.get('RESULTADO_VISITANTE')
-        
-        if home_score is not None and away_score is not None:
-            if not validate_volleyball_score(home_score, away_score, league):
-                logger.warning(f"Resultado inválido para nuevo partido: {home_team.name} vs {away_team.name} - {home_score}-{away_score}")
-                # No crear partido con resultado inválido
-                return False
-        
-        # Crear partido
-        match = Match.objects.create(
-            league=league,
-            home_team=home_team,
-            away_team=away_team,
-            match_date=match_datetime,
-            home_score=home_score,
-            away_score=away_score,
-            venue=clean_venue_name(partido_data.get('Campo') or ''),
-            city=(partido_data.get('Municipio') or '').strip(),
-            referee1=(partido_data.get('arbitro1') or '').strip(),
-            referee2=(partido_data.get('arbitro2') or '').strip(),
-            scorer=(partido_data.get('anotador') or '').strip(),
-            timekeeper=(partido_data.get('cronometrador') or '').strip(),
-            delegate=(partido_data.get('delegado') or '').strip(),
-            field_address=(partido_data.get('Direccion_Campo') or '').strip(),
-            federation_club_local_id=str(partido_data.get('ID_CLUB_LOCAL', '')),
-            federation_club_away_id=str(partido_data.get('ID_CLUB_VISITANTE', '')),
-            federation_id=json_match_id,
-            acta_html=self._build_acta_url(partido_data),
-            federation_comment=(partido_data.get('COMENTARIO') or '').strip(),
-            status='scheduled'
-        )
-        
-        logger.info(f"Created new match from JSON: {match}")
-        return True
-    
     @staticmethod
     def _sync_sponsor_name(team: Team, base_name: str, sponsor_name: str) -> None:
         """Sincroniza ``sponsor_name`` con ELOCALPAT/EVISITANTEPAT.
@@ -1948,14 +1517,6 @@ class FederationScraper:
         return team
 
     @staticmethod
-    def _is_other_club(team: Team, club_fed_id: str) -> bool:
-        """El equipo encontrado por nombre es de otro club según la federación (#380)."""
-        from ilovevoley.teams.services import EMPTY_CLUB_IDS
-        if club_fed_id in EMPTY_CLUB_IDS or team.club_id is None:
-            return False
-        return team.club.federation_id != club_fed_id
-
-    @staticmethod
     def _assign_federation_club(team: Team, club_fed_id: str) -> bool:
         """Asigna a un equipo sin club el club federativo que trae el partido.
 
@@ -2025,8 +1586,6 @@ class FederationScraper:
         )
 
         return results
-
-
 
 
 __all__ = [

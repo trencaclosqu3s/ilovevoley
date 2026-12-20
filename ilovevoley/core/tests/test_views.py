@@ -1,4 +1,4 @@
-from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -20,9 +20,6 @@ def _count_script(content, needle):
     return len(re.findall(rb'<script[^>]+src="[^"]*' + needle.encode() + rb'[^"]*"', content))
 
 from ilovevoley.content.models import Image
-from ilovevoley.core import views as core_views
-from ilovevoley.videos.views import moderation as vid_moderation
-from ilovevoley.videos.views import pages as vid_pages
 
 TINY_GIF = (
     b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!'
@@ -119,17 +116,6 @@ class LandingViewTest(TestCase):
         css_idx = content.find('css/app.css')
         style_idx = content.find('--brand: #112233')
         self.assertLess(css_idx, style_idx, "app.css debe cargarse antes del <style> del tenant")
-
-
-class CoreReExportCompatibilityTest(SimpleTestCase):
-    """Verifica que las importaciones históricas desde videos sigan funcionando."""
-
-    def test_views_are_reexported(self):
-        self.assertIs(vid_pages.about, core_views.about)
-        self.assertIs(vid_moderation.moderation_panel, core_views.moderation_panel)
-        self.assertIs(vid_moderation.moderation_counts_api, core_views.moderation_counts_api)
-        self.assertIs(vid_moderation.approve_user_api, core_views.approve_user_api)
-        self.assertIs(vid_moderation.reject_user_api, core_views.reject_user_api)
 
 
 @override_settings(ALLOWED_HOSTS=['testclub.ilovevoley.es', 'localhost'])
@@ -380,6 +366,23 @@ class TenantManagerModerationTest(TestCase):
         self.assertIn(img_a, pending_images)
         self.assertNotIn(img_b, pending_images)
         self.assertEqual(response.context['pending_images_count'], 1)
+
+    def test_panel_warns_about_tagged_people_without_image_consent(self):
+        """El panel avisa al moderar una foto con deportistas sin consentimiento de imagen."""
+        from ilovevoley.rosters.models import Person
+
+        img = Image.objects.create(
+            image=SimpleUploadedFile('a.jpg', TINY_GIF, content_type='image/jpeg'),
+            title='Imagen A', uploaded_by=self.manager, organization=self.org_a, status='pending',
+        )
+        img.persons.add(
+            Person.objects.create(first_name='Sin', last_name='Permiso', birth_year=2012,
+                                  image_consent=Person.ImageConsent.NONE),
+            Person.objects.create(first_name='Con', last_name='Permiso', birth_year=2012),
+        )
+        self.client.force_login(self.manager)
+        response = self.client.get(reverse('core:moderation_panel'), HTTP_HOST='cluba.ilovevoley.es')
+        self.assertContains(response, '1 deportista sin consentimiento de imagen')
 
     def test_manager_counts_api_scopes_pending_images_to_tenant(self):
         Image.objects.create(

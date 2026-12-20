@@ -452,7 +452,7 @@ def regenerate_calendar_token(request):
 @require_GET
 def webpush_vapid_key(request):
     """Devuelve la clave pública VAPID para suscripción Web Push en el cliente."""
-    public_key = getattr(settings, 'VAPID_PUBLIC_KEY', '')
+    public_key = settings.VAPID_PUBLIC_KEY
     return JsonResponse({'public_key': public_key})
 
 

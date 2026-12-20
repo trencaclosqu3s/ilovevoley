@@ -20,38 +20,6 @@
         return outputArray;
     }
 
-    function getCookie(name) {
-        var cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            var cookies = document.cookie.split(';');
-            for (var i = 0; i < cookies.length; i++) {
-                var cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    // No hacer break: si hay cookies duplicadas (host-only vs .ilovevoley.es),
-                    // la última coincide con lo que SimpleCookie de Python procesa en el backend.
-                }
-            }
-        }
-        return cookieValue;
-    }
-
-    function getCsrfToken() {
-        if (typeof window.getCsrfToken === 'function') {
-            var token = window.getCsrfToken();
-            if (token) return token;
-        }
-        var meta = document.querySelector('meta[name="csrf-token"]');
-        if (meta && meta.content) {
-            return meta.content;
-        }
-        var input = document.querySelector('[name=csrfmiddlewaretoken]');
-        if (input && input.value) {
-            return input.value;
-        }
-        return getCookie('csrftoken');
-    }
-
     function cleanupDuplicateCsrfCookies() {
         var matches = document.cookie.match(/(?:^|;\s*)csrftoken=/g);
         if (matches && matches.length > 1) {
@@ -307,7 +275,7 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-CSRFToken': getCsrfToken()
+                            'X-CSRFToken': window.getCsrfToken()
                         },
                         body: JSON.stringify({
                             endpoint: sub.endpoint,
@@ -337,7 +305,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRFToken': getCsrfToken()
+                        'X-CSRFToken': window.getCsrfToken()
                     },
                     body: JSON.stringify({ endpoint: endpoint })
                 });

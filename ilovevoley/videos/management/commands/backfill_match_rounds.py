@@ -2,7 +2,7 @@ import logging
 
 from django.core.management.base import BaseCommand, CommandError
 
-from ilovevoley.videos.models import League, Match
+from ilovevoley.competitions.models import League, Match
 from ilovevoley.competitions.scraping.federation import FederationScraper
 
 logger = logging.getLogger(__name__)

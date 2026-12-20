@@ -40,7 +40,7 @@ def serve_mark_clip(mark):
     path = _clip_path(mark)
     if not path.is_file():
         raise Http404
-    if getattr(settings, 'PROTECTED_MEDIA_USE_X_ACCEL', not settings.DEBUG):
+    if settings.PROTECTED_MEDIA_USE_X_ACCEL:
         response = HttpResponse(content_type='video/mp4')
         response['X-Accel-Redirect'] = f'{settings.SCOREBOARD_CLIPS_INTERNAL_URL}{path.name}'
     else:

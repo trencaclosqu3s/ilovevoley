@@ -3,7 +3,7 @@ from contextlib import redirect_stdout
 
 from django.test import TestCase
 from ilovevoley.core.models import Season
-from ilovevoley.videos.models import League, ScrapingEndpoint
+from ilovevoley.competitions.models import League, ScrapingEndpoint
 
 
 class LeagueSignalTests(TestCase):

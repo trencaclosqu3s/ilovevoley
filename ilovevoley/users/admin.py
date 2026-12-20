@@ -183,7 +183,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
                     'message': message,
                     'send_copy': send_copy,
                     'default_from_email': settings.DEFAULT_FROM_EMAIL,
-                    'site_name': getattr(settings, 'SITE_NAME', 'I Love Voley'),
+                    'site_name': settings.SITE_NAME,
                 })
 
             recipient_ids = list(selected_users.values_list('pk', flat=True))
@@ -241,7 +241,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
             'message': '',
             'send_copy': True,
             'default_from_email': settings.DEFAULT_FROM_EMAIL,
-            'site_name': getattr(settings, 'SITE_NAME', 'I Love Voley'),
+            'site_name': settings.SITE_NAME,
         })
 
     send_email_action.short_description = "✉️ Enviar correo a usuarios seleccionados"
@@ -282,7 +282,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
                     'message': message,
                     'send_copy': send_copy,
                     'default_from_email': settings.DEFAULT_FROM_EMAIL,
-                    'site_name': getattr(settings, 'SITE_NAME', 'I Love Voley'),
+                    'site_name': settings.SITE_NAME,
                 })
 
             from ilovevoley.core.email_utils import enqueue_on_commit
@@ -326,7 +326,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
             'message': '',
             'send_copy': True,
             'default_from_email': settings.DEFAULT_FROM_EMAIL,
-            'site_name': getattr(settings, 'SITE_NAME', 'I Love Voley'),
+            'site_name': settings.SITE_NAME,
         })
 
     @action(description="Enviar correo", icon="mail")

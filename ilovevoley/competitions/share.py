@@ -17,12 +17,12 @@ SET_LABELS_CACHE_TTL = 60 * 60 * 24
 
 def default_hours():
     """Horas por defecto del enlace, tomadas de settings con fallback a 48."""
-    hours = getattr(settings, 'MATCH_SHARE_LINK_DEFAULT_HOURS', 48)
+    hours = settings.MATCH_SHARE_LINK_DEFAULT_HOURS
     return hours if hours in ALLOWED_HOURS else 48
 
 
 def max_hours():
-    return getattr(settings, 'MATCH_SHARE_LINK_MAX_HOURS', 720)
+    return settings.MATCH_SHARE_LINK_MAX_HOURS
 
 
 def create_match_share_link(match, organization, user, hours=None):

@@ -293,18 +293,6 @@ class Organization(models.Model):
         )
 
     @property
-    def active_branches(self):
-        """Ramas que compite la organización, según sus booleanos."""
-        branches = set()
-        if self.has_male_branch:
-            branches.add(GENDER_MALE)
-        if self.has_female_branch:
-            branches.add(GENDER_FEMALE)
-        if self.has_mixed_branch:
-            branches.add(GENDER_MIXED)
-        return branches
-
-    @property
     def instagram_handle(self):
         if not self.instagram_url:
             return ''
