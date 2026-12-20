@@ -39,9 +39,7 @@ urlpatterns = [
     _legacy('imagenes/<int:image_id>/', 'content:image_detail'),
     _legacy('partidos/<int:match_id>/imagenes/', 'content:match_images'),
     _legacy('imagenes/album/<uuid:album_group_id>/', 'content:album_group_images'),
-    _legacy('admin/imagenes/moderar/', 'content:image_moderation'),
-    _legacy('admin/imagenes/<int:image_id>/moderar/', 'content:image_moderate_action'),
-    _legacy('admin/imagenes/moderar-masivo/', 'content:image_moderate_bulk'),
+    _legacy('admin/imagenes/moderar/', 'core:moderation_panel'),
     _legacy('api/images/<int:image_id>/moderate/', 'content:moderate_image_api'),
 
     # competitions: ligas, partidos, clasificación y calendario

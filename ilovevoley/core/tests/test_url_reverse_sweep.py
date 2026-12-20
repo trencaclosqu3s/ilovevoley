@@ -120,9 +120,7 @@ LEGACY_VIDEOS_REDIRECTS = [
         '/videos/imagenes/album/00000000-0000-0000-0000-000000000001/',
         '/content/imagenes/album/00000000-0000-0000-0000-000000000001/',
     ),
-    ('/videos/admin/imagenes/moderar/', '/content/admin/imagenes/moderar/'),
-    ('/videos/admin/imagenes/1/moderar/', '/content/admin/imagenes/1/moderar/'),
-    ('/videos/admin/imagenes/moderar-masivo/', '/content/admin/imagenes/moderar-masivo/'),
+    ('/videos/admin/imagenes/moderar/', '/core/moderacion/'),
     ('/videos/api/images/1/moderate/', '/content/api/images/1/moderate/'),
     # competitions
     ('/videos/ligas/', '/competitions/ligas/'),

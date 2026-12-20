@@ -367,6 +367,23 @@ class TenantManagerModerationTest(TestCase):
         self.assertNotIn(img_b, pending_images)
         self.assertEqual(response.context['pending_images_count'], 1)
 
+    def test_panel_warns_about_tagged_people_without_image_consent(self):
+        """El panel avisa al moderar una foto con deportistas sin consentimiento de imagen."""
+        from ilovevoley.rosters.models import Person
+
+        img = Image.objects.create(
+            image=SimpleUploadedFile('a.jpg', TINY_GIF, content_type='image/jpeg'),
+            title='Imagen A', uploaded_by=self.manager, organization=self.org_a, status='pending',
+        )
+        img.persons.add(
+            Person.objects.create(first_name='Sin', last_name='Permiso', birth_year=2012,
+                                  image_consent=Person.ImageConsent.NONE),
+            Person.objects.create(first_name='Con', last_name='Permiso', birth_year=2012),
+        )
+        self.client.force_login(self.manager)
+        response = self.client.get(reverse('core:moderation_panel'), HTTP_HOST='cluba.ilovevoley.es')
+        self.assertContains(response, '1 deportista sin consentimiento de imagen')
+
     def test_manager_counts_api_scopes_pending_images_to_tenant(self):
         Image.objects.create(
             image=SimpleUploadedFile('a.jpg', TINY_GIF, content_type='image/jpeg'),

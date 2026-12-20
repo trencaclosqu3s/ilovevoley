@@ -13,6 +13,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
@@ -22,6 +23,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from ilovevoley.content.models import Image, ImageRemovalRequest
+from ilovevoley.rosters.models import Person
 from ilovevoley.core.context_processors import DEFAULT_BRAND
 from ilovevoley.core.forms import SeasonWizardForm
 from ilovevoley.core.models import Organization, Season
@@ -633,6 +635,11 @@ def moderation_panel(request):
             pending_images = Image.objects.none()
     else:
         pending_images = Image.objects.none()
+    pending_images = pending_images.annotate(
+        no_consent_count=Count(
+            'persons', filter=Q(persons__image_consent=Person.ImageConsent.NONE), distinct=True
+        )
+    )
 
     from ilovevoley.competitions.models import CallUpPlayer
 

@@ -1,5 +1,4 @@
 from django import forms
-from django.conf import settings
 from django.db.models import Q
 from django.forms import formset_factory
 from django.utils.translation import gettext_lazy as _
@@ -315,39 +314,6 @@ class ImageUploadForm(forms.ModelForm):
         # No bloquear el formulario - será una recomendación visual en el frontend
         
         return cleaned_data
-
-
-class ImageModerationForm(forms.ModelForm):
-    """Formulario para moderación de imágenes por admin"""
-    
-    MODERATION_ACTIONS = [
-        ('approve', _('Aprobar')),
-        ('reject', _('Rechazar')),
-    ]
-    
-    action = forms.ChoiceField(
-        choices=MODERATION_ACTIONS,
-        widget=forms.RadioSelect,
-        label=_('Acción')
-    )
-    
-    class Meta:
-        model = Image
-        fields = ['moderation_notes']
-        widgets = {
-            'moderation_notes': forms.Textarea(attrs={
-                'class': 'w-full px-3 py-2 border border-gray-300 rounded-lg',
-                'rows': 3,
-                'placeholder': _('Notas de moderación (opcional)')
-            }),
-        }
-        labels = {
-            'moderation_notes': _('Notas'),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['moderation_notes'].required = False
 
 
 class ImageFilterForm(forms.Form):

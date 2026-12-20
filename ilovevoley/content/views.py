@@ -5,7 +5,7 @@ import uuid
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -47,14 +47,13 @@ from .services import apply_image_tags, moderate_image, taggable_persons
 from .forms import (
     CommentForm,
     ImageFilterForm,
-    ImageModerationForm,
     ImageUploadForm,
     VideoBulkSharedForm,
     VideoEntryFormSet,
     VideoForm,
 )
 from .favorites import annotate_favorites
-from .models import Comment, Image, ImageFavorite, ImageRemovalRequest, SharedUpload, Video
+from .models import Image, ImageFavorite, ImageRemovalRequest, SharedUpload, Video
 from .services import queue_match_media_push, queue_upload_batch_notifications
 from .thumbnails import schedule_thumbnail_generation
 
@@ -1848,104 +1847,6 @@ def album_group_images(request, album_group_id):
 # Vistas de moderación de imágenes
 # ---------------------------------------------------------------------------
 
-@tenant_access_required(staff=True)
-def image_moderation(request):
-    """Vista de moderación para admins y managers del tenant actual."""
-    images = Image.objects.select_related(
-        'match__home_team', 'match__away_team', 'match__league',
-        'uploaded_by'
-    ).prefetch_related('categories').filter(status='pending').for_tenant(
-        request.tenant
-    ).annotate(
-        no_consent_count=Count(
-            'persons', filter=Q(persons__image_consent=Person.ImageConsent.NONE), distinct=True
-        )
-    ).order_by('upload_date')
-    
-    # Paginación
-    paginator = Paginator(images, 20)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-    
-    context = {
-        'page_obj': page_obj,
-        'pending_count': page_obj.paginator.count,
-    }
-    
-    return render(request, 'content/image_moderation.html', context)
-
-
-@tenant_access_required(staff=True)
-def image_moderate_action(request, image_id):
-    """Acción de moderación individual acotada al tenant actual."""
-    image = get_tenant_object_or_404(
-        Image.objects, request.tenant, id=image_id, status='pending'
-    )
-    
-    if request.method == 'POST':
-        form = ImageModerationForm(request.POST, instance=image)
-        if form.is_valid():
-            action = form.cleaned_data['action']
-            notes = form.cleaned_data['moderation_notes']
-            
-            moderate_image(
-                actor=request.user,
-                tenant=request.tenant,
-                image=image,
-                decision=action,
-                notes=notes,
-            )
-            
-            action_text = _('aprobada') if action == 'approve' else _('rechazada')
-            messages.success(request, _('Imagen %(action)s correctamente.') % {'action': action_text})
-            return redirect('content:image_moderation')
-    else:
-        form = ImageModerationForm()
-    
-    context = {
-        'image': image,
-        'form': form,
-        'persons_without_consent': image.persons.filter(image_consent=Person.ImageConsent.NONE),
-    }
-    
-    return render(request, 'content/image_moderate.html', context)
-
-
-@tenant_access_required(staff=True)
-def image_moderate_bulk(request):
-    """Moderación masiva de imágenes acotada al tenant actual."""
-    if request.method == 'POST':
-        action = request.POST.get('action')
-        image_ids = request.POST.getlist('image_ids')
-        notes = request.POST.get('notes', '')
-        
-        if action in ['approve', 'reject'] and image_ids:
-            images = Image.objects.filter(
-                id__in=image_ids, status='pending'
-            ).for_tenant(request.tenant)
-            count = 0
-            for image in images:
-                try:
-                    moderate_image(
-                        actor=request.user,
-                        tenant=request.tenant,
-                        image=image,
-                        decision=action,
-                        notes=notes,
-                        validate_permission=False,
-                    )
-                    count += 1
-                except ValueError:
-                    continue
-            
-            action_text = _('aprobadas') if action == 'approve' else _('rechazadas')
-            messages.success(request, _('%(count)s imágenes %(action)s.') % {'count': count, 'action': action_text})
-        
-        return redirect('content:image_moderation')
-    
-    return redirect('content:image_moderation')
-
-
 @ratelimit(key='user_or_ip', rate='30/m', block=True)
 @login_required
 @require_POST
@@ -2053,7 +1954,6 @@ def favorite_images(request):
     })
 
 
-
 __all__ = [
     'video_list',
     'video_create',
@@ -2068,9 +1968,6 @@ __all__ = [
     'image_detail',
     'match_images',
     'album_group_images',
-    'image_moderation',
-    'image_moderate_action',
-    'image_moderate_bulk',
     'moderate_image_api',
     'toggle_image_favorite',
     'favorite_images',

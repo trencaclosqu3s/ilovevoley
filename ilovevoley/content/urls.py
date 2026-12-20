@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 from . import views_album_zip
 
@@ -52,8 +53,7 @@ urlpatterns = [
     ),
     
     # URLs de moderación de imágenes
-    path('admin/imagenes/moderar/', views.image_moderation, name='image_moderation'),
-    path('admin/imagenes/<int:image_id>/moderar/', views.image_moderate_action, name='image_moderate_action'),
-    path('admin/imagenes/moderar-masivo/', views.image_moderate_bulk, name='image_moderate_bulk'),
+    # La moderación de imágenes vive en el panel unificado de core
+    path('admin/imagenes/moderar/', RedirectView.as_view(pattern_name='core:moderation_panel', permanent=True), name='image_moderation'),
     path('api/images/<int:image_id>/moderate/', views.moderate_image_api, name='moderate_image_api'),
 ]
