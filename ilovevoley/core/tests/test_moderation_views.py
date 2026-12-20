@@ -23,7 +23,7 @@ from ilovevoley.core.moderation_views import (
     NOTIFICATION_EMAIL_ENABLED=True,
     EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
     EMAIL_HOST_USER='noreply@ilovevoley.es',
-    EMAIL_NOTIFICATIONS={'image_pending': True, 'image_moderated': True, 'user_approved': True},
+    EMAIL_NOTIFICATIONS={'image_pending': True},
 )
 class ModerationViewsSecurityTest(TestCase):
     def setUp(self):

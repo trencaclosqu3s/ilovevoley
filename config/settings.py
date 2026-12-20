@@ -14,7 +14,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from decouple import config as env_config
+from decouple import Csv, config as env_config
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 from django.utils.csp import CSP
@@ -35,20 +35,20 @@ SECRET_KEY = env_config('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env_config('DEBUG', default=False, cast=bool)
 
-_allowed_hosts = env_config('ALLOWED_HOSTS', default='localhost,127.0.0.1,0.0.0.0', cast=lambda v: [s.strip() for s in v.split(',') if s.strip()])
+_allowed_hosts = env_config('ALLOWED_HOSTS', default='localhost,127.0.0.1,0.0.0.0', cast=Csv())
 _extra = ['localhost', '127.0.0.1'] + (['.localhost'] if DEBUG else [])
 ALLOWED_HOSTS = list(dict.fromkeys(_allowed_hosts + _extra))
 CSRF_TRUSTED_ORIGINS = env_config(
     'CSRF_TRUSTED_ORIGINS',
     default='',
-    cast=lambda v: [s.strip() for s in v.split(',') if s.strip()],
+    cast=Csv(),
 )
 
 # Dominios oficiales de federación permitidos al descargar actas (mitigación SSRF).
 ACTA_ALLOWED_HOSTS = env_config(
     'ACTA_ALLOWED_HOSTS',
     default='federatio.com,voleibolib.net,voleibolib.es,rfevb.com',
-    cast=lambda v: [s.strip() for s in v.split(',') if s.strip()],
+    cast=Csv(),
 )
 
 
@@ -460,18 +460,16 @@ PRIVACY_CONTACT_EMAIL = env_config('PRIVACY_CONTACT_EMAIL', default='privacidad@
 
 # Notificaciones
 NOTIFICATION_EMAIL_ENABLED = env_config('NOTIFICATION_EMAIL_ENABLED', default=False, cast=bool)
-ADMIN_EMAIL_LIST = env_config('ADMIN_EMAIL_LIST', default='', cast=lambda v: [s.strip() for s in v.split(',') if s.strip()])
+ADMIN_EMAIL_LIST = env_config('ADMIN_EMAIL_LIST', default='', cast=Csv())
 # Destinatarios de avisos técnicos (errores 404). No son los superusers: se separan
 # para que los avisos de infraindicadores no lleguen a quien solo administra contenido.
 # Si está vacío, cae a ADMIN_EMAIL_LIST y, en último caso, a los superusers.
-TECHNICAL_ALERT_EMAILS = env_config('TECHNICAL_ALERT_EMAILS', default='', cast=lambda v: [s.strip() for s in v.split(',') if s.strip()])
+TECHNICAL_ALERT_EMAILS = env_config('TECHNICAL_ALERT_EMAILS', default='', cast=Csv())
 
 # Configuración específica de notificaciones
 EMAIL_NOTIFICATIONS = {
     'new_user_pending': env_config('EMAIL_NOTIFY_NEW_USER', default=True, cast=bool),
-    'user_approved': env_config('EMAIL_NOTIFY_USER_APPROVED', default=True, cast=bool),
     'image_pending': env_config('EMAIL_NOTIFY_IMAGE_PENDING', default=True, cast=bool),
-    'image_moderated': env_config('EMAIL_NOTIFY_IMAGE_MODERATED', default=True, cast=bool),
     'error_404_daily': env_config('EMAIL_NOTIFY_404_DAILY', default=False, cast=bool),
     'user_inactivity_warning': env_config('EMAIL_NOTIFY_USER_INACTIVITY', default=False, cast=bool),
 }
