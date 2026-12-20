@@ -1,3 +1,4 @@
+from django.conf import settings
 """Destinatarios y envío del mail puntual de novedades de temporada."""
 
 from django.contrib.auth import get_user_model
@@ -14,7 +15,6 @@ from ilovevoley.users.tokens import generate_voluntary_deactivation_token
 User = get_user_model()
 
 # Mail de producto (plataforma), no del club del destinatario.
-SITE_NAME = 'I Love Voley'
 LOGO_CID = 'ilovevoley_logo'
 LOGO_STATIC = 'images/logo_app.png'
 
@@ -60,7 +60,7 @@ def send_season_highlights_email(user):
         template_name='emails/season_highlights.html',
         context={
             'user': user,
-            'site_name': SITE_NAME,
+            'site_name': settings.SITE_NAME,
             'logo_cid': LOGO_CID if logo_path else None,
             'avisos_url': avisos_url,
             'deactivation_url': deactivation_url,

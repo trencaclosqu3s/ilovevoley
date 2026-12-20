@@ -226,7 +226,7 @@ def read_acta(
     if not key:
         raise ValueError('GEMINI_API_KEY no está configurada')
 
-    selected_model = model or getattr(settings, 'GEMINI_ACTA_MODEL', DEFAULT_GEMINI_MODEL)
+    selected_model = model or settings.GEMINI_ACTA_MODEL
     prompt = build_acta_prompt(context)
 
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{selected_model}:generateContent'
@@ -310,7 +310,7 @@ def process_acta_photo_batch(limit: int = 5, queryset=None) -> int:
     ``queryset`` opcional acota el lote (p. ej. tenant + temporadas del #495);
     si se omite, usa todas las fotos pendientes.
     """
-    vision_enabled = getattr(settings, 'ACTA_VISION_ENABLED', False)
+    vision_enabled = settings.ACTA_VISION_ENABLED
     api_key = settings.GEMINI_API_KEY
 
     base_qs = queryset if queryset is not None else MatchActaPhoto.objects.all()

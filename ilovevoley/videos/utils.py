@@ -25,7 +25,7 @@ def check_image_with_vision_api(image_file, extract_labels=True, extract_text=Tr
             - details (dict): Detalles completos de la API
     """
 
-    if not getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+    if not settings.GOOGLE_VISION_ENABLED:
         return {
             'safe': True,
             'reasons': [],
@@ -142,7 +142,7 @@ def check_image_with_vision_api(image_file, extract_labels=True, extract_text=Tr
             }
         }
 
-    except Exception:
+    except Exception as e:
         # Log del error pero continuar
         logger.exception("Error en Google Vision API")
 

@@ -34,7 +34,7 @@ def analyze_image_with_vision_task(image_id, notify_if_pending=True):
         logger.warning('analyze_image_with_vision: image %s gone', image_id)
         return False
 
-    if not getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+    if not settings.GOOGLE_VISION_ENABLED:
         if notify_if_pending and image.status == 'pending':
             notify_image_pending_task(image_id)
         return False
@@ -63,7 +63,7 @@ def analyze_image_with_vision_task(image_id, notify_if_pending=True):
         should_auto_approve = (
             vision_safe
             and vision_result.get('details', {}).get('api_response_ok', False)
-            and getattr(settings, 'AUTO_MODERATION_ENABLED', False)
+            and settings.AUTO_MODERATION_ENABLED
         )
 
         if should_auto_approve:
@@ -116,7 +116,7 @@ def analyze_image_with_vision_task(image_id, notify_if_pending=True):
                         'user': image.uploaded_by,
                         'image_title': image.title,
                     },
-                    recipient_list=getattr(settings, 'ADMIN_EMAIL_LIST', None),
+                    recipient_list=settings.ADMIN_EMAIL_LIST,
                 )
             except Exception as email_error:
                 logger.error('Failed to notify Vision API error: %s', email_error)

@@ -22,7 +22,7 @@ USER_FACING_FAILURE = _('No se pudo generar el archivo ZIP. Inténtelo más tard
 
 
 def album_zip_max_age():
-    return int(getattr(settings, 'ALBUM_ZIP_LINK_MAX_AGE', 24 * 3600))
+    return int(settings.ALBUM_ZIP_LINK_MAX_AGE)
 
 
 def _job_key(job_id):

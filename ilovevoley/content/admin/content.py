@@ -142,7 +142,7 @@ class ImageAdmin(ModelAdmin):
 
     def check_with_vision_api(self, request, queryset):
         """Acción para verificar imágenes con Google Vision API"""
-        if not getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+        if not settings.GOOGLE_VISION_ENABLED:
             self.message_user(request, _('Google Vision API no está habilitada.'), level='WARNING')
             return
 
@@ -253,7 +253,7 @@ class ImageAdmin(ModelAdmin):
         from django.conf import settings as django_settings
         from django.db.models import Q as DQ
 
-        club_name = getattr(django_settings, 'CLUB_TEAM_NAME', 'SANT JOSEP')
+        club_name = django_settings.CLUB_TEAM_NAME
         club_query = (
             DQ(home_team__name__icontains=club_name) |
             DQ(away_team__name__icontains=club_name) |

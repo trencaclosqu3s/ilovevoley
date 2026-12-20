@@ -232,7 +232,7 @@ def detect_and_record_match_changes(
                 logger.exception(f"No se pudieron despachar las notificaciones para el partido {match.id}: {e}")
 
         # Hook para notificaciones push de cambio de partido tras flag (fecha/hora, pista, aplazado/suspendido)
-        if getattr(settings, 'MATCH_CHANGE_PUSH_ENABLED', False):
+        if settings.MATCH_CHANGE_PUSH_ENABLED:
             push_changes = [
                 c for c in notifiable_changes
                 if c.change_type in ['datetime', 'venue'] or (

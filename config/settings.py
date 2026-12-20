@@ -860,6 +860,8 @@ LOGGING = {
 # Multi-tenant: cookie compartida entre subdominios en producción
 SESSION_COOKIE_DOMAIN = env_config('SESSION_COOKIE_DOMAIN', default=None if DEBUG else '.ilovevoley.es')
 CSRF_COOKIE_DOMAIN = env_config('CSRF_COOKIE_DOMAIN', default=None if DEBUG else '.ilovevoley.es')
+SITE_NAME = 'I Love Voley'
+
 TENANT_BASE_DOMAIN = env_config('TENANT_BASE_DOMAIN', default='localhost:8000')
 
 # Web Push (VAPID) Settings (RFC 8292)

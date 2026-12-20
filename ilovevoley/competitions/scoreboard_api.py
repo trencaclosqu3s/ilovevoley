@@ -502,7 +502,7 @@ def api_scoreboard_stream_ended(request, tenant):
         return JsonResponse({'success': False, 'error': 'match_id required'}, status=400)
     match = resolve_match(tenant, match_id)
 
-    user_id = getattr(settings, 'SCOREBOARD_VIDEO_USER_ID', 0) or 0
+    user_id = settings.SCOREBOARD_VIDEO_USER_ID or 0
     user = get_user_model().objects.filter(pk=user_id).first() if user_id > 0 else None
     if user is None:
         logger.error(

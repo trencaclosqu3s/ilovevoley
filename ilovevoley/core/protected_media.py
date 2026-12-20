@@ -26,7 +26,7 @@ PUBLIC_PREFIXES = ('organizations/', 'avatars/', 'clubs/', 'teams/')
 
 
 def _use_x_accel():
-    return getattr(settings, 'PROTECTED_MEDIA_USE_X_ACCEL', not settings.DEBUG)
+    return settings.PROTECTED_MEDIA_USE_X_ACCEL
 
 
 def _normalize(path):
@@ -115,7 +115,7 @@ def _serve(path):
     content_type = mimetypes.guess_type(path)[0] or 'application/octet-stream'
     if _use_x_accel():
         response = HttpResponse(content_type=content_type)
-        prefix = getattr(settings, 'PROTECTED_MEDIA_INTERNAL_URL', '/protected-media/')
+        prefix = settings.PROTECTED_MEDIA_INTERNAL_URL
         response['X-Accel-Redirect'] = f'{prefix}{quote(path, safe="/")}'
     else:
         base = Path(settings.MEDIA_ROOT).resolve()

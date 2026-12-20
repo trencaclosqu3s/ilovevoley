@@ -128,7 +128,7 @@ def get_client_ip(request):
     TRUSTED_PROXY_COUNT posiciones desde la derecha. Todo lo que el cliente
     inyecte a la izquierda de esa posición se descarta, evitando el spoofing.
     """
-    proxy_count = getattr(settings, 'TRUSTED_PROXY_COUNT', 1)
+    proxy_count = settings.TRUSTED_PROXY_COUNT
     forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR', '')
 
     if forwarded_for and proxy_count > 0:

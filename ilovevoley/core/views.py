@@ -139,9 +139,9 @@ def about(request):
 
 def privacy_policy(request):
     """Página de política de privacidad (art. 13 RGPD) adaptada a la plataforma familiar."""
-    contact_email = parseaddr(getattr(settings, 'PRIVACY_CONTACT_EMAIL', '') or '')[1]
+    contact_email = parseaddr(settings.PRIVACY_CONTACT_EMAIL or '')[1]
     if not contact_email:
-        contact_email = parseaddr(getattr(settings, 'DEFAULT_FROM_EMAIL', '') or '')[1] or 'privacidad@ilovevoley.es'
+        contact_email = parseaddr(settings.DEFAULT_FROM_EMAIL or '')[1] or 'privacidad@ilovevoley.es'
     context = {
         'privacy_email': contact_email,
         'current_year': timezone.now().year,
@@ -152,9 +152,9 @@ def privacy_policy(request):
 @login_required
 def image_transparency(request):
     """Página en claro: quién ve fotos e imagen (#222). No sustituye la política legal."""
-    contact_email = parseaddr(getattr(settings, 'PRIVACY_CONTACT_EMAIL', '') or '')[1]
+    contact_email = parseaddr(settings.PRIVACY_CONTACT_EMAIL or '')[1]
     if not contact_email:
-        contact_email = parseaddr(getattr(settings, 'DEFAULT_FROM_EMAIL', '') or '')[1] or 'privacidad@ilovevoley.es'
+        contact_email = parseaddr(settings.DEFAULT_FROM_EMAIL or '')[1] or 'privacidad@ilovevoley.es'
     return render(request, 'core/image_transparency.html', {
         'privacy_email': contact_email,
     })
@@ -668,7 +668,7 @@ def approve_user_api(request, user_id):
         approve_user_membership(user, tenant)
 
         # Enviar email de confirmación si está configurado
-        if getattr(settings, 'NOTIFICATION_EMAIL_ENABLED', False) and user.email:
+        if settings.NOTIFICATION_EMAIL_ENABLED and user.email:
             try:
                 from ilovevoley.core.email_utils import enqueue_on_commit
                 from ilovevoley.core.tasks import notify_user_moderation_result_task
@@ -721,7 +721,7 @@ def reject_user_api(request, user_id):
             reject_user_membership(user, tenant)
 
         # Enviar email de rechazo si está configurado
-        if getattr(settings, 'NOTIFICATION_EMAIL_ENABLED', False) and user.email:
+        if settings.NOTIFICATION_EMAIL_ENABLED and user.email:
             try:
                 from ilovevoley.core.email_utils import enqueue_on_commit
                 from ilovevoley.core.tasks import notify_user_moderation_result_task

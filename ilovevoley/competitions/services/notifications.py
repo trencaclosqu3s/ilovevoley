@@ -106,9 +106,9 @@ def get_recipients_for_match(match: Match) -> List[str]:
     - Si es True: busca delegados y entrenadores de los equipos con avisos activos, con
       fallback a managers del club, más una copia global a los superusuarios.
     """
-    notify_staff_enabled = getattr(settings, 'MATCH_CHANGE_NOTIFY_STAFF_ENABLED', False)
-    test_recipient = getattr(settings, 'MATCH_CHANGE_TEST_RECIPIENT', None)
-    notify_superusers = getattr(settings, 'MATCH_CHANGE_NOTIFY_SUPERUSERS', True)
+    notify_staff_enabled = settings.MATCH_CHANGE_NOTIFY_STAFF_ENABLED
+    test_recipient = settings.MATCH_CHANGE_TEST_RECIPIENT
+    notify_superusers = settings.MATCH_CHANGE_NOTIFY_SUPERUSERS
     superuser_emails = set(_superuser_emails()) if notify_superusers else set()
 
     if not notify_staff_enabled:
@@ -267,8 +267,8 @@ def notify_match_changes(change_logs: List[MatchChangeLog]) -> int:
 
     sent_count = 0
     now = timezone.now()
-    notify_staff_enabled = getattr(settings, 'MATCH_CHANGE_NOTIFY_STAFF_ENABLED', False)
-    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@ilovevoley.com')
+    notify_staff_enabled = settings.MATCH_CHANGE_NOTIFY_STAFF_ENABLED
+    from_email = settings.DEFAULT_FROM_EMAIL
     organizations_by_club = _organizations_by_club(list(logs_by_match.keys()))
 
     for match, logs in logs_by_match.items():
@@ -500,7 +500,7 @@ def notify_match_change_push(match: Match, changes: List[MatchChangeLog]) -> boo
     - Envía con `transaction.on_commit(..., robust=True)` y `notification_type='match_change'`.
     """
     from django.conf import settings
-    if not getattr(settings, 'MATCH_CHANGE_PUSH_ENABLED', False):
+    if not settings.MATCH_CHANGE_PUSH_ENABLED:
         return False
 
     if not changes:

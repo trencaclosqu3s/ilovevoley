@@ -14,14 +14,14 @@ def get_club_team_names(tenant):
         names = [name for name in (tenant.club_team_names or {}).values() if name]
         if names:
             return names
-    fallback = getattr(settings, 'CLUB_TEAM_NAME', 'SANT JOSEP')
+    fallback = settings.CLUB_TEAM_NAME
     return [fallback]
 
 
 def get_primary_club_team_name(tenant):
     """Nombre principal del club para filtros por icontains en plantillas."""
     names = get_club_team_names(tenant)
-    return names[0] if names else getattr(settings, 'CLUB_TEAM_NAME', 'SANT JOSEP')
+    return names[0] if names else settings.CLUB_TEAM_NAME
 
 
 def get_tenant_club(tenant):

@@ -47,7 +47,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        if not getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+        if not settings.GOOGLE_VISION_ENABLED:
             raise CommandError('Google Vision API no está habilitada. Configure GOOGLE_VISION_ENABLED=True')
 
         # Configurar filtros

@@ -756,7 +756,7 @@ def image_upload(request):
 
             enqueue_vision = False
             approved = _auto_approve_for_superuser(image, request.user)
-            if not approved and getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+            if not approved and settings.GOOGLE_VISION_ENABLED:
                 # Vision en Celery tras commit; el signal no debe avisar hasta el resultado
                 image._skip_pending_email = True
                 enqueue_vision = True
@@ -1011,7 +1011,7 @@ def image_bulk_upload(request):
                 if not _auto_approve_for_superuser(image, request.user):
                     # Bulk: nunca N emails individuales; Vision en background si está habilitado
                     image._skip_pending_email = True
-                    if getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+                    if settings.GOOGLE_VISION_ENABLED:
                         enqueue_vision = True
 
                 # Guardar imagen
@@ -1389,7 +1389,7 @@ def image_queue_upload_api(request):
     enqueue_vision = False
     if not _auto_approve_for_superuser(image, request.user):
         image._skip_pending_email = True
-        if getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+        if settings.GOOGLE_VISION_ENABLED:
             enqueue_vision = True
 
     try:
