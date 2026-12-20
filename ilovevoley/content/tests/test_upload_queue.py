@@ -221,6 +221,28 @@ class ImageQueueUploadApiTests(TestCase):
             self.assertEqual(Image.objects.count(), 1)
             self.assertEqual(mock_batch.call_count, 1)
 
+    def test_foto_sin_partido_usa_las_categorias_elegidas_y_las_avisa(self):
+        """Sin partido, la foto toma las categorías elegidas a mano y el push del lote se filtra por ellas."""
+        from ilovevoley.content.services import upload_batch_cache_keys
+
+        batch_id = str(uuid.uuid4())
+        resp = self.client.post(
+            self.url,
+            {
+                'client_upload_id': str(uuid.uuid4()),
+                'batch_id': batch_id,
+                'image': make_jpeg_upload('IMG_9.jpg'),
+                'image_type': 'training',
+                'categories': [str(self.cat.id)],
+            },
+            HTTP_HOST='santjosep.ilovevoley.es',
+        )
+        self.assertEqual(resp.status_code, 200)
+        image = Image.objects.get(pk=resp.json()['image_id'])
+        self.assertEqual(list(image.categories.all()), [self.cat])
+        state = cache.get(upload_batch_cache_keys(self.org.id, batch_id, None)['state'])
+        self.assertEqual(state['category_ids'], [self.cat.id])
+
     def test_album_group_id_groups_batch_and_blocks_cross_tenant_album(self):
         """Review Focus 2: el cliente puede agrupar un lote en un album_group_id nuevo,
         pero no puede inyectar fotos en un album_group_id perteneciente a otro tenant."""

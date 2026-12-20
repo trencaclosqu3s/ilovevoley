@@ -9,7 +9,7 @@ igual que el resto de filtros por tenant (nunca difuso, ver #380).
 import html
 import logging
 import re
-import unicodedata
+from unidecode import unidecode
 
 import requests
 
@@ -40,12 +40,8 @@ _CATEGORY_KEYWORDS = ('benjamin', 'alevin', 'infantil', 'cadete', 'juvenil', 'ju
 BASE_CATEGORY_KEYWORDS = ('alevin', 'infantil', 'cadete', 'juvenil')
 
 
-def _strip_accents(text):
-    return ''.join(c for c in unicodedata.normalize('NFD', text) if unicodedata.category(c) != 'Mn')
-
-
 def _normalize(text):
-    return re.sub(r'\s+', ' ', _strip_accents(html.unescape(text or '')).lower()).strip()
+    return re.sub(r'\s+', ' ', unidecode(html.unescape(text or '')).lower()).strip()
 
 
 def detect_modality(section='', category_label='', phase_label=''):

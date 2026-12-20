@@ -1,18 +1,15 @@
 import re
-import unicodedata
 from difflib import SequenceMatcher
 from typing import Any
+
+from unidecode import unidecode
+
 from ilovevoley.core.models import Organization, Season
 from ilovevoley.rosters.models import Person
 
 
-def _remove_accents(text: str) -> str:
-    nfkd = unicodedata.normalize('NFKD', text)
-    return ''.join(c for c in nfkd if not unicodedata.combining(c))
-
-
 def _clean_text(text: str) -> str:
-    return _remove_accents(text).upper().strip()
+    return unidecode(text).upper().strip()
 
 
 def _tokenize(text: str) -> list[str]:

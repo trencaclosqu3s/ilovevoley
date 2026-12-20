@@ -3,7 +3,8 @@ import logging
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.conf import settings
-from .models import Image, League, ScrapingEndpoint
+from ilovevoley.content.models import Image
+from ilovevoley.competitions.models import League, ScrapingEndpoint
 from ilovevoley.core.email_utils import enqueue_on_commit
 from ilovevoley.core.tasks import notify_image_pending_task
 
@@ -33,9 +34,8 @@ def image_uploaded_handler(sender, instance, created, **kwargs):
 @receiver(post_save, sender=League)
 def create_default_scraping_endpoints(sender, instance, created, **kwargs):
     """
-    Crea automáticamente los 3 endpoints básicos de scraping cuando se crea una liga.
-    Esto asegura que las ligas creadas desde el admin tengan la misma configuración
-    que las creadas con el comando setup_league.
+    Crea automáticamente los 3 endpoints básicos de scraping cuando se crea una liga,
+    venga del admin, de setup_league o del descubrimiento.
     """
     if not created:
         # Solo crear endpoints para ligas nuevas
@@ -45,7 +45,6 @@ def create_default_scraping_endpoints(sender, instance, created, **kwargs):
     if instance.competition_type == 'friendly':
         return
     
-    # Configuración de endpoints por defecto (igual que en setup_league.py)
     endpoints_config = [
         {
             'endpoint_type': 'standings',

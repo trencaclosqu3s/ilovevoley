@@ -48,8 +48,8 @@ def send_web_push(subscription, payload, ttl=86400):
     Send a Web Push notification to a specific device subscription.
     If endpoint returns 404 or 410 (Gone/Revoked), delete the expired subscription.
     """
-    private_key = getattr(settings, 'VAPID_PRIVATE_KEY', '')
-    claims_sub = getattr(settings, 'VAPID_CLAIMS_SUB', 'mailto:admin@ilovevoley.es')
+    private_key = settings.VAPID_PRIVATE_KEY
+    claims_sub = settings.VAPID_CLAIMS_SUB
 
     if not private_key:
         logger.warning('send_web_push: VAPID_PRIVATE_KEY not configured')

@@ -4,7 +4,7 @@ Comando para auto-etiquetar imágenes existentes usando Google Vision API
 
 from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
-from ilovevoley.videos.models import Image
+from ilovevoley.content.models import Image
 from ilovevoley.videos.utils import check_image_with_vision_api, process_vision_tags_for_volleyball
 import time
 
@@ -47,7 +47,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        if not getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+        if not settings.GOOGLE_VISION_ENABLED:
             raise CommandError('Google Vision API no está habilitada. Configure GOOGLE_VISION_ENABLED=True')
 
         # Configurar filtros

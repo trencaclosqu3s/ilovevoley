@@ -83,11 +83,6 @@ CELERY_BEAT_SCHEDULE = {
         'kwargs': {'match_teams': True, 'delay': 2.0},
         'options': {'expire_seconds': 3600},
     },
-    'enrich-matches': {
-        'task': 'enrich_matches_json',
-        'schedule': crontab(minute=0, hour=8),
-        'options': {'expire_seconds': 3600},
-    },
     'scrape-all-leagues': {
         'task': 'scrape_all_leagues',
         'schedule': crontab(minute=0, hour='*/4'),

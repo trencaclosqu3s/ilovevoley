@@ -49,8 +49,9 @@ El paquete raíz es `ilovevoley`. La lógica se divide en apps de dominio:
   se muestra solo en la pestaña Perfil y se oculta al completarse o al descartarla
   (`User.onboarding_dismissed_at`, por cuenta y no por dispositivo).
 - **`videos`**: Paquete legado que se mantiene **exclusivamente** como capa de
-  compatibilidad para URLs antiguas y las tareas periódicas Celery. Nuevos modelos
-  o vistas deben ir a su app de dominio correspondiente.
+  compatibilidad: redirects 301 de las URLs antiguas, admin de `PeriodicTask` y las
+  funciones `*_upload_path` de `videos/models.py` que citan sus migraciones. Nuevos
+  modelos o vistas deben ir a su app de dominio correspondiente.
 
 ## Comandos
 

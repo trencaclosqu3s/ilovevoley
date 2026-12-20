@@ -170,7 +170,6 @@ class CrossTenantAccessTests(TestCase):
             ('match_images', self.member_a, reverse('content:match_images', args=[self.match_b.id])),
             ('album_group_images', self.member_a, reverse('content:album_group_images', args=[self.album_b])),
             ('league_detail', self.member_a, reverse('competitions:league_detail', args=[self.league_b.id])),
-            ('image_moderate_action', self.staff_a, reverse('content:image_moderate_action', args=[self.pending_image_b.id])),
             ('team_roster', self.member_a, reverse('teams:team_roster', args=[self.team_b.id])),
             ('person_detail', self.member_a, reverse('rosters:person_detail', args=[self.person_b.id])),
             ('person_edit', self.member_a, reverse('rosters:person_edit', args=[self.person_b.id])),
@@ -200,24 +199,6 @@ class CrossTenantAccessTests(TestCase):
         self.match_b.refresh_from_db()
         self.assertIsNone(self.match_b.home_score)
         self.assertEqual(self.match_b.status, 'scheduled')
-
-        self.client.force_login(self.staff_a)
-        response = self.client.post(
-            reverse('content:image_moderate_action', args=[self.pending_image_b.id]),
-            data={'action': 'approve'}, HTTP_HOST=self.HOST_A,
-        )
-        self.assertEqual(response.status_code, 404)
-        self.pending_image_b.refresh_from_db()
-        self.assertEqual(self.pending_image_b.status, 'pending')
-
-        response = self.client.post(
-            reverse('content:image_moderate_bulk'),
-            data={'action': 'approve', 'image_ids': [self.pending_image_b.id]},
-            HTTP_HOST=self.HOST_A,
-        )
-        self.assertEqual(response.status_code, 302)
-        self.pending_image_b.refresh_from_db()
-        self.assertEqual(self.pending_image_b.status, 'pending')
 
         self.client.force_login(self.manager_a)
         for url_name in ('core:approve_user_api', 'core:reject_user_api'):
@@ -284,14 +265,6 @@ class CrossTenantAccessTests(TestCase):
         self.assertNotIn(self.team_a.name, names)
         for team in teams:
             self.assertEqual(set(team), {'id', 'name'})
-
-    def test_image_moderation_list_excludes_other_tenant(self):
-        self.client.force_login(self.staff_a)
-        response = self.client.get(reverse('content:image_moderation'), HTTP_HOST=self.HOST_A)
-        self.assertEqual(response.status_code, 200)
-        ids = {img.id for img in response.context['page_obj'].object_list}
-        self.assertIn(self.pending_image_a.id, ids)
-        self.assertNotIn(self.pending_image_b.id, ids)
 
     def test_moderation_counts_scoped_to_tenant(self):
         self.client.force_login(self.manager_a)

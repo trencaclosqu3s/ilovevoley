@@ -173,14 +173,13 @@ Envía recordatorios de partidos que se juegan dentro de las próximas 2 horas a
 | `scrape_clubs` (`match_teams=True`, `delay=2.0`) | 06:00 |
 | `scrape_and_enrich_all` | 07:30 |
 | `discover_leagues` | 07:45 |
-| `enrich_matches_json` | 08:00 |
 | `scrape_federation_circulars` / `scrape_federation_news` | 09:00 / 09:15 |
 | `scrape_all_leagues` (`delay=2.0`), `scrape_json_results`, `scrape_json_upcoming` | cada 4 h (en punto) |
 | `scrape_balearic_callups` / `scrape_balearic_tracking` | cada 6 h (en punto / y cuarto) |
 | `scrape_match_actas` | cada 6 h (y media) |
 | `process_pending_acta_photos` | cada 2 h (y cuarto) |
 
-`enrich_matches_json`, `scrape_json_results` y `scrape_json_upcoming` también se reparten en una tarea por liga desde #601 (`enrich_single_league_json`, `scrape_results_league`, `scrape_calendar_league`).
+`scrape_json_results` y `scrape_json_upcoming` procesan una sola vez el JSON federativo de todas las ligas (flujo unificado `process_json_unified`). `enrich_matches_json` delega en ellas desde #704 (el flujo antiguo escribía los mismos campos y repetía el JSON entero por cada liga) y solo la encadena `scrape_and_enrich_all`: ya no tiene entrada propia a las 08:00, donde coincidía con `scrape_json_*` y podía duplicar los avisos de cambio de partido.
 
 > [!IMPORTANT]
 > **Nombre explícito de tareas**: Todas las tareas Celery del proyecto llevan `name=` explícito obligatorio (ej. `@shared_task(name='...')`). Las filas de `PeriodicTask` en base de datos dependen estrictamente de ese nombre y no de la ruta del módulo.

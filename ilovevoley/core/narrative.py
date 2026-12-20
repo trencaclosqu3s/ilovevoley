@@ -134,7 +134,7 @@ def _throttle():
     0 desactiva la pausa en una cuenta de pago.
     """
     global _last_call
-    interval = getattr(settings, 'LLM_NARRATIVE_MIN_INTERVAL', 0)
+    interval = settings.LLM_NARRATIVE_MIN_INTERVAL
     if interval <= 0:
         return
 

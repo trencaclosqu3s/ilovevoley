@@ -147,7 +147,9 @@ class OrganizationModelTest(TestCase):
 
 class OrganizationBranchesTest(TestCase):
     def test_default_branches_are_male_only(self):
-        from ilovevoley.core.models import GENDER_MALE, Organization
+        from ilovevoley.core.models import Organization
 
         org = Organization.objects.create(slug='o-default', name='Org Default')
-        self.assertEqual(org.active_branches, {GENDER_MALE})
+        self.assertEqual(
+            (org.has_male_branch, org.has_female_branch, org.has_mixed_branch), (True, False, False)
+        )

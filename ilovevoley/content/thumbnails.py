@@ -123,7 +123,7 @@ def schedule_thumbnail_generation(image):
     En producción se encola la tarea para no bloquear la subida; si el broker
     no está disponible se cae a generación en línea.
     """
-    if not getattr(settings, 'THUMBNAIL_GENERATION_ASYNC', False):
+    if not settings.THUMBNAIL_GENERATION_ASYNC:
         return generate_image_thumbnails(image)
 
     try:

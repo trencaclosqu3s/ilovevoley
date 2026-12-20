@@ -4,7 +4,6 @@ Vistas para moderación segura con tokens (requiere login y confirmación por PO
 import secrets
 from collections import namedtuple
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
@@ -34,8 +33,7 @@ from ilovevoley.core.tenant_utils import (
 User = get_user_model()
 
 MODERATION_SALT = "ilovevoley.moderation.v1"
-# Token expira en 60 minutos (configurable en settings con fallback de 3600 segundos)
-TOKEN_MAX_AGE = getattr(settings, 'MODERATION_TOKEN_MAX_AGE', 3600)
+TOKEN_MAX_AGE = 3600  # segundos
 
 ModerationTokenData = namedtuple(
     'ModerationTokenData',

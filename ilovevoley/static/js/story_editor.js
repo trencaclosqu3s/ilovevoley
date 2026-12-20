@@ -34,11 +34,6 @@
     const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
     const toast = (type, text) => { if (window.showToast) window.showToast(type, text); };
 
-    function csrfToken() {
-        const match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
-        return match ? decodeURIComponent(match[1]) : '';
-    }
-
     // ---- Vista previa: dos capas del servidor (fondo y bloque del marcador) ----
     // El marcador es una imagen dentro de su caja: moverlo no pide nada al servidor y
     // escalarlo solo repide su capa (una imagen pequeña) al soltar. Foto, zoom y degradados
@@ -413,7 +408,7 @@
     async function save() {
         const response = await fetch(msg.saveUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.getCsrfToken() },
             body: JSON.stringify({
                 id: state.compositionId,
                 photo_id: state.photoId,

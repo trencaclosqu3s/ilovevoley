@@ -22,7 +22,7 @@ from ilovevoley.core.tenant_utils import tenant_access_required
 
 
 def _use_x_accel():
-    return getattr(settings, 'PROTECTED_MEDIA_USE_X_ACCEL', not settings.DEBUG)
+    return settings.PROTECTED_MEDIA_USE_X_ACCEL
 
 
 def _approved_match_qs(tenant, match):
@@ -126,7 +126,7 @@ def album_zip_download(request):
 
     if _use_x_accel():
         response = HttpResponse(content_type='application/zip')
-        prefix = getattr(settings, 'PROTECTED_MEDIA_INTERNAL_URL', '/protected-media/')
+        prefix = settings.PROTECTED_MEDIA_INTERNAL_URL
         response['X-Accel-Redirect'] = f'{prefix}{quote(rel_path, safe="/")}'
         response['Content-Disposition'] = (
             f'attachment; filename="{get_valid_filename(filename)}"'

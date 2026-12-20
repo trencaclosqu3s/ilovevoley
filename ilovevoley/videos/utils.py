@@ -4,13 +4,6 @@ Utilidades para el sistema de gestión de imágenes y videos
 import logging
 from django.conf import settings
 
-# Shims de compatibilidad con ilovevoley.teams.utils (#605)
-from ilovevoley.teams.utils import (  # noqa: F401
-    find_duplicate_team_by_name,
-    find_similar_team_by_name,
-    normalize_team_name,
-)
-
 logger = logging.getLogger(__name__)
 
 
@@ -32,7 +25,7 @@ def check_image_with_vision_api(image_file, extract_labels=True, extract_text=Tr
             - details (dict): Detalles completos de la API
     """
 
-    if not getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+    if not settings.GOOGLE_VISION_ENABLED:
         return {
             'safe': True,
             'reasons': [],
@@ -149,7 +142,7 @@ def check_image_with_vision_api(image_file, extract_labels=True, extract_text=Tr
             }
         }
 
-    except Exception:
+    except Exception as e:
         # Log del error pero continuar
         logger.exception("Error en Google Vision API")
 
@@ -232,227 +225,6 @@ def process_vision_tags_for_volleyball(detected_labels, detected_text=''):
             unique_tags.append(tag)
 
     return unique_tags[:8]  # Limitar a 8 etiquetas automáticas
-
-
-def get_image_metadata(image_file):
-    """
-    Extrae metadatos básicos de una imagen usando PIL
-
-    Args:
-        image_file: El archivo de imagen
-
-    Returns:
-        dict: Metadatos de la imagen
-    """
-    try:
-        from PIL import Image
-
-        if hasattr(image_file, 'file'):
-            img = Image.open(image_file.file)
-        else:
-            img = Image.open(image_file.path)
-
-        # Obtener información básica
-        metadata = {
-            'format': img.format,
-            'mode': img.mode,
-            'size': img.size,
-            'width': img.width,
-            'height': img.height,
-        }
-
-        # EXIF data (si está disponible)
-        if hasattr(img, '_getexif') and img._getexif():
-            exif = img._getexif() or {}
-            metadata['exif'] = {
-                'datetime': exif.get(306),  # DateTime
-                'make': exif.get(271),  # Make
-                'model': exif.get(272),  # Model
-                'orientation': exif.get(274),  # Orientation
-            }
-
-        return metadata
-
-    except Exception:
-        logger.exception("Error extrayendo metadatos")
-        return {}
-
-
-def generate_thumbnail(image_file, size=(300, 300)):
-    """
-    Genera una miniatura de la imagen
-
-    Args:
-        image_file: El archivo de imagen
-        size: Tupla con el tamaño deseado (width, height)
-
-    Returns:
-        PIL.Image: La imagen miniatura
-    """
-    try:
-        from PIL import Image
-
-        if hasattr(image_file, 'file'):
-            img = Image.open(image_file.file)
-        else:
-            img = Image.open(image_file.path)
-
-        # Crear miniatura manteniendo proporciones
-        img.thumbnail(size, Image.Resampling.LANCZOS)
-
-        return img
-
-    except Exception:
-        logger.exception("Error generando miniatura")
-        return None
-
-
-def optimize_image_for_web(image_file, max_width=1920, quality=85):
-    """
-    Optimiza una imagen para uso web reduciendo tamaño y calidad
-
-    Args:
-        image_file: El archivo de imagen
-        max_width: Ancho máximo en píxeles
-        quality: Calidad JPEG (1-100)
-
-    Returns:
-        BytesIO: La imagen optimizada como bytes
-    """
-    try:
-        from PIL import Image
-        from io import BytesIO
-
-        if hasattr(image_file, 'file'):
-            img = Image.open(image_file.file)
-        else:
-            img = Image.open(image_file.path)
-
-        # Convertir a RGB si es necesario (para JPEG)
-        if img.mode in ('RGBA', 'LA', 'P'):
-            img = img.convert('RGB')
-
-        # Redimensionar si es necesario
-        if img.width > max_width:
-            ratio = max_width / img.width
-            new_height = int(img.height * ratio)
-            img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
-
-        # Guardar con calidad reducida
-        output = BytesIO()
-        img.save(output, format='JPEG', quality=quality, optimize=True)
-        output.seek(0)
-
-        return output
-
-    except Exception:
-        logger.exception("Error optimizando imagen")
-        return None
-
-
-def convert_heic_to_jpeg(heic_file, max_size=2048, quality=85):
-    """
-    Convierte una imagen HEIC a JPEG de forma optimizada para móvil delegando en sanitize_image.
-
-    Args:
-        heic_file: Archivo HEIC (UploadedFile o path)
-        max_size: Tamaño máximo de la imagen (por defecto 2048px)
-        quality: Calidad JPEG (por defecto 85)
-
-    Returns:
-        BytesIO: Imagen convertida a JPEG
-    """
-    sanitized = sanitize_image(heic_file, max_size=max_size, quality=quality)
-    sanitized.seek(0)
-    return sanitized.file
-
-
-def extract_frame_from_live_photo(video_file):
-    """
-    Extrae el frame principal de un video de Live Photo
-
-    Args:
-        video_file: Archivo de video MOV/MP4 (path, UploadedFile o file-like)
-
-    Returns:
-        BytesIO | None: Frame extraído como JPEG, o None si ffmpeg no está o falla
-    """
-    import os
-    import shutil
-    import subprocess
-    import tempfile
-    from io import BytesIO
-
-    if not shutil.which("ffmpeg"):
-        return None
-
-    tmp_path = None
-    try:
-        if isinstance(video_file, (str, os.PathLike)):
-            input_path = os.fspath(video_file)
-            if "://" in input_path or not os.path.isfile(input_path):
-                return None
-        else:
-            suffix = ".mov"
-            name = getattr(video_file, "name", None)
-            if name:
-                _, ext = os.path.splitext(name)
-                if ext:
-                    suffix = ext.lower()
-            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-                if hasattr(video_file, "read"):
-                    if hasattr(video_file, "seek"):
-                        video_file.seek(0)
-                    shutil.copyfileobj(video_file, tmp)
-                else:
-                    raise TypeError(
-                        "video_file must be a path or a readable file-like object"
-                    )
-                tmp_path = tmp.name
-            input_path = tmp_path
-
-        result = subprocess.run(
-            [
-                "ffmpeg",
-                "-nostdin",
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-protocol_whitelist",
-                "file,pipe",
-                "-i",
-                input_path,
-                "-frames:v",
-                "1",
-                "-f",
-                "image2pipe",
-                "-vcodec",
-                "mjpeg",
-                "pipe:1",
-            ],
-            capture_output=True,
-            timeout=60,
-            check=False,
-        )
-        if result.returncode != 0 or not result.stdout:
-            if result.stderr:
-                logger.warning(
-                    "ffmpeg no extrajo fotograma de Live Photo: %s",
-                    result.stderr.decode("utf-8", errors="replace")[:500],
-                )
-            return None
-        output = BytesIO(result.stdout)
-        output.seek(0)
-        return output
-    except subprocess.TimeoutExpired:
-        logger.warning("Timeout extrayendo fotograma de Live Photo con ffmpeg")
-        return None
-    except Exception:
-        logger.exception("Error extrayendo frame de Live Photo")
-        return None
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.unlink(tmp_path)
 
 
 def sanitize_image(image_file, max_size=2560, quality=85):
@@ -559,56 +331,3 @@ def sanitize_model_image_field(instance, field_name, max_size=2560):
         setattr(instance, field_name, sanitized)
         return sanitized
     return None
-
-
-def process_uploaded_image(uploaded_file, optimize_for_mobile=True):
-    """
-    Procesa una imagen subida mediante el pipeline centralizado de saneamiento:
-    elimina metadatos EXIF/GPS, normaliza orientación y formato, y asigna identificador UUID.
-
-    Args:
-        uploaded_file: Django UploadedFile
-        optimize_for_mobile: Si optimizar la imagen para dispositivos móviles
-
-    Returns:
-        tuple: (processed_file, original_extension, was_converted)
-    """
-    import os
-
-    original_name = uploaded_file.name
-    original_ext = os.path.splitext(original_name)[1].lower()
-
-    max_size = 2048 if optimize_for_mobile else 2560
-    quality = 85 if optimize_for_mobile else 90
-
-    sanitized_file = sanitize_image(uploaded_file, max_size=max_size, quality=quality)
-    was_converted = original_ext not in ['.jpg', '.jpeg']
-
-    return sanitized_file, original_ext, was_converted
-
-
-def is_live_photo_video(filename):
-    """
-    Detecta si un archivo es el componente de video de una Live Photo
-
-    Live Photos de iPhone tienen nombres como:
-    - IMG_1234.HEIC (foto)
-    - IMG_1234.MOV (video)
-
-    Args:
-        filename: Nombre del archivo
-
-    Returns:
-        bool: True si parece ser un video de Live Photo
-    """
-    import os
-    name, ext = os.path.splitext(filename)
-    ext = ext.lower()
-
-    # Videos de Live Photo suelen ser MOV o MP4
-    if ext not in ['.mov', '.mp4']:
-        return False
-
-    # Suelen tener nombres como IMG_XXXX o similar
-    # Esta es una detección heurística, puede mejorarse
-    return name.upper().startswith('IMG_') or name.upper().startswith('DSC_')

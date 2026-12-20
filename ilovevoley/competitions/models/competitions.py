@@ -11,7 +11,6 @@ from django.utils.translation import gettext_lazy as _
 from ilovevoley.core.tenancy import MatchTenantQuerySet, TenantQuerySet
 
 
-
 class LeagueQuerySet(TenantQuerySet):
     """QuerySet de League con los filtros de visibilidad y de tenant."""
 
@@ -47,33 +46,6 @@ class LeagueQuerySet(TenantQuerySet):
         return qs.filter(league_q).distinct()
 
 
-
-    def reference_leagues(self):
-        """Ligas de referencia (solo admin)"""
-        return self.filter(
-            visibility_type__in=['reference', 'historical', 'external']
-        )
-
-    def historical_leagues(self):
-        """Ligas históricas"""
-        return self.filter(
-            visibility_type='historical',
-            is_historical=True
-        )
-
-    def external_leagues(self):
-        """Ligas externas (no relacionadas con nuestro equipo)"""
-        return self.filter(
-            visibility_type='external',
-            is_our_team_related=False
-        )
-
-    def all_for_admin(self):
-        """Todas las ligas para el admin"""
-        return self.all()
-
-
-# Nombre público histórico del manager (reexportado por ``videos.models``).
 LeagueManager = models.Manager.from_queryset(LeagueQuerySet)
 
 
@@ -214,20 +186,6 @@ class League(models.Model):
             status__in=['scheduled', 'in_progress'],
             match_date__gte=now
         ).exists()
-
-    @property
-    def should_show_in_app(self):
-        """Indica si la liga debe mostrarse en la aplicación principal"""
-        return (
-            self.is_active and
-            self.visibility_type == 'main' and
-            self.is_our_team_related
-        )
-
-    @property
-    def is_reference_league(self):
-        """Indica si es una liga de referencia (solo para admin)"""
-        return self.visibility_type in ['reference', 'historical', 'external']
 
     @property
     def is_past_league(self):
@@ -604,11 +562,6 @@ class Match(models.Model):
         if self.away_team:
             return self.away_team.name
         return self.away_team_text or _('Equipo Visitante')
-
-    @property
-    def is_official(self):
-        """Indica si es un partido oficial (scrapeado)"""
-        return not self.is_friendly and self.federation_id is not None
 
     def clean(self):
         """Validar consistencia de los campos del partido"""
@@ -1024,7 +977,6 @@ class MatchChangeLogQuerySet(TenantQuerySet):
         if tenant is None:
             return self.none()
         return self.filter(match__in=Match.all_objects.for_tenant(tenant))
-
 
 
 MatchChangeLogManager = models.Manager.from_queryset(MatchChangeLogQuerySet)

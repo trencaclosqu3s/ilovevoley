@@ -91,18 +91,14 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    # Test URLs para ver las páginas de error
-    from ilovevoley.core.views import test_400, test_403, test_404, test_429, test_500
+    # Vista previa de las páginas de error
+    from django.views.generic import TemplateView
+    from ilovevoley.core.views import custom_429
     urlpatterns += [
-        path('test-error/400/', test_400, name='test_400'),
-        path('test-error/403/', test_403, name='test_403'),
-        path('test-error/404/', test_404, name='test_404'),
-        path('test-error/429/', test_429, name='test_429'),
-        path('test-error/500/', test_500, name='test_500'),
-    ]
+        path(f'test-error/{code}/', TemplateView.as_view(template_name=f'{code}.html'))
+        for code in (400, 403, 404, 500)
+    ] + [path('test-error/429/', custom_429)]
 
 # Custom error handlers
 handler400 = 'ilovevoley.core.views.custom_400'
-handler403 = 'ilovevoley.core.views.custom_403'
-handler404 = 'ilovevoley.core.views.custom_404'
 handler500 = 'ilovevoley.core.views.custom_500'

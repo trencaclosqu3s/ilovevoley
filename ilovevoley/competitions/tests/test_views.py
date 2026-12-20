@@ -4,21 +4,17 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import connection
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
 from ilovevoley.competitions import calendar_feed as comp_calendar_feed
-from ilovevoley.competitions import forms as comp_forms
 from ilovevoley.competitions import views as comp_views
 from ilovevoley.competitions.models import League, Match, Standing
 from ilovevoley.core.models import Category, Organization, Season
 from ilovevoley.teams.models import Club, Team
 from ilovevoley.users.models import CategoryPreference
-from ilovevoley.videos import calendar_feed as vid_calendar_feed
-from ilovevoley.videos.forms import competitions as vid_forms_comp
-from ilovevoley.videos.views import competitions as vid_views_comp
 
 
 import re
@@ -31,30 +27,6 @@ def _count_script(content, needle):
     que varía entre entornos con y sin ``collectstatic``.
     """
     return len(re.findall(rb'<script[^>]+src="[^"]*' + needle.encode() + rb'[^"]*"', content))
-
-
-class CompetitionsReExportCompatibilityTest(SimpleTestCase):
-    """Verifica que las importaciones históricas desde videos sigan funcionando."""
-
-    def test_legacy_videos_imports_are_reexported(self):
-        """Todas las reexportaciones históricas desde videos apuntan a competitions."""
-        self.assertIs(vid_views_comp.league_list, comp_views.league_list)
-        self.assertIs(vid_views_comp.league_detail, comp_views.league_detail)
-        self.assertIs(vid_views_comp.match_detail, comp_views.match_detail)
-        self.assertIs(vid_views_comp.match_result_card, comp_views.match_result_card)
-        self.assertIs(vid_views_comp.calendar_view, comp_views.calendar_view)
-        self.assertIs(vid_views_comp.friendly_match_create, comp_views.friendly_match_create)
-        self.assertIs(vid_views_comp.ajax_search_teams, comp_views.ajax_search_teams)
-        self.assertIs(vid_views_comp.ajax_add_match_result, comp_views.ajax_add_match_result)
-        self.assertIs(vid_views_comp.ajax_edit_match_result, comp_views.ajax_edit_match_result)
-        self.assertIs(vid_views_comp.ajax_acta_lineup, comp_views.ajax_acta_lineup)
-        self.assertIs(vid_views_comp.standings_view, comp_views.standings_view)
-        self.assertIs(vid_views_comp.ajax_matches_by_category, comp_views.ajax_matches_by_category)
-        self.assertIs(vid_views_comp.ajax_teams_by_league_category, comp_views.ajax_teams_by_league_category)
-        self.assertIs(vid_forms_comp.MatchAdminForm, comp_forms.MatchAdminForm)
-        self.assertIs(vid_forms_comp.FriendlyMatchForm, comp_forms.FriendlyMatchForm)
-        self.assertIs(vid_forms_comp.MatchResultForm, comp_forms.MatchResultForm)
-        self.assertIs(vid_calendar_feed.UserMatchesFeed, comp_calendar_feed.UserMatchesFeed)
 
 
 @override_settings(ALLOWED_HOSTS=['testclub.ilovevoley.es', 'localhost'])

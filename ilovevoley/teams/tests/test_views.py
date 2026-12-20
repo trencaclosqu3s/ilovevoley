@@ -6,12 +6,11 @@ from django.urls import reverse
 
 from ilovevoley.core.models import Category, Organization, Season
 from ilovevoley.teams.models import Club, Team
-from ilovevoley.videos.views import teams as videos_views_teams
 
 
 @override_settings(ALLOWED_HOSTS=['testclub.ilovevoley.es', 'localhost'])
-class TeamsReExportCompatibilityTest(TestCase):
-    """Las vistas importadas históricamente desde ``videos`` sirven las URLs canónicas."""
+class TeamListTenantTest(TestCase):
+    """La lista de equipos muestra los equipos del tenant."""
 
     def setUp(self):
         from ilovevoley.users.models import Membership
@@ -29,13 +28,12 @@ class TeamsReExportCompatibilityTest(TestCase):
             federation_id='REEXPORT-T1', is_active=True,
         )
 
-    def test_legacy_team_list_renders_the_tenant_teams(self):
+    def test_team_list_renders_the_tenant_teams(self):
         self.client.force_login(self.user)
         response = self.client.get(
             reverse('teams:team_list'), HTTP_HOST='testclub.ilovevoley.es',
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIs(response.resolver_match.func, videos_views_teams.team_list)
         self.assertIn(self.team, response.context['teams'])
 
 

@@ -1,5 +1,4 @@
 """Reparto del scraping por liga (#601): sin sleep en el worker y con resumen agregado."""
-import json
 from unittest import mock
 
 from django.core import mail
@@ -14,11 +13,6 @@ from ilovevoley.competitions.tasks_scraping import (
     scrape_clubs_task,
     scrape_leagues_summary_task,
     scrape_results_task,
-)
-from ilovevoley.competitions.tasks_enrichment import (
-    enrich_leagues_summary_task,
-    enrich_matches_json_task,
-    enrich_upcoming_matches_task,
 )
 from ilovevoley.core.models import Season
 
@@ -55,49 +49,6 @@ class ScrapeAllLeaguesWorkflowTest(TestCase):
         )
         self.assertEqual((total['total_teams'], total['total_matches']), (2, 5))
         alert.assert_called_once()
-
-
-class EnrichLeaguesWorkflowTest(TestCase):
-    def setUp(self):
-        season = Season.objects.current()
-        for n in range(2):
-            League.objects.create(name=f'Liga {n}', federation_id=str(n), season=season, is_active=True)
-
-    def test_enrich_all_spaces_leagues_by_countdown(self):
-        with mock.patch('ilovevoley.competitions.tasks_enrichment.chord') as chord_mock:
-            result = enrich_matches_json_task.run(delay=1.5)
-        header = chord_mock.call_args.args[0]
-        self.assertEqual(result, {'status': 'queued', 'leagues_queued': 2})
-        self.assertEqual([sig.options['countdown'] for sig in header], [0.0, 1.5])
-
-    def test_upcoming_only_queues_leagues_present_in_the_json(self):
-        """Regresión: sin `import json` el filtro fallaba en silencio y se encolaban todas las ligas."""
-        payload = {'categorias': [{'competiciones': [{'fases': [{'grupos': [{'id': '1'}]}]}]}]}
-        response = mock.Mock(text=json.dumps(payload))
-        with mock.patch('requests.get', return_value=response), \
-                mock.patch('ilovevoley.competitions.tasks_enrichment.chord') as chord_mock:
-            result = enrich_upcoming_matches_task.run(delay=1.0)
-        self.assertEqual(result, {'status': 'queued', 'leagues_queued': 1})
-        self.assertEqual(len(chord_mock.call_args.args[0]), 1)
-
-    def test_summary_counts_failed_leagues(self):
-        stats = [
-            {'league': 'A', 'success': True, 'enriched': 3, 'new': 1, 'errors': []},
-            {'league': 'B', 'success': False, 'enriched': 0, 'new': 0, 'errors': [{'league': 'B', 'error': 'x'}]},
-        ]
-        total = enrich_leagues_summary_task.run(stats, notify=False)
-        self.assertEqual((total['total_enriched'], total['total_new'], total['leagues_errors']), (3, 1, 1))
-
-    @override_settings(NOTIFICATION_EMAIL_ENABLED=True)
-    def test_enrich_summary_sends_technical_alert_on_errors(self):
-        stats = [
-            {'league': 'A', 'success': True, 'enriched': 3, 'new': 1, 'errors': []},
-            {'league': 'B', 'success': False, 'enriched': 0, 'new': 0, 'errors': [{'league': 'B', 'error': 'boom'}]},
-        ]
-        with mock.patch('ilovevoley.competitions.tasks_enrichment.send_technical_alert') as mock_alert:
-            enrich_leagues_summary_task.run(stats, notify=True)
-        mock_alert.assert_called_once()
-        self.assertIn('Errores en enriquecimiento JSON', mock_alert.call_args.args[0])
 
 
 class ScrapeResultsWorkflowTest(TestCase):
