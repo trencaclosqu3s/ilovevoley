@@ -421,9 +421,12 @@ def gallery_paging_context(request, page_obj):
     }
 
 
-@tenant_access_required()
-def image_gallery(request):
-    """Vista de galería de imágenes con filtros"""
+def _filtered_gallery_images(request):
+    """Imágenes aprobadas del tenant con los filtros del formulario, las categorías
+    preferidas (salvo ``show_all``) y la temporada. Común a galería y álbumes.
+
+    Devuelve ``(images, filter_form, show_all, season_filter, selected_season)``.
+    """
     images = Image.objects.select_related(
         'match__home_team', 'match__away_team', 'match__league',
         'uploaded_by'
@@ -432,7 +435,6 @@ def image_gallery(request):
         status='approved',
     ).order_by('-upload_date')
     
-    # Variable para controlar si mostrar todo el contenido
     show_all = request.GET.get('show_all', '0') == '1'
     
     # Aplicar filtros
@@ -494,6 +496,18 @@ def image_gallery(request):
             user_categories = request.user.preferred_categories_for(request.tenant)
             images = images.filter(categories__in=user_categories).distinct()
 
+    # Filtrar por temporada (activa por defecto)
+    season_filter, selected_season = resolve_season_filter(request)
+    if season_filter:
+        images = images.filter(season=season_filter)
+    return images, filter_form, show_all, season_filter, selected_season
+
+
+@tenant_access_required()
+def image_gallery(request):
+    """Vista de galería de imágenes con filtros"""
+    images, filter_form, show_all, season_filter, selected_season = _filtered_gallery_images(request)
+
     # Galería "Fotos de X": filtra por deportista etiquetado, acotado al club.
     tagged_person = None
     person_param = request.GET.get('person')
@@ -503,11 +517,6 @@ def image_gallery(request):
         ).first()
         if tagged_person is not None:
             images = images.filter(persons=tagged_person)
-
-    # Filtrar por temporada (activa por defecto)
-    season_filter, selected_season = resolve_season_filter(request)
-    if season_filter:
-        images = images.filter(season=season_filter)
 
     images = annotate_favorites(images, request.user)
 
@@ -536,81 +545,7 @@ def image_gallery(request):
 @tenant_access_required()
 def image_gallery_albums(request):
     """Vista de galería de imágenes agrupadas por partido (álbumes)"""
-    # Obtener imágenes con sus partidos relacionados
-    images = Image.objects.select_related(
-        'match__home_team', 'match__away_team', 'match__league',
-        'uploaded_by'
-    ).prefetch_related('categories').filter(
-        organization=request.tenant,
-        status='approved',
-    ).order_by('-upload_date')
-    
-    # Variable para controlar si mostrar todo el contenido
-    show_all = request.GET.get('show_all', '0') == '1'
-    
-    # Aplicar filtros (reutilizar lógica de image_gallery)
-    filter_form = ImageFilterForm(request.GET)
-    if filter_form.is_valid():
-        search = filter_form.cleaned_data.get('search')
-        tags = filter_form.cleaned_data.get('tags')
-        image_type = filter_form.cleaned_data.get('image_type')
-        match_filter = filter_form.cleaned_data.get('match_filter')
-        category = filter_form.cleaned_data.get('category')
-        status_filter = filter_form.cleaned_data.get('status')
-        
-        # Búsqueda general en título, descripción, etiquetas y deportistas etiquetados
-        if search:
-            matched_persons = Person.objects.filter(
-                Q(first_name__icontains=search) | Q(last_name__icontains=search)
-            ).values('pk')
-            images = images.filter(
-                Q(title__icontains=search) | 
-                Q(description__icontains=search) |
-                Q(tags__icontains=search) |
-                Q(persons__in=matched_persons)
-            )
-        
-        # Búsqueda específica por etiquetas (incluye auto_tags)
-        if tags:
-            tag_queries = Q()
-            for tag in tags.split(','):
-                tag = tag.strip()
-                if tag:
-                    tag_queries |= (
-                        Q(tags__icontains=tag) |
-                        Q(auto_tags__icontains=tag)
-                    )
-            images = images.filter(tag_queries)
-        
-        # Filtro por tipo de imagen
-        if image_type:
-            images = images.filter(image_type=image_type)
-        
-        # Filtro por partido vinculado
-        if match_filter == 'with_match':
-            images = images.filter(match__isnull=False)
-        elif match_filter == 'without_match':
-            images = images.filter(match__isnull=True)
-        
-        if category:
-            images = images.filter(categories=category)
-        elif not show_all and request.user.has_preferred_categories(request.tenant):
-            # Filtrar por preferencias solo si no hay filtro de categoría específico
-            user_categories = request.user.preferred_categories_for(request.tenant)
-            images = images.filter(categories__in=user_categories).distinct()
-            
-        if status_filter:
-            images = images.filter(status=status_filter)
-    else:
-        # Si no hay filtros válidos, aplicar preferencias por defecto
-        if not show_all and request.user.has_preferred_categories(request.tenant):
-            user_categories = request.user.preferred_categories_for(request.tenant)
-            images = images.filter(categories__in=user_categories).distinct()
-
-    # Filtrar por temporada (activa por defecto)
-    season_filter, selected_season = resolve_season_filter(request)
-    if season_filter:
-        images = images.filter(season=season_filter)
+    images, filter_form, show_all, season_filter, selected_season = _filtered_gallery_images(request)
 
     page_obj, total_albums, total_single_images = build_album_gallery_page(
         images, request.GET.get('page'), user=request.user
