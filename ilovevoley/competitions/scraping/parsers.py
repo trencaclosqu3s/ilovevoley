@@ -1,20 +1,18 @@
 """Parsers de HTML y JSON para datos de la federación."""
 
-from datetime import datetime
 import json
 import logging
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from bs4 import BeautifulSoup
-from django.utils import timezone
 
 from ilovevoley.competitions.models import League
 from ilovevoley.competitions.scraping.base import (
     BaseParser,
-    ScrapingError,
     build_acta_url,
     clean_venue_name,
+    parse_fed_datetime,
     parse_set_scores_string,
     validate_volleyball_score,
 )
@@ -138,13 +136,8 @@ class MatchesParser(BaseParser):
         try:
             date_str = date_text.get_text(strip=True)
             # Formato esperado: "18/10/2025 - 09:30" o "18/10/2025"
-            if ' - ' in date_str:
-                date_part, time_part = date_str.split(' - ')
-                match_datetime = datetime.strptime(f"{date_part} {time_part}", "%d/%m/%Y %H:%M")
-            else:
-                match_datetime = datetime.strptime(date_str, "%d/%m/%Y")
-            
-            match_datetime = timezone.make_aware(match_datetime)
+            date_part, _, time_part = date_str.partition(' - ')
+            match_datetime = parse_fed_datetime(date_part, time_part)
             
         except ValueError as e:
             logger.warning(f"Error parsing date {date_str}: {e}")
@@ -342,15 +335,7 @@ class CalendarParser(BaseParser):
                     date_str = date_text
                     time_str = None
             
-            # Crear datetime object
-            if time_str:
-                match_datetime = datetime.strptime(f"{date_str} {time_str}", "%d/%m/%Y %H:%M")
-            else:
-                # Si no hay hora, usar medianoche para indicar que la hora está pendiente
-                match_datetime = datetime.strptime(date_str, "%d/%m/%Y")
-                # Mantener hora 00:00 para indicar que está pendiente de confirmar
-            
-            match_datetime = timezone.make_aware(match_datetime)
+            match_datetime = parse_fed_datetime(date_str, time_str or '')
             
         except ValueError as e:
             logger.warning(f"Error parsing calendar date '{date_text}': {e}")
@@ -443,13 +428,7 @@ class JSONUnifiedParser(BaseParser):
             return None
         
         try:
-            # Formato: "24/10/2025" y "18:15"
-            if hora_str:
-                match_datetime = datetime.strptime(f"{fecha_str} {hora_str}", "%d/%m/%Y %H:%M")
-            else:
-                match_datetime = datetime.strptime(fecha_str, "%d/%m/%Y")
-            
-            match_datetime = timezone.make_aware(match_datetime)
+            match_datetime = parse_fed_datetime(fecha_str, hora_str)
             
         except ValueError as e:
             logger.warning(f"Error parsing date {fecha_str} {hora_str}: {e}")

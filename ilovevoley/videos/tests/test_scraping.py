@@ -180,6 +180,15 @@ class RFEVBPhaseParserTests(TestCase):
         self.assertEqual(first['points_against'], 65)
 
 
+class ParseFedDatetimeTests(TestCase):
+    def test_sin_hora_queda_a_medianoche_como_hora_pendiente(self):
+        """Sin HORA el partido queda a 00:00, que la app muestra como «hora pendiente»."""
+        from ilovevoley.competitions.scraping.base import parse_fed_datetime
+
+        dt = timezone.localtime(parse_fed_datetime('24/10/2025'))
+        self.assertEqual((dt.year, dt.month, dt.day, dt.hour, dt.minute), (2025, 10, 24, 0, 0))
+
+
 class StandingsParserTests(TestCase):
     """voleibolib no fija el orden de columnas: la liga 7990 publica `PG PP NP`."""
 

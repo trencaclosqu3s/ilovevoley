@@ -1,6 +1,6 @@
 """Scraper principal para la federación."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 import json
 import logging
 import re
@@ -10,7 +10,6 @@ from typing import Any, Dict, List, Optional
 
 from django.db import models, transaction
 from django.db.models import prefetch_related_objects
-from django.utils import timezone
 import requests
 
 from ilovevoley.competitions.services.delta_detector import (
@@ -26,6 +25,7 @@ from .base import (
     build_acta_url,
     clean_venue_name,
     is_penalty_result,
+    parse_fed_datetime,
     validate_volleyball_score,
 )
 from .parsers import (
@@ -300,9 +300,6 @@ class FederationScraper:
     
     def _process_json_matches_unified(self, league, partidos_data, categoria_name, grupo_id, op_type, round_map=None):
         """Procesa los partidos encontrados en un grupo específico del JSON usando el parser unificado"""
-        from unidecode import unidecode
-        from datetime import datetime
-        from django.utils import timezone
         
         from ilovevoley.teams.identity import notify_new_identity_candidates
 
@@ -732,7 +729,6 @@ class FederationScraper:
     @transaction.atomic
     def update_matches(self, matches_data: List[Dict[str, Any]], team_objects: Dict[str, Team]):
         """Actualiza partidos en la base de datos evitando duplicados"""
-        from datetime import timedelta
 
         # Partidos que este scrape confirma como vigentes: la federación es la
         # autoridad de qué fila del calendario vive y cuál es espejo (#485).
@@ -1738,13 +1734,7 @@ class FederationScraper:
             return False
         
         try:
-            if hora_str:
-                match_datetime = datetime.strptime(f"{fecha_str} {hora_str}", "%d/%m/%Y %H:%M")
-            else:
-                match_datetime = datetime.strptime(fecha_str, "%d/%m/%Y")
-            
-            match_datetime = timezone.make_aware(match_datetime)
-            
+            match_datetime = parse_fed_datetime(fecha_str, hora_str)
         except ValueError:
             return False
         
