@@ -9,7 +9,7 @@ igual que el resto de filtros por tenant (nunca difuso, ver #380).
 import html
 import logging
 import re
-import unicodedata
+from unidecode import unidecode
 
 import requests
 
@@ -41,7 +41,7 @@ BASE_CATEGORY_KEYWORDS = ('alevin', 'infantil', 'cadete', 'juvenil')
 
 
 def _strip_accents(text):
-    return ''.join(c for c in unicodedata.normalize('NFD', text) if unicodedata.category(c) != 'Mn')
+    return unidecode(text)
 
 
 def _normalize(text):

@@ -1,14 +1,14 @@
 import io
 import re
-import unicodedata
 from typing import Any
+
 import pypdf
+from unidecode import unidecode
 
 
 def _remove_accents(text: str) -> str:
     """Elimina tildes y diacríticos manteniendo caracteres base."""
-    nfkd = unicodedata.normalize('NFKD', text)
-    return ''.join(c for c in nfkd if not unicodedata.combining(c))
+    return unidecode(text)
 
 
 def parse_callup_title(title: str) -> dict[str, Any]:
@@ -158,7 +158,7 @@ def extract_callup_players_from_pdf(pdf_bytes: bytes) -> tuple[str, list[dict[st
                 if pos_first == -1:
                     pos_first = norm_line.find('NOMBRE')
 
-                # _remove_accents quita diacríticos (NFKD), así que Ñ→N: buscar 'ANO', no 'AÑO'
+                # _remove_accents translitera (unidecode), así que Ñ→N: buscar 'ANO', no 'AÑO'
                 pos_year = norm_line.find('ANY')
                 if pos_year == -1:
                     pos_year = norm_line.find('ANO')

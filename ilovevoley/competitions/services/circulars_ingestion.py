@@ -11,10 +11,11 @@ from datetime import datetime
 
 import pypdf
 from django.utils import timezone
+from unidecode import unidecode
 
-from ilovevoley.core.models import Category, Organization
 from ilovevoley.competitions.models import FederationCircular, FederationSanction
 from ilovevoley.competitions.services import balearic_callups_client
+from ilovevoley.core.models import Category, Organization
 
 logger = logging.getLogger(__name__)
 
@@ -106,8 +107,7 @@ def _clean(text):
 
 
 def _normalize(text):
-    stripped = unicodedata.normalize('NFKD', _clean(text))
-    return ''.join(c for c in stripped if not unicodedata.combining(c)).casefold()
+    return unidecode(_clean(text)).casefold()
 
 
 def _split_rows(text):
