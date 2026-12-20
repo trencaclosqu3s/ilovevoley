@@ -180,7 +180,7 @@ Envía recordatorios de partidos que se juegan dentro de las próximas 2 horas a
 | `scrape_match_actas` | cada 6 h (y media) |
 | `process_pending_acta_photos` | cada 2 h (y cuarto) |
 
-`enrich_matches_json`, `scrape_json_results` y `scrape_json_upcoming` también se reparten en una tarea por liga desde #601 (`enrich_single_league_json`, `scrape_results_league`, `scrape_calendar_league`).
+`scrape_json_results` y `scrape_json_upcoming` procesan una sola vez el JSON federativo de todas las ligas (flujo unificado `process_json_unified`). `enrich_matches_json`, `enrich_single_league_json` y `enrich_upcoming_matches` delegan en ellas desde #704: el flujo antiguo de enriquecimiento escribía los mismos campos y repetía el JSON entero por cada liga.
 
 > [!IMPORTANT]
 > **Nombre explícito de tareas**: Todas las tareas Celery del proyecto llevan `name=` explícito obligatorio (ej. `@shared_task(name='...')`). Las filas de `PeriodicTask` en base de datos dependen estrictamente de ese nombre y no de la ruta del módulo.

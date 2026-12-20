@@ -535,6 +535,23 @@ class ProcessJsonMatchesUnifiedTests(TestCase):
         self.assertEqual(existing_match.match_date, expected_date)
         self.assertEqual(existing_match.venue, 'Es Viver')
 
+    def test_guarda_arbitros_y_delegado_al_crear_y_al_actualizar(self):
+        """El flujo unificado es el único que escribe árbitros y delegado desde #704."""
+        partido = {
+            'ID': 85900, 'ELOCAL': 'CLUB VOLEIBOL EIVISSA', 'EVISITANTE': 'CD MESTRAL IBIZA VOLEY',
+            'FECHA': '03/10/2026', 'HORA': '12:00', 'TORNEO': 8246,
+            'arbitro1': 'Ana Pons', 'delegado': 'Joan Mari',
+        }
+        self.scraper._process_json_matches_unified(self.league, [partido], 'Juvenil', '8246', '1')
+        match = Match.objects.get(federation_id='85900')
+        self.assertEqual((match.referee1, match.delegate), ('Ana Pons', 'Joan Mari'))
+
+        self.scraper._process_json_matches_unified(
+            self.league, [{**partido, 'arbitro1': 'Pep Torres'}], 'Juvenil', '8246', '1'
+        )
+        match.refresh_from_db()
+        self.assertEqual(match.referee1, 'Pep Torres')
+
     def test_updates_existing_withdrawn_match_by_federation_id(self):
         from zoneinfo import ZoneInfo
         from datetime import datetime
