@@ -1,7 +1,6 @@
 from ilovevoley.teams.tests.helpers import identity_of
 from unittest.mock import patch
 
-from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
@@ -480,7 +479,7 @@ class SeasonRivalsTests(TestCase):
 
 
 @override_settings(ACTA_ALLOWED_HOSTS=['federacion.example'])
-class BackfillActasCommandTests(TestCase):
+class ActaUrlTests(TestCase):
     def setUp(self):
         self.club = Club.objects.create(official_name='Club Test', federation_id='CLUB-T')
         self.org = Organization.objects.create(slug='testclub', name='Test Club', club=self.club, is_active=True)
@@ -497,8 +496,8 @@ class BackfillActasCommandTests(TestCase):
             acta_html='https://federacion.example/acta/1',
         )
 
-    def test_backfill_persiste_actas_pendientes_y_resuelve_url_relativa(self):
-        """El comando persiste el acta pendiente y pide la URL oficial aunque el partido tuviera ruta relativa."""
+    def test_fetch_and_store_acta_resuelve_url_relativa(self):
+        """Persiste el acta y pide la URL oficial aunque el partido tuviera ruta relativa."""
         Match.all_objects.filter(pk=self.match.pk).update(
             federation_id='85846',
             acta_html='acta_10932.html',
@@ -512,7 +511,7 @@ class BackfillActasCommandTests(TestCase):
                    return_value=b'<html></html>') as get, \
                 patch('ilovevoley.competitions.services.lineups.parse_acta_lineup',
                       return_value=data):
-            call_command('backfill_acta_lineups')
+            fetch_and_store_acta(self.match)
 
         get.assert_called_once_with(
             'https://voleibolib.federatio.com/actas/85846/acta_10932.html',
@@ -521,13 +520,6 @@ class BackfillActasCommandTests(TestCase):
         self.match.refresh_from_db()
         self.assertIsNotNone(self.match.acta_data)
         self.assertTrue(MatchLineup.objects.filter(match=self.match).exists())
-
-    def test_backfill_ignora_los_ya_procesados(self):
-        self.match.acta_data = {'sets': []}
-        self.match.save(update_fields=['acta_data'])
-        with patch('ilovevoley.competitions.services.lineups.safe_get') as get:
-            call_command('backfill_acta_lineups')
-        get.assert_not_called()
 
     def test_save_normalizes_relative_acta_html(self):
         """Al guardar un Match con ruta relativa, save() normaliza a la URL absoluta oficial."""

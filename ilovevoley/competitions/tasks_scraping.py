@@ -20,11 +20,6 @@ def _active_leagues(category_filter=None):
     return leagues
 
 
-def _mail_admins_on_errors(subject, message):
-    """Retrocompatibilidad interna: redirige a send_technical_alert."""
-    send_technical_alert(subject, message)
-
-
 def _get_league(league_pk, empty_stats):
     """
     (league, None), o (None, stats_fallidas) si la liga no se puede cargar.

@@ -42,7 +42,6 @@ MAX_ROUND_DISTANCE = 2
 MAX_LEAGUE_ROUNDS = 60  # tope de seguridad al recorrer una liga entera
 
 
-
 class FederationScraper:
     """Clase principal para manejar el scraping de la federación"""
     
@@ -1948,14 +1947,6 @@ class FederationScraper:
         return team
 
     @staticmethod
-    def _is_other_club(team: Team, club_fed_id: str) -> bool:
-        """El equipo encontrado por nombre es de otro club según la federación (#380)."""
-        from ilovevoley.teams.services import EMPTY_CLUB_IDS
-        if club_fed_id in EMPTY_CLUB_IDS or team.club_id is None:
-            return False
-        return team.club.federation_id != club_fed_id
-
-    @staticmethod
     def _assign_federation_club(team: Team, club_fed_id: str) -> bool:
         """Asigna a un equipo sin club el club federativo que trae el partido.
 
@@ -2025,8 +2016,6 @@ class FederationScraper:
         )
 
         return results
-
-
 
 
 __all__ = [

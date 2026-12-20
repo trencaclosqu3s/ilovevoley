@@ -69,17 +69,9 @@ from ilovevoley.competitions.models import League
 # Ligas principales (visibles en app)
 main_leagues = League.objects.visible_in_app()
 
-# Ligas de referencia (solo admin)
-reference_leagues = League.objects.reference_leagues()
-
-# Ligas históricas
-historical_leagues = League.objects.historical_leagues()
-
-# Ligas externas
-external_leagues = League.objects.external_leagues()
-
-# Todas las ligas para admin
-all_leagues = League.objects.all_for_admin()
+# El resto, filtrando por tipo de visibilidad
+historical_leagues = League.objects.filter(visibility_type='historical')
+external_leagues = League.objects.filter(visibility_type='external')
 ```
 
 ## Configuración de Endpoints Históricos

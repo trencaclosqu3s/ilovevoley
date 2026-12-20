@@ -161,7 +161,6 @@ class VenueModelTest(TestCase):
         self.assertFalse(venue.matches_text("Pav. Germans Escalas"))
 
 
-
 class MatchManagerTests(TestCase):
     """El manager por defecto oculta los partidos retirados. Regla no evidente."""
 
@@ -214,18 +213,6 @@ class LeagueManagerTests(TestCase):
 
     def test_visible_in_app_solo_devuelve_la_que_cumple_las_tres_condiciones(self):
         self.assertEqual(self._nombres(League.objects.visible_in_app()), {'Principal'})
-
-    def test_reference_leagues_agrupa_los_tres_tipos_no_principales(self):
-        self.assertEqual(
-            self._nombres(League.objects.reference_leagues()), {'Ajena', 'Historica'}
-        )
-
-    def test_historical_leagues_exige_el_flag_ademas_del_tipo(self):
-        self.assertEqual(self._nombres(League.objects.historical_leagues()), {'Historica'})
-
-    def test_external_leagues_exige_no_estar_relacionada_con_nuestro_equipo(self):
-        self.assertEqual(self._nombres(League.objects.external_leagues()), {'Ajena'})
-
 
 class LeaguePhaseTests(TestCase):
     """Fases de liga: la recursión sube al padre y agrega sus partidos."""
@@ -372,7 +359,6 @@ class MatchStreamUrlTest(TestCase):
         )
         self.assertFalse(match_future.is_live_window)
         self.assertFalse(match_future.is_live)
-
 
 
 class ScrapingEndpointFullUrlTest(SimpleTestCase):

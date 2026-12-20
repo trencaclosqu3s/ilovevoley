@@ -272,7 +272,7 @@ def scrape_and_enrich_all_task(self, round_number=None, category_filter=None, de
 
 
 @shared_task(name='scrape_json_results', bind=True)
-def scrape_json_results_task(self, league_id=None, category_filter=None, delay=1.0, create_endpoint=False):
+def scrape_json_results_task(self, league_id=None, category_filter=None):
     """
     Ejecuta scraping de resultados usando el endpoint JSON op=0 (op=2 dejó de ser válido, #463).
     Usa el nuevo sistema unificado para máxima eficiencia.
@@ -280,8 +280,6 @@ def scrape_json_results_task(self, league_id=None, category_filter=None, delay=1
     Args:
         league_id: ID de la liga específica a procesar (opcional)
         category_filter: Filtrar solo ligas de una categoría específica (opcional)
-        delay: Tiempo de espera entre requests en segundos (default: 1.0)
-        create_endpoint: Crear endpoint de resultados JSON si no existe (default: False)
     
     Returns:
         dict: Estadísticas del scraping realizado
@@ -294,13 +292,11 @@ def scrape_json_results_task(self, league_id=None, category_filter=None, delay=1
         op_type='2',
         league_id=league_id,
         category_filter=category_filter,
-        delay=delay,
-        create_endpoint=create_endpoint
     )
 
 
 @shared_task(name='scrape_json_upcoming', bind=True)
-def scrape_json_upcoming_task(self, league_id=None, category_filter=None, delay=1.0, create_endpoint=False):
+def scrape_json_upcoming_task(self, league_id=None, category_filter=None):
     """
     Ejecuta scraping de partidos próximos usando el endpoint JSON op=1.
     Usa el nuevo sistema unificado para máxima eficiencia.
@@ -308,8 +304,6 @@ def scrape_json_upcoming_task(self, league_id=None, category_filter=None, delay=
     Args:
         league_id: ID de la liga específica a procesar (opcional)
         category_filter: Filtrar solo ligas de una categoría específica (opcional)
-        delay: Tiempo de espera entre requests en segundos (default: 1.0)
-        create_endpoint: Crear endpoint de partidos próximos JSON si no existe (default: False)
     
     Returns:
         dict: Estadísticas del scraping realizado
@@ -322,20 +316,11 @@ def scrape_json_upcoming_task(self, league_id=None, category_filter=None, delay=
         op_type='1',
         league_id=league_id,
         category_filter=category_filter,
-        delay=delay,
-        create_endpoint=create_endpoint
     )
 
 
-def _process_json_matches_from_group(league, partidos_data, categoria_name, grupo_id):
-    """Procesa los partidos encontrados en un grupo específico del JSON de resultados."""
-    scraper = FederationScraper(league)
-    return scraper._process_json_matches_unified(league, partidos_data, categoria_name, grupo_id, op_type='2')
-
-
-
 @shared_task(name='process_json_unified', bind=True)
-def process_json_unified_task(self, json_url, op_type='1', league_id=None, category_filter=None, delay=1.0, create_endpoint=False):
+def process_json_unified_task(self, json_url, op_type='1', league_id=None, category_filter=None):
     """
     Tarea genérica para procesar cualquier endpoint JSON de forma unificada.
     
@@ -344,8 +329,6 @@ def process_json_unified_task(self, json_url, op_type='1', league_id=None, categ
         op_type: Tipo de operación ('1' para próximos, '2' para resultados, etc.)
         league_id: ID de la liga específica a procesar (opcional)
         category_filter: Filtrar solo ligas de una categoría específica (opcional)
-        delay: Tiempo de espera entre requests en segundos (default: 1.0)
-        create_endpoint: Crear endpoint si no existe (default: False)
     
     Returns:
         dict: Estadísticas del procesamiento realizado
@@ -382,38 +365,6 @@ def process_json_unified_task(self, json_url, op_type='1', league_id=None, categ
             op_type=op_type,
             filter_by_db_leagues=True
         )
-        
-        # Crear endpoints si es necesario
-        if create_endpoint and result.get('status') == 'success':
-            from ilovevoley.competitions.models import ScrapingEndpoint
-            
-            # Determinar el tipo de endpoint según op_type
-            if op_type == '1':
-                endpoint_type = 'json_matches'
-                parser_type = 'json_matches'
-            elif op_type == '2':
-                endpoint_type = 'json_results'
-                parser_type = 'json_results'
-            else:
-                endpoint_type = 'json_unified'
-                parser_type = 'json_unified'
-            
-            for league in leagues:
-                endpoint = league.endpoints.filter(
-                    endpoint_type=endpoint_type,
-                    is_active=True
-                ).first()
-                
-                if not endpoint:
-                    ScrapingEndpoint.objects.create(
-                        league=league,
-                        endpoint_type=endpoint_type,
-                        url_pattern=json_url,
-                        parser_type=parser_type,
-                        is_active=True,
-                        extra_params={'op_type': op_type}
-                    )
-                    logger.info(f'Endpoint {endpoint_type} creado para {league.name}')
         
         # Enviar email de notificación si hay errores
         if result.get('errors'):
