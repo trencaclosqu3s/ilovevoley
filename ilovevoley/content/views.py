@@ -748,6 +748,34 @@ def image_share_target(request):
     return redirect(f"{reverse('content:image_bulk_upload')}?share={batch}")
 
 
+def _auto_approve_for_superuser(image, user):
+    """El superusuario publica sin moderación ni Vision. Devuelve si se aplicó."""
+    if not user.is_superuser:
+        return False
+    image.status = 'approved'
+    image.moderated_by = user
+    image.moderation_date = timezone.now()
+    image.moderation_notes = _('Aprobada automáticamente por superusuario')
+    image.vision_api_checked = False
+    image.vision_api_safe = True
+    image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
+    return True
+
+
+def _after_new_image_saved(image, manual_categories):
+    """Miniaturas y categorías de una imagen recién guardada.
+
+    ``Image.save()`` ya hereda las categorías del partido; las elegidas a mano
+    solo se aplican si el partido no aportó ninguna.
+    """
+    try:
+        schedule_thumbnail_generation(image)
+    except Exception as exc:
+        logger.error("Error generando miniaturas para '%s': %s", image.title, exc)
+    if manual_categories and not image.categories.exists():
+        image.categories.set(manual_categories)
+
+
 @tenant_access_required()
 def image_upload(request):
     """Vista para subir imágenes"""
@@ -791,18 +819,9 @@ def image_upload(request):
                 else:
                     image.title = build_descriptive_title(base_title=_('Foto'), seq=seq)
 
-            # Si el usuario es superuser, aprobar directamente sin pasar por Vision API
             enqueue_vision = False
-            if request.user.is_superuser:
-                image.status = 'approved'
-                image.moderated_by = request.user
-                image.moderation_date = timezone.now()
-                image.moderation_notes = _('Aprobada automáticamente por superusuario')
-                image.vision_api_checked = False
-                image.vision_api_safe = True
-                image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
-                logger.info(f"Imagen aprobada automáticamente para superusuario {request.user.username}")
-            elif getattr(settings, 'GOOGLE_VISION_ENABLED', False):
+            approved = _auto_approve_for_superuser(image, request.user)
+            if not approved and getattr(settings, 'GOOGLE_VISION_ENABLED', False):
                 # Vision en Celery tras commit; el signal no debe avisar hasta el resultado
                 image._skip_pending_email = True
                 enqueue_vision = True
@@ -812,36 +831,8 @@ def image_upload(request):
                 from ilovevoley.content.tasks import analyze_image_with_vision_task
                 enqueue_on_commit(analyze_image_with_vision_task, image.id, True)
 
-            try:
-                schedule_thumbnail_generation(image)
-            except Exception as e:
-                logger.error(f"Error generando miniaturas para '{image.title}': {e}")
+            _after_new_image_saved(image, list(form.cleaned_data.get('categories') or []))
 
-            # Asignar categorías
-            categories_to_add = []
-            
-            # Prioridad 1: Si hay match, usar categorías del partido
-            if image.match:
-                match = image.match
-                if match.home_team and match.home_team.category:
-                    categories_to_add.append(match.home_team.category)
-                if match.away_team and match.away_team.category:
-                    categories_to_add.append(match.away_team.category)
-                if match.league:
-                    categories_to_add.extend(list(match.league.categories.all()))
-            
-            # Prioridad 2: Si no hay match, usar categorías seleccionadas manualmente
-            if not categories_to_add:
-                category_ids = form.cleaned_data.get('categories', [])
-                if category_ids:
-                    categories_to_add = list(category_ids)
-            
-            # Asignar categorías (eliminar duplicados)
-            if categories_to_add:
-                # Convertir a set para eliminar duplicados, luego a list
-                unique_categories = list(set(categories_to_add))
-                image.categories.set(unique_categories)
-            
             # Mensaje dinámico según el estado de la imagen
             if image.status == 'approved':
                 auto_tags_msg = (
@@ -1081,18 +1072,8 @@ def image_bulk_upload(request):
                     **shared_data
                 )
 
-                # Si el usuario es superuser, aprobar directamente sin pasar por Vision API
                 enqueue_vision = False
-                if request.user.is_superuser:
-                    image.status = 'approved'
-                    image.moderated_by = request.user
-                    image.moderation_date = timezone.now()
-                    image.moderation_notes = _('Aprobada automáticamente por superusuario')
-                    image.vision_api_checked = False
-                    image.vision_api_safe = True
-                    image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
-                    logger.info(f"Imagen aprobada automáticamente para superusuario {request.user.username}")
-                else:
+                if not _auto_approve_for_superuser(image, request.user):
                     # Bulk: nunca N emails individuales; Vision en background si está habilitado
                     image._skip_pending_email = True
                     if getattr(settings, 'GOOGLE_VISION_ENABLED', False):
@@ -1107,35 +1088,10 @@ def image_bulk_upload(request):
                 if enqueue_vision:
                     vision_ids.append(image.id)
 
-                try:
-                    schedule_thumbnail_generation(image)
-                except Exception as e:
-                    logger.error(f"Error generando miniaturas para '{title}': {e}")
-
-                # Asignar categorías
-                categories_to_add = []
-
-                # Prioridad 1: Si hay match, usar categorías del partido
-                if 'match' in shared_data and shared_data['match']:
-                    match = shared_data['match']
-                    if match.home_team and match.home_team.category:
-                        categories_to_add.append(match.home_team.category)
-                    if match.away_team and match.away_team.category:
-                        categories_to_add.append(match.away_team.category)
-                    if match.league:
-                        categories_to_add.extend(list(match.league.categories.all()))
-
-                # Prioridad 2: Si no hay match, usar categorías seleccionadas manualmente
-                if not categories_to_add:
-                    category_ids = request.POST.getlist('categories')
-                    if category_ids:
-                        categories_to_add = Category.objects.filter(id__in=category_ids)
-
-                # Asignar categorías (eliminar duplicados)
-                if categories_to_add:
-                    # Convertir a set para eliminar duplicados, luego a list
-                    unique_categories = list(set(categories_to_add))
-                    image.categories.set(unique_categories)
+                category_ids = request.POST.getlist('categories')
+                _after_new_image_saved(
+                    image, list(Category.objects.filter(id__in=category_ids)) if category_ids else []
+                )
 
                 success_count += 1
                 logger.info(f"Imagen subida exitosamente: {title} por {request.user.username}")
@@ -1496,15 +1452,7 @@ def image_queue_upload_api(request):
     )
 
     enqueue_vision = False
-    if request.user.is_superuser:
-        image.status = 'approved'
-        image.moderated_by = request.user
-        image.moderation_date = timezone.now()
-        image.moderation_notes = _('Aprobada automáticamente por superusuario')
-        image.vision_api_checked = False
-        image.vision_api_safe = True
-        image.vision_api_details = {'skipped': 'Superuser approval - bypassed Vision API'}
-    else:
+    if not _auto_approve_for_superuser(image, request.user):
         image._skip_pending_email = True
         if getattr(settings, 'GOOGLE_VISION_ENABLED', False):
             enqueue_vision = True
@@ -1517,26 +1465,10 @@ def image_queue_upload_api(request):
             status=400,
         )
 
-    try:
-        schedule_thumbnail_generation(image)
-    except Exception as exc:
-        logger.error("Error generando miniaturas para '%s': %s", image.title, exc)
-
-    categories_to_add = []
-    if match:
-        if match.home_team and match.home_team.category:
-            categories_to_add.append(match.home_team.category)
-        if match.away_team and match.away_team.category:
-            categories_to_add.append(match.away_team.category)
-        if match.league:
-            categories_to_add.extend(list(match.league.categories.all()))
-    if not categories_to_add:
-        raw_cats = request.POST.getlist('categories')
-        cat_ids = [int(c) for c in raw_cats if str(c).isdigit()]
-        if cat_ids:
-            categories_to_add = list(Category.objects.filter(id__in=cat_ids, is_active=True))
-    if categories_to_add:
-        image.categories.set(list(set(categories_to_add)))
+    cat_ids = [int(c) for c in request.POST.getlist('categories') if str(c).isdigit()]
+    _after_new_image_saved(
+        image, list(Category.objects.filter(id__in=cat_ids, is_active=True)) if cat_ids else []
+    )
 
     if idem_key:
         cache.set(idem_key, image.id, timeout=UPLOAD_IDEMPOTENCY_TTL)
@@ -1546,7 +1478,7 @@ def image_queue_upload_api(request):
         enqueue_on_commit(analyze_image_with_vision_task, image.id, False)
 
     batch_id = (request.POST.get('batch_id') or '').strip() or str(client_upload_uuid or uuid.uuid4())
-    cat_ids_for_push = [c.id for c in categories_to_add]
+    cat_ids_for_push = list(image.categories.values_list('id', flat=True))
     queue_upload_batch_notifications(
         organization_id=tenant.id,
         batch_id=batch_id,
