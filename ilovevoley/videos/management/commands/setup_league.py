@@ -4,7 +4,8 @@ from ilovevoley.competitions.models import League
 
 
 class Command(BaseCommand):
-    help = 'Configura una nueva liga con endpoints básicos'
+    help = ('Configura una nueva liga. Los endpoints los crea la señal al crear la liga '
+            '(no en amistosas); una liga ya existente no se repara')
 
     def add_arguments(self, parser):
         parser.add_argument(

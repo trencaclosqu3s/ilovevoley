@@ -495,7 +495,6 @@ __all__ = [
     'VideoForm',
     'CommentForm',
     'ImageUploadForm',
-    'ImageModerationForm',
     'ImageFilterForm',
     'INPUT_CSS',
     'VideoEntryForm',

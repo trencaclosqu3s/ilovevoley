@@ -8,12 +8,8 @@ from ilovevoley.core.models import Organization, Season
 from ilovevoley.rosters.models import Person
 
 
-def _remove_accents(text: str) -> str:
-    return unidecode(text)
-
-
 def _clean_text(text: str) -> str:
-    return _remove_accents(text).upper().strip()
+    return unidecode(text).upper().strip()
 
 
 def _tokenize(text: str) -> list[str]:

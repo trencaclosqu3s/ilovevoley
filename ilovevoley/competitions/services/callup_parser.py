@@ -6,11 +6,6 @@ import pypdf
 from unidecode import unidecode
 
 
-def _remove_accents(text: str) -> str:
-    """Elimina tildes y diacríticos manteniendo caracteres base."""
-    return unidecode(text)
-
-
 def parse_callup_title(title: str) -> dict[str, Any]:
     """
     Normaliza el título de una convocatoria federativa extrayendo metadatos:
@@ -21,7 +16,7 @@ def parse_callup_title(title: str) -> dict[str, Any]:
     - event_type: 'selection' | 'training' | 'follow_up' | 'supervision'
     """
     clean_title = title.strip()
-    norm_title = _remove_accents(clean_title).upper()
+    norm_title = unidecode(clean_title).upper()
 
     # 0. Tipo de evento federativo (selección por defecto)
     if 'SUPERVIS' in norm_title:
@@ -140,7 +135,7 @@ def extract_callup_players_from_pdf(pdf_bytes: bytes) -> tuple[str, list[dict[st
         lines = page_text.splitlines()
 
         for line in lines:
-            norm_line = _remove_accents(line).upper()
+            norm_line = unidecode(line).upper()
 
             # Comprobar si es cabecera tabular estándar (desactiva modo supervisión si estaba activo)
             if ('CLUB' in norm_line or 'EQUIP' in norm_line) and (
@@ -158,7 +153,7 @@ def extract_callup_players_from_pdf(pdf_bytes: bytes) -> tuple[str, list[dict[st
                 if pos_first == -1:
                     pos_first = norm_line.find('NOMBRE')
 
-                # _remove_accents translitera (unidecode), así que Ñ→N: buscar 'ANO', no 'AÑO'
+                # unidecode translitera, así que Ñ→N: buscar 'ANO', no 'AÑO'
                 pos_year = norm_line.find('ANY')
                 if pos_year == -1:
                     pos_year = norm_line.find('ANO')

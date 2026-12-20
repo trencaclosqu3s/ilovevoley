@@ -49,7 +49,6 @@ Las siguientes dependencias están incluidas en `pyproject.toml`:
 
 ```
 google-cloud-vision==3.16.0  # Para moderación automática (opcional)
-django-storages==1.14.6      # Para almacenamiento avanzado (opcional)
 Pillow==13.0.0               # Para procesamiento de imágenes (incluido)
 pillow-heif==1.8.1           # Lectura y conversión de HEIC/HEIF (iPhone)
 ```
@@ -82,14 +81,6 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # Configuración de subida
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 60 * 1024 * 1024  # 60MB (subidas en lote)
-```
-
-#### Para servidor privado con `django-storages`:
-
-```python
-# Ejemplo para almacenamiento personalizado
-DEFAULT_FILE_STORAGE = 'storages.backends.ftp.FTPStorage'
-FTP_STORAGE_LOCATION = 'ftp://user:pass@host:port/path'
 ```
 
 ## Google Vision API

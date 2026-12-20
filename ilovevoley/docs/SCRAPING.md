@@ -217,11 +217,11 @@ el equipo queda sin club para revisión manual. `score_club_match` (difflib, umb
 
 ```bash
 # Scraping de TODAS las ligas activas
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --verbose
+docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues
 
 # Scraping solo de una categoría específica
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --category "Senior" --verbose
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --category "Cadete" --verbose
+docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --category "Senior"
+docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --category "Cadete"
 
 # Con delay personalizado entre ligas (para ser más respetuoso)
 docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --delay 3.0
@@ -231,7 +231,7 @@ docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_al
 
 ```bash
 # Scraping completo de una liga
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_league --league-id 7998 --verbose
+docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_league --league-id 7998
 
 # Scraping de una jornada específica (para endpoints que lo soporten)
 docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_league --league-id 7998 --round 5
@@ -393,7 +393,7 @@ Si falta, añádelo a `pyproject.toml` y reconstruye la imagen (ver `AGENTS.md`)
 
 ```bash
 # Scraping con logs detallados
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_league --league-id 7998 --verbose
+docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_league --league-id 7998
 
 # Debug de clubes en modo dry-run
 docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_clubs --dry-run --verbose
@@ -485,7 +485,7 @@ docker compose -f docker-compose.dev.yml run --rm web python manage.py setup_lea
 # Infantil Masculino → Categoría "Infantil"
 
 # 3. Ejecutar scraping de todas las ligas
-docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues --verbose
+docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_all_leagues
 
 # 4. Importar todos los clubes con matching automático
 docker compose -f docker-compose.dev.yml run --rm web python manage.py scrape_clubs --match-teams --verbose

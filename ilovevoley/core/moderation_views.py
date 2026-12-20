@@ -33,7 +33,6 @@ from ilovevoley.core.tenant_utils import (
 User = get_user_model()
 
 MODERATION_SALT = "ilovevoley.moderation.v1"
-# Token expira en 60 minutos (configurable en settings con fallback de 3600 segundos)
 TOKEN_MAX_AGE = 3600  # segundos
 
 ModerationTokenData = namedtuple(

@@ -1,6 +1,6 @@
-from django.conf import settings
 """Destinatarios y envío del mail puntual de novedades de temporada."""
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles.finders import find
 from django.db.models import Q

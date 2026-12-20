@@ -34,18 +34,6 @@ def enrich_matches_json_task(self, league_id=None, delay=1.0):
     return _run_unified_json()
 
 
-@shared_task(name='enrich_single_league_json', bind=True)
-def enrich_single_league_json_task(self, league_id, delay=1.0):
-    """Igual que ``enrich_matches_json``; se conserva el nombre para lanzarla a mano."""
-    return _run_unified_json()
-
-
-@shared_task(name='enrich_upcoming_matches', bind=True)
-def enrich_upcoming_matches_task(self, delay=1.0):
-    """Igual que ``scrape_json_upcoming``; se conserva el nombre para lanzarla a mano."""
-    return scrape_json_upcoming_task()
-
-
 @shared_task(name='scrape_and_enrich_all', bind=True)
 def scrape_and_enrich_all_task(self, round_number=None, category_filter=None, delay=2.0):
     """
@@ -184,8 +172,6 @@ def process_json_unified_task(self, json_url, op_type='1', league_id=None, categ
 
 __all__ = [
     'enrich_matches_json_task',
-    'enrich_single_league_json_task',
-    'enrich_upcoming_matches_task',
     'scrape_and_enrich_all_task',
     'scrape_json_results_task',
     'scrape_json_upcoming_task',

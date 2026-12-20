@@ -40,12 +40,8 @@ _CATEGORY_KEYWORDS = ('benjamin', 'alevin', 'infantil', 'cadete', 'juvenil', 'ju
 BASE_CATEGORY_KEYWORDS = ('alevin', 'infantil', 'cadete', 'juvenil')
 
 
-def _strip_accents(text):
-    return unidecode(text)
-
-
 def _normalize(text):
-    return re.sub(r'\s+', ' ', _strip_accents(html.unescape(text or '')).lower()).strip()
+    return re.sub(r'\s+', ' ', unidecode(html.unescape(text or '')).lower()).strip()
 
 
 def detect_modality(section='', category_label='', phase_label=''):

@@ -497,14 +497,9 @@
         }
     }
     
-    // Clic fuera del panel o Escape (cancel de <dialog>) equivalen a «Cancelar»
-    const cropDialog = document.getElementById('crop-modal');
-    cropDialog.addEventListener('click', function(event) {
-        if (event.target === this || event.target.hasAttribute('data-crop-backdrop')) {
-            document.getElementById('cancel-crop').click();
-        }
-    });
-    cropDialog.addEventListener('cancel', function(event) {
+    // Escape (cancel de <dialog>) equivale a «Cancelar». Sin cierre por clic fuera:
+    // soltar un arrastre del recorte sobre el fondo dispararía el click y lo perdería.
+    document.getElementById('crop-modal').addEventListener('cancel', function(event) {
         event.preventDefault();
         document.getElementById('cancel-crop').click();
     });

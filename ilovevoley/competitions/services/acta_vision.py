@@ -18,8 +18,6 @@ from ilovevoley.competitions.services.acta_photo import download_and_prepare_act
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
-
 # Límite de cuota o saturación del servicio: se reintenta en la siguiente ejecución
 TRANSIENT_HTTP_CODES = (429, 500, 502, 503, 504)
 

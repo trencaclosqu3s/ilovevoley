@@ -90,7 +90,7 @@ def is_ignorable_404(path: str) -> bool:
     """
     return any(
         pattern.search(path)
-        for pattern in getattr(settings, 'IGNORABLE_404_URLS', [])
+        for pattern in settings.IGNORABLE_404_URLS
     )
 
 
