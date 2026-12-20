@@ -5,7 +5,7 @@ description = "Plataforma de gestión de vídeos, imágenes, competiciones y pla
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "Django==6.0.11",
-    "django-unfold==0.111.0",
+    "django-unfold==0.112.0",
     "psycopg2-binary==2.9.13",
     "python-decouple==3.8",
     "Pillow==13.0.0",
@@ -15,9 +15,7 @@ dependencies = [
     # Requerido por allauth para verificar ID tokens de Google OAuth2
     # (evita el extra [socialaccount] que arrastra oauthlib/CVE-2026-49265)
     "PyJWT==2.15.1",
-    # PyJWT solo verifica RS256 (ID tokens de Google) con cryptography, que no
-    # declara como dependencia; además lo importa generate_vapid_keys.
-    "cryptography==50.0.2",
+    "cryptography==51.0.1",
     "unidecode==1.4.0",
     "beautifulsoup4==4.15.0",
     "celery[redis]==5.7.0",
