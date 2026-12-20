@@ -35,7 +35,7 @@ class ImageLightbox {
         }
         
         const lightboxHTML = `
-            <div id="image-lightbox" class="fixed inset-0 bg-black bg-opacity-75 hidden z-50 flex items-center justify-center p-4">
+            <dialog id="image-lightbox" class="m-0 h-full w-full max-h-none max-w-none bg-transparent p-4 backdrop:bg-black/75">
                 <div class="lightbox-container relative w-full h-full flex items-center justify-center">
                     <!-- Botón cerrar -->
                     <button id="lightbox-close" class="absolute top-4 right-4 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center z-20 transition-all duration-200 hover:scale-110 shadow-lg font-bold text-2xl leading-none">
@@ -103,7 +103,7 @@ class ImageLightbox {
                         </div>
                     </div>
                 </div>
-            </div>
+            </dialog>
         `;
         
         document.body.insertAdjacentHTML('beforeend', lightboxHTML);
@@ -117,11 +117,11 @@ class ImageLightbox {
         document.getElementById('lightbox-prev')?.addEventListener('click', () => this.prevImage());
         document.getElementById('lightbox-next')?.addEventListener('click', () => this.nextImage());
         
-        // Cerrar con ESC
+        // Escape lo resuelve <dialog>; al cerrarse por cualquier vía se devuelve el scroll
+        document.getElementById('image-lightbox')?.addEventListener('close', () => {
+            document.body.style.overflow = '';
+        });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.isOpen()) {
-                this.close();
-            }
             if (e.key === 'ArrowLeft' && this.isOpen() && this.options.showNavigation) {
                 this.prevImage();
             }
@@ -161,17 +161,17 @@ class ImageLightbox {
         }
         
         this.updateDisplay();
-        document.getElementById('image-lightbox').classList.remove('hidden');
+        const dialog = document.getElementById('image-lightbox');
+        if (!dialog.open) dialog.showModal();
         document.body.style.overflow = 'hidden';
     }
     
     close() {
-        document.getElementById('image-lightbox').classList.add('hidden');
-        document.body.style.overflow = 'auto';
+        document.getElementById('image-lightbox').close();
     }
     
     isOpen() {
-        return !document.getElementById('image-lightbox').classList.contains('hidden');
+        return document.getElementById('image-lightbox').open;
     }
     
     prevImage() {
