@@ -52,20 +52,6 @@ def custom_400(request, exception=None):
     return render(request, '400.html', status=400)
 
 
-def custom_403(request, exception=None):
-    """
-    Custom 403 Forbidden error page.
-    """
-    return render(request, '403.html', status=403)
-
-
-def custom_404(request, exception=None):
-    """
-    Custom 404 Not Found error page.
-    """
-    return render(request, '404.html', status=404)
-
-
 def custom_500(request):
     """
     Custom 500 Internal Server Error page.
@@ -87,32 +73,6 @@ def custom_429(request, exception=None):
             'detail': _('Has superado el límite de intentos permitido. Por favor, espera un momento antes de volver a intentarlo.')
         }, status=429)
     return render(request, '429.html', status=429)
-
-
-# Test views for error pages (only for development)
-def test_400(request):
-    """Test view for 400 error page."""
-    return custom_400(request)
-
-
-def test_403(request):
-    """Test view for 403 error page."""
-    return custom_403(request)
-
-
-def test_404(request):
-    """Test view for 404 error page."""
-    return custom_404(request)
-
-
-def test_500(request):
-    """Test view for 500 error page."""
-    return custom_500(request)
-
-
-def test_429(request):
-    """Test view for 429 error page."""
-    return custom_429(request)
 
 
 def landing(request):
@@ -1094,13 +1054,7 @@ def weekend_home(request):
 
 __all__ = [
     'custom_400',
-    'custom_403',
-    'custom_404',
     'custom_500',
-    'test_400',
-    'test_403',
-    'test_404',
-    'test_500',
     'landing',
     'about',
     'healthz',

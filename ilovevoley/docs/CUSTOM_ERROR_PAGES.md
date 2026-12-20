@@ -78,8 +78,8 @@ Para probar las páginas en modo producción (sin DEBUG):
 - `ilovevoley/templates/500.html` - Página de error 500
 
 ### Archivos modificados:
-- `config/urls.py` - `handler400/403/404/500` y URLs de prueba (solo con `DEBUG`)
-- `ilovevoley/core/views.py` - Vistas `custom_400`, `custom_403`, `custom_404`, `custom_429`, `custom_500` y `test_*`
+- `config/urls.py` - `handler400` y `handler500` (403 y 404 usan los de Django, que ya renderizan `403.html`/`404.html` con la petición) y URLs de prueba (solo con `DEBUG`)
+- `ilovevoley/core/views.py` - Vistas `custom_400`, `custom_429` y `custom_500`
 
 ## Mensajes divertidos incluidos
 
