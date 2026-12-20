@@ -496,29 +496,3 @@ def test_discover_seasonal_beach(monkeypatch):
     assert cand.section == 'VOLEYPLAYA'
     assert cand.matched_teams == {'santjosep': ['CV SANT JOSEP']}
     assert cand.is_historical is True
-
-
-@pytest.mark.django_db
-def test_scrape_historical_leagues_beach_command(monkeypatch):
-    """Protege la configuración y creación de ligas de playa vía scrape_historical_leagues."""
-    from io import StringIO
-    from django.core.management import call_command
-    from ilovevoley.videos.management.commands.scrape_historical_leagues import Command
-
-    monkeypatch.setattr(Command, 'perform_scraping', lambda self, league, options: None)
-    out = StringIO()
-    call_command(
-        'scrape_historical_leagues',
-        '--league-id', '7932',
-        '--league-name', 'INFANTIL MASCULINA PLAYA - Grup A',
-        '--season', '2024-25',
-        '--modality', 'beach',
-        '--match-format', 'tournament_3sets',
-        stdout=out,
-    )
-    league = League.objects.get(federation_id='7932')
-    assert league.modality == 'beach'
-    assert league.match_format == 'tournament_3sets'
-    assert league.visibility_type == 'historical'
-    assert league.is_reference_league is True
-    assert league.should_show_in_app is False

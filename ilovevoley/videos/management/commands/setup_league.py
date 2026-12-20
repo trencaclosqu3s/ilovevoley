@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 from ilovevoley.core.models import Season
-from ilovevoley.competitions.models import League, ScrapingEndpoint
+from ilovevoley.competitions.models import League
 
 
 class Command(BaseCommand):
@@ -102,44 +102,9 @@ class Command(BaseCommand):
                 self.style.WARNING(f'Liga ya existe: {league.name}')
             )
 
-        # Crear endpoints básicos si no existen
-        endpoints_config = [
-            {
-                'endpoint_type': 'standings',
-                'url_pattern': 'JSON/get_clasificacion.asp?id={league_id}',
-                'parser_type': 'table_standings'
-            },
-            {
-                'endpoint_type': 'results',
-                'url_pattern': 'JSON/get_resultados.asp?id={league_id}&jor={round}',
-                'parser_type': 'match_results'
-            },
-            {
-                'endpoint_type': 'calendar',
-                'url_pattern': 'JSON/get_calendario.asp?id={league_id}',
-                'parser_type': 'match_calendar'
-            }
-        ]
-
-        for endpoint_config in endpoints_config:
-            endpoint, created = ScrapingEndpoint.objects.get_or_create(
-                league=league,
-                endpoint_type=endpoint_config['endpoint_type'],
-                defaults=endpoint_config
-            )
-
-            if created:
-                self.stdout.write(
-                    self.style.SUCCESS(
-                        f'Endpoint creado: {endpoint.get_endpoint_type_display()}'
-                    )
-                )
-            else:
-                self.stdout.write(
-                    self.style.WARNING(
-                        f'Endpoint ya existe: {endpoint.get_endpoint_type_display()}'
-                    )
-                )
+        # Los endpoints por defecto los crea la señal post_save de League (videos/signals.py).
+        endpoints = ', '.join(league.endpoints.values_list('endpoint_type', flat=True)) or 'ninguno'
+        self.stdout.write(f'Endpoints: {endpoints}')
 
         self.stdout.write(
             self.style.SUCCESS(
