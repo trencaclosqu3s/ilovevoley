@@ -1,5 +1,6 @@
 """Scraper principal para la federación."""
 
+from collections import Counter
 from datetime import timedelta
 import json
 import logging
@@ -658,31 +659,15 @@ class FederationScraper:
         Para formato alevín (3 sets, 2-1/1-2/3-0/0-3) estos contadores no aplican; en la vista
         se ocultan las estadísticas detalladas para ligas alevín.
         """
-        stats = {
-            'wins_3_0': 0, 'wins_3_1': 0, 'wins_3_2': 0,
-            'losses_2_3': 0, 'losses_1_3': 0, 'losses_0_3': 0
+        keys = {
+            (3, 0): 'wins_3_0', (3, 1): 'wins_3_1', (3, 2): 'wins_3_2',
+            (2, 3): 'losses_2_3', (1, 3): 'losses_1_3', (0, 3): 'losses_0_3',
         }
-        
         # Ligas alevín: no usamos el desglose 3-0/3-1/... (siempre 3 sets, 2-1 o 1-2)
         if self.league.match_format == 'alevin_balear':
-            return stats
-
-        for sets_won, sets_lost in results:
-            # Asegurarse de tener resultados válidos
-            if sets_won is None or sets_lost is None:
-                continue
-
-            # Clasificar resultado (formato estándar 5 sets)
-            if sets_won == 3:
-                if sets_lost == 0: stats['wins_3_0'] += 1
-                elif sets_lost == 1: stats['wins_3_1'] += 1
-                elif sets_lost == 2: stats['wins_3_2'] += 1
-            elif sets_lost == 3:
-                if sets_won == 2: stats['losses_2_3'] += 1
-                elif sets_won == 1: stats['losses_1_3'] += 1
-                elif sets_won == 0: stats['losses_0_3'] += 1
-                
-        return stats
+            return dict.fromkeys(keys.values(), 0)
+        counts = Counter(keys[r] for r in results if r in keys)
+        return {key: counts[key] for key in keys.values()}
 
     @transaction.atomic
     def update_standings(self, standings_data: List[Dict[str, Any]], team_objects: Dict[str, Team]):
