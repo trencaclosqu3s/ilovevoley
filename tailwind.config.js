@@ -32,5 +32,13 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // `nav:` = la barra de escritorio cabe entera: desde lg, o desde xl si la cuenta
+    // ve más iconos (`nav-wide` en <html>). Navbar, barra inferior y avisos flotantes
+    // deben cambiar a la vez.
+    ({ addVariant }) => addVariant('nav', [
+      '@media (min-width: 1024px) { :root:not(.nav-wide) & }',
+      '@media (min-width: 1280px) { :root.nav-wide & }',
+    ]),
+  ],
 }

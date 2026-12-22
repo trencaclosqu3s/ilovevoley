@@ -1,7 +1,7 @@
 {% load i18n %}{% if user.is_authenticated %}
 {% with ns=request.resolver_match.namespace name=request.resolver_match.url_name %}
 <nav aria-label="{% trans 'Navegación principal' %}"
-     class="md:hidden fixed inset-x-3 bottom-3 z-40 flex gap-1 p-1.5 rounded-[26px] bg-surface border border-line shadow-lg shadow-black/5">
+     class="nav:hidden fixed inset-x-3 bottom-3 z-40 flex gap-1 p-1.5 rounded-[26px] bg-surface border border-line shadow-lg shadow-black/5">
     <a href="{% url 'content:video_list' %}"
        class="flex-1 min-h-[52px] rounded-[20px] flex flex-col items-center justify-center gap-0.5 text-[11px] touch-manipulation {% if ns == 'content' and 'video' in name %}bg-tint text-brand-text font-bold{% else %}text-muted font-medium{% endif %}"
        {% if ns == 'content' and 'video' in name %}aria-current="page"{% endif %}>

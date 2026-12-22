@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="container mx-auto px-4 py-8 max-w-4xl">
+<div class="container mx-auto sm:px-4 py-4 sm:py-8 max-w-4xl">
     <!-- Header -->
     <div class="mb-6">
         <h1 class="text-3xl font-bold text-ink mb-2">{% trans "Mi Perfil" %}</h1>
@@ -19,12 +19,12 @@
 
     <!-- Pestañas de Navegación -->
     <div class="border-b border-line mb-6">
-        <nav class="flex space-x-2 sm:space-x-6" role="tablist" aria-label="{% trans 'Pestañas de perfil' %}">
+        <nav class="flex gap-1 sm:gap-6" role="tablist" aria-label="{% trans 'Pestañas de perfil' %}">
             <button type="button"
                     id="tab-btn-perfil"
                     aria-controls="panel-perfil"
                     data-tab-target="perfil"
-                    class="tab-btn pb-3 px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'perfil' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
+                    class="tab-btn min-h-[44px] px-1.5 sm:px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'perfil' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
                     aria-selected="{% if active_tab == 'perfil' %}true{% else %}false{% endif %}"
                     role="tab">
                 {% icon 'user' %}
@@ -34,7 +34,7 @@
                     id="tab-btn-avisos"
                     aria-controls="panel-avisos"
                     data-tab-target="avisos"
-                    class="tab-btn pb-3 px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'avisos' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
+                    class="tab-btn min-h-[44px] px-1.5 sm:px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'avisos' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
                     aria-selected="{% if active_tab == 'avisos' %}true{% else %}false{% endif %}"
                     role="tab">
                 {% icon 'bell' %}
@@ -44,7 +44,7 @@
                     id="tab-btn-calendario"
                     aria-controls="panel-calendario"
                     data-tab-target="calendario"
-                    class="tab-btn pb-3 px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'calendario' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
+                    class="tab-btn min-h-[44px] px-1.5 sm:px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'calendario' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
                     aria-selected="{% if active_tab == 'calendario' %}true{% else %}false{% endif %}"
                     role="tab">
                 {% icon 'calendar' %}
