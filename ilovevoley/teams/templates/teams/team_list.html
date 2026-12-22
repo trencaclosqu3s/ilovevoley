@@ -8,7 +8,7 @@
 <div class="bg-surface rounded-3xl border border-line p-4 sm:p-6 mb-6">
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div class="flex-1 min-w-0">
-            <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-ink">{% icon 'ball' %} {% trans "Equipos del Club" %}</h2>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-ink">{% icon 'ball' %} {% trans "Equipos del Club" %}</h1>
             <p class="text-sm text-muted mt-1">{% trans "Gestión de plantillas y equipos" %}</p>
         </div>
         
@@ -121,7 +121,7 @@
                             </div>
                         {% endif %}
                         <div class="flex-1">
-                            <h3 class="font-semibold text-ink text-sm leading-tight">{{ team.name }}</h3>
+                            <h2 class="font-semibold text-ink text-sm leading-tight">{{ team.name }}</h2>
                             {% if team.category %}
                                 <span class="inline-block bg-csj-purple-dark text-white px-2 py-1 rounded text-xs font-medium mt-1">
                                     {{ team.category.name }}
@@ -179,7 +179,7 @@
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
             </svg>
         </div>
-        <h3 class="text-lg font-semibold text-ink mb-2">{% trans "No hay equipos disponibles" %}</h3>
+        <h2 class="text-lg font-semibold text-ink mb-2">{% trans "No hay equipos disponibles" %}</h2>
         <p class="text-muted mb-4">
             {% if selected_category %}
                 {% trans "No se encontraron equipos en la categoría seleccionada." %}

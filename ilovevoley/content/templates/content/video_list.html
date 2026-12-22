@@ -11,7 +11,7 @@
 <div class="bg-surface rounded-3xl border border-line p-4 sm:p-6 mb-6 relative z-30">
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div class="flex-1 min-w-0">
-            <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-ink">{% trans "Partidos y Entrenamientos" %}</h2>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-ink">{% trans "Partidos y Entrenamientos" %}</h1>
         </div>
         
         <div class="flex items-center gap-2">
@@ -232,7 +232,8 @@
         {% for video in page_obj %}
             <div class="bg-surface rounded-[20px] border border-line overflow-hidden transition hover:-translate-y-0.5 hover:border-accent">
                 <div class="aspect-video">
-                    <iframe 
+                    <iframe
+                        title="{{ video.title }}"
                         class="w-full h-full"
                         src="{{ video.get_embed_url }}" 
                         frameborder="0" 
@@ -243,7 +244,7 @@
                 </div>
                 <div class="p-5">
                     <a href="{% url 'content:video_detail' video.id %}" class="block hover:bg-tint transition -m-5 lg:-m-6 p-5 rounded-lg touch-manipulation">
-                        <h3 class="font-display font-bold text-xl text-ink mb-3 hover:text-brand-text transition leading-tight">{{ video.title }}</h3>
+                        <h2 class="font-display font-bold text-xl text-ink mb-3 hover:text-brand-text transition leading-tight">{{ video.title }}</h2>
                         {% if video.description %}
                             <p class="text-muted mb-4 line-clamp-3">{{ video.description }}</p>
                         {% endif %}

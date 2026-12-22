@@ -188,7 +188,8 @@
                             </a>
                             
                             {% if league.has_standings %}
-                                <a href="{% url 'competitions:standings_view' %}?league={{ league.id }}" 
+                                <a href="{% url 'competitions:standings_view' %}?league={{ league.id }}"
+                                   aria-label="{% trans "Ver clasificación" %}" title="{% trans "Ver clasificación" %}"
                                    class="inline-flex items-center justify-center px-3 py-2 bg-csj-purple-dark hover:opacity-90 text-white text-sm font-medium rounded-full transition touch-manipulation">
                                     {% icon 'trophy' %}
                                 </a>

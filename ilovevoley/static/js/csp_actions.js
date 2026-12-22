@@ -8,6 +8,8 @@
  *   data-call-args='[1,"a"]'      -> argumentos JSON (opcional)
  *   data-call-this                -> añade el propio elemento como último arg
  *   data-call-prevent             -> event.preventDefault() antes de llamar
+ *   data-action="close-dialog"    -> cierra el <dialog> que lo contiene
+ *   <dialog data-backdrop-close>  -> se cierra al pulsar el fondo
  *   data-href="/ruta"             -> navega al hacer clic
  *   data-action="back|reload|dismiss-closest"
  *   data-dismiss-selector=".sel"  -> selector para dismiss-closest
@@ -46,6 +48,11 @@
         if (!target || typeof target.closest !== "function") {
             return;
         }
+        // Un clic en el fondo llega con el propio <dialog> como target.
+        if (target.matches("dialog[data-backdrop-close]")) {
+            target.close();
+            return;
+        }
         var el = target.closest("[data-call], [data-href], [data-action]");
         if (!el) {
             return;
@@ -66,6 +73,10 @@
         if (action === "reload") {
             event.preventDefault();
             window.location.reload();
+            return;
+        }
+        if (action === "close-dialog") {
+            el.closest("dialog").close();
             return;
         }
         if (action === "dismiss-closest") {

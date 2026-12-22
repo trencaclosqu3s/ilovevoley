@@ -140,7 +140,7 @@
                                 <span class="text-xs text-muted">{% trans "Elige una foto:" %}</span>
                                 {% for image in images|slice:":8" %}
                                     <button type="button"
-                                            class="result-card-photo-option relative w-12 h-12 rounded-lg overflow-hidden border-2 border-transparent focus:outline-none"
+                                            class="result-card-photo-option relative w-12 h-12 rounded-lg overflow-hidden border-2 border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                                             data-photo-id="{{ image.id }}"
                                             aria-pressed="false"
                                             title="{{ image.title|default:photo_default }}">
@@ -185,31 +185,29 @@
                         </div>
                     </div>
                     {% if images.count > 8 %}
-                        <div id="result-card-photo-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black bg-opacity-60">
-                            <div class="bg-surface rounded-[20px] border border-line-xl max-w-lg w-full max-h-[80vh] flex flex-col">
-                                <div class="flex items-center justify-between px-4 py-3 border-b border-line">
-                                    <h3 class="font-semibold text-ink">{% trans "Elige una foto" %}</h3>
-                                    <button type="button" id="result-card-photo-modal-close"
-                                            class="text-muted hover:text-ink text-xl leading-none">&times;</button>
-                                </div>
-                                <div class="p-4 overflow-y-auto grid grid-cols-4 sm:grid-cols-5 gap-3">
-                                    {% for image in images %}
-                                        <button type="button"
-                                                class="result-card-photo-option relative aspect-square rounded-lg overflow-hidden border-2 border-transparent focus:outline-none"
-                                                data-photo-id="{{ image.id }}"
-                                                aria-pressed="false"
-                                                title="{{ image.title|default:photo_default }}">
-                                            {% include 'content/_thumbnail.html' with image=image css_class="w-full h-full object-cover" sizes="120px" %}
-                                            <span class="result-card-photo-check pointer-events-none absolute inset-0 hidden items-center justify-center bg-black bg-opacity-40" aria-hidden="true">
-                                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                                </svg>
-                                            </span>
-                                        </button>
-                                    {% endfor %}
-                                </div>
+                        <dialog id="result-card-photo-modal" data-backdrop-close aria-labelledby="result-card-photo-modal-title" class="m-auto w-[calc(100%-2rem)] max-w-lg max-h-[80vh] rounded-[20px] border border-line p-0 bg-surface text-ink backdrop:bg-black/60">
+                            <div class="sticky top-0 z-10 bg-surface flex items-center justify-between px-4 py-3 border-b border-line">
+                                <h3 id="result-card-photo-modal-title" class="font-semibold text-ink">{% trans "Elige una foto" %}</h3>
+                                <button type="button" data-action="close-dialog" aria-label="{% trans 'Cerrar' %}"
+                                        class="text-muted hover:text-ink text-xl leading-none">&times;</button>
                             </div>
-                        </div>
+                            <div class="p-4 overflow-y-auto grid grid-cols-4 sm:grid-cols-5 gap-3">
+                                {% for image in images %}
+                                    <button type="button"
+                                            class="result-card-photo-option relative aspect-square rounded-lg overflow-hidden border-2 border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                            data-photo-id="{{ image.id }}"
+                                            aria-pressed="false"
+                                            title="{{ image.title|default:photo_default }}">
+                                        {% include 'content/_thumbnail.html' with image=image css_class="w-full h-full object-cover" sizes="120px" %}
+                                        <span class="result-card-photo-check pointer-events-none absolute inset-0 hidden items-center justify-center bg-black bg-opacity-40" aria-hidden="true">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                        </span>
+                                    </button>
+                                {% endfor %}
+                            </div>
+                        </dialog>
                     {% endif %}
                     {% if images %}{% include 'competitions/_story_editor.html' %}{% endif %}
                 {% elif can_edit_result %}
@@ -786,6 +784,7 @@
                         <!-- Video embed -->
                         <div class="relative aspect-video bg-black rounded-t-lg">
                             <iframe
+                                title="{{ video.title }}"
                                 src="{{ video.get_embed_url }}"
                                 frameborder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -940,12 +939,15 @@
             <div class="p-4 sm:p-6">
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                     {% for image in images|slice:":8" %}
-                        <div class="aspect-square relative group cursor-pointer"
-                             data-call="openImageLightbox" data-call-args='["{{ image.image.url|escapejs }}", "{{ image.title|escapejs }}", {{ image.id }}]'>
-                            {% include 'content/_thumbnail.html' with image=image css_class="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-200" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" %}
-                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-200 rounded-lg flex items-center justify-center">
-                                <i class="fas fa-expand text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200"></i>
-                            </div>
+                        <div class="aspect-square relative group">
+                            <button type="button" data-call="openLightbox" data-call-args='["{{ image.image.url|escapejs }}", "{{ image.title|escapejs }}", {{ image.id }}]'
+                                    class="block h-full w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                                    aria-label="{% blocktrans with title=image.title %}Ver foto: {{ title }}{% endblocktrans %}">
+                                {% include 'content/_thumbnail.html' with image=image decorative=True css_class="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-200" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" %}
+                                <span class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-200 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-expand text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200"></i>
+                                </span>
+                            </button>
                             {% include 'content/_favorite_button.html' with image=image %}
                         </div>
                     {% endfor %}
@@ -1014,8 +1016,8 @@
             <form method="post" action="{% url 'competitions:match_share_create' match.id %}" class="flex flex-col sm:flex-row gap-3 sm:items-end">
                 {% csrf_token %}
                 <div class="flex-1">
-                    <label class="block text-sm font-medium text-ink mb-1">{% trans "Caducidad del enlace" %}</label>
-                    <select name="hours" class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
+                    <label for="share-hours" class="block text-sm font-medium text-ink mb-1">{% trans "Caducidad del enlace" %}</label>
+                    <select name="hours" id="share-hours" class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
                         {% for hours in share_hours_choices %}
                             <option value="{{ hours }}" {% if hours == share_default_hours %}selected{% endif %}>
                                 {% if hours == 168 %}{% trans "7 días" %}{% else %}{% blocktrans with hours=hours %}{{ hours }} horas{% endblocktrans %}{% endif %}
@@ -1087,159 +1089,153 @@
 
 {% if can_edit_stream %}
 <!-- Modal para enlace de retransmisión en directo (#359) -->
-<div id="streamModal" class="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl max-w-md w-full border border-line shadow-xl">
-        <div class="px-6 py-4 border-b border-line">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-semibold text-ink">{% trans "Enlace en directo" %}</h3>
-                <button type="button" data-call="closeStreamModal" class="text-muted hover:text-ink">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <form id="streamForm" class="p-6 space-y-4">
-            <div>
-                <label for="streamUrlInput" class="block text-sm font-medium text-ink mb-1">
-                    {% trans "URL de emisión (YouTube, Instagram, etc.)" %}
-                </label>
-                <input type="url" id="streamUrlInput" name="stream_url"
-                       value="{{ stream_url }}"
-                       placeholder="https://www.youtube.com/watch?v=..."
-                       class="w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl text-sm focus:ring-2 focus:ring-accent focus:border-transparent">
-                <p class="text-xs text-muted mt-1">
-                    {% trans "Se notificará automáticamente a los seguidores si el partido está en juego." %}
-                </p>
-                <p id="streamError" class="hidden text-xs text-red-500 font-medium mt-1"></p>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" data-call="closeStreamModal"
-                        class="px-4 py-2 text-sm font-medium rounded-xl border border-line text-ink hover:bg-tint transition">
-                    {% trans "Cancelar" %}
-                </button>
-                <button type="submit" id="streamSubmitBtn"
-                        class="px-4 py-2 text-sm font-medium rounded-xl bg-red-600 hover:bg-red-700 text-white transition">
-                    {% trans "Guardar" %}
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-{% endif %}
-
-<!-- Modal para agregar resultado -->
-<div id="resultModal" class="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 hidden z-50 flex items-center justify-center p-4"
-     data-max-sets="{{ max_sets }}">
-    <div class="bg-surface rounded-lg max-w-md w-full">
-        <div class="px-6 py-4 border-b border-line">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-semibold text-ink">{% trans "Agregar Resultado" %}</h3>
-                <button data-call="closeResultModal" class="text-muted hover:text-ink">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <div class="p-6">
-            <div class="text-center mb-6">
-                <div id="resultMatchInfo" class="text-lg font-semibold text-ink"></div>
-                <div class="text-sm text-muted mt-1">{% trans "Introduce el marcador final" %}</div>
-            </div>
-            
-            <form id="resultForm" class="space-y-6">
-                <div class="flex items-center justify-center space-x-8">
-                    <!-- Equipo Local -->
-                    <div class="text-center">
-                        <label class="block text-sm font-medium text-ink mb-2" id="homeTeamLabel">{% trans "Local" %}</label>
-                        <input type="number" id="homeScore" name="home_score" min="0" max="99" 
-                               class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
-                               placeholder="0" required>
-                    </div>
-                    
-                    <!-- Separador -->
-                    <div class="text-2xl font-bold text-muted">-</div>
-                    
-                    <!-- Equipo Visitante -->
-                    <div class="text-center">
-                        <label class="block text-sm font-medium text-ink mb-2" id="awayTeamLabel">{% trans "Visitante" %}</label>
-                        <input type="number" id="awayScore" name="away_score" min="0" max="99" 
-                               class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
-                               placeholder="0" required>
-                    </div>
-                </div>
-                
-                <!-- Parciales (opcional) -->
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="block text-sm font-medium text-ink">{% trans "Parciales (opcional)" %}</label>
-                        <button type="button" id="addSetRow"
-                                class="text-sm font-medium text-brand-text hover:underline">
-                            + {% trans "Añadir set" %}
-                        </button>
-                    </div>
-                    <div id="setRows" class="space-y-2"></div>
-                    <p class="text-xs text-muted">
-                        {% trans "Si rellenas los parciales, el marcador se calcula automáticamente." %}
-                    </p>
-                </div>
-
-                <!-- Mensaje de error -->
-                <div id="resultError" class="hidden text-sm text-red-600 dark:text-red-400 text-center"></div>
-                
-                <!-- Botones -->
-                <div class="flex justify-end space-x-3 pt-4">
-                    <button type="button" data-call="closeResultModal" 
-                            class="px-4 py-2 border border-line bg-surface text-ink rounded-xl text-ink hover:bg-tint transition">
-                        {% trans "Cancelar" %}
-                    </button>
-                    <button type="submit" 
-                            class="px-4 py-2 bg-csj-purple-dark text-white rounded-full hover:opacity-90 transition">
-                        {% trans "Guardar Resultado" %}
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Modal de perfil de jugador (alineación del acta) -->
-<div id="playerProfileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-lg max-w-sm w-full">
-        <div class="px-6 py-4 border-b border-line flex justify-between items-center">
-            <h3 class="text-base font-semibold text-ink">{% trans "Ficha del jugador" %}</h3>
-            <button data-call="closePlayerModal" class="text-muted hover:text-ink">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<dialog id="streamModal" data-backdrop-close aria-labelledby="streamModalTitle" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line shadow-xl p-0 bg-surface text-ink backdrop:bg-black/60">
+    <div class="px-6 py-4 border-b border-line">
+        <div class="flex justify-between items-center">
+            <h3 id="streamModalTitle" class="text-lg font-semibold text-ink">{% trans "Enlace en directo" %}</h3>
+            <button type="button" data-action="close-dialog" aria-label="{% trans 'Cerrar' %}" class="text-muted hover:text-ink">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
         </div>
-        <div class="p-6">
-            <div class="flex items-center space-x-4 mb-4">
-                <div id="playerPhoto" class="w-16 h-16 rounded-full bg-tint overflow-hidden flex-shrink-0 flex items-center justify-center">
-                    <svg class="w-8 h-8 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                    </svg>
-                </div>
-                <div>
-                    <div id="playerFullName" class="text-lg font-bold text-ink"></div>
-                    <div id="playerPosition" class="text-sm text-brand-text"></div>
-                    <div id="playerJersey" class="text-sm text-muted"></div>
-                </div>
-            </div>
-            <div id="playerProfileLink" class="hidden mt-2">
-                <a id="playerProfileUrl" href="#"
-                   class="inline-flex items-center px-4 py-2 bg-csj-purple-dark text-white rounded-full text-sm hover:opacity-90 transition w-full justify-center">
-                    {% trans "Ver ficha completa" %}
-                    <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                    </svg>
-                </a>
-            </div>
+    </div>
+    <form id="streamForm" class="p-6 space-y-4">
+        <div>
+            <label for="streamUrlInput" class="block text-sm font-medium text-ink mb-1">
+                {% trans "URL de emisión (YouTube, Instagram, etc.)" %}
+            </label>
+            <input type="url" id="streamUrlInput" name="stream_url"
+                   value="{{ stream_url }}"
+                   placeholder="https://www.youtube.com/watch?v=..."
+                   class="w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl text-sm focus:ring-2 focus:ring-accent focus:border-transparent">
+            <p class="text-xs text-muted mt-1">
+                {% trans "Se notificará automáticamente a los seguidores si el partido está en juego." %}
+            </p>
+            <p id="streamError" role="alert" class="hidden text-xs text-red-500 font-medium mt-1"></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+            <button type="button" data-action="close-dialog"
+                    class="px-4 py-2 text-sm font-medium rounded-xl border border-line text-ink hover:bg-tint transition">
+                {% trans "Cancelar" %}
+            </button>
+            <button type="submit" id="streamSubmitBtn"
+                    class="px-4 py-2 text-sm font-medium rounded-xl bg-red-600 hover:bg-red-700 text-white transition">
+                {% trans "Guardar" %}
+            </button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+
+<!-- Modal para agregar resultado -->
+<dialog id="resultModal" data-backdrop-close aria-labelledby="resultModalTitle" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg p-0 bg-surface text-ink backdrop:bg-black/60"
+        data-max-sets="{{ max_sets }}">
+    <div class="px-6 py-4 border-b border-line">
+        <div class="flex justify-between items-center">
+            <h3 id="resultModalTitle" class="text-lg font-semibold text-ink">{% trans "Agregar Resultado" %}</h3>
+            <button type="button" data-action="close-dialog" aria-label="{% trans 'Cerrar' %}" class="text-muted hover:text-ink">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
     </div>
-</div>
+    <div class="p-6">
+        <div class="text-center mb-6">
+            <div id="resultMatchInfo" class="text-lg font-semibold text-ink"></div>
+            <div class="text-sm text-muted mt-1">{% trans "Introduce el marcador final" %}</div>
+        </div>
+        
+        <form id="resultForm" class="space-y-6">
+            <div class="flex items-center justify-center space-x-8">
+                <!-- Equipo Local -->
+                <div class="text-center">
+                    <label for="homeScore" class="block text-sm font-medium text-ink mb-2" id="homeTeamLabel">{% trans "Local" %}</label>
+                    <input type="number" id="homeScore" name="home_score" min="0" max="99" 
+                           class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
+                           placeholder="0" required>
+                </div>
+                
+                <!-- Separador -->
+                <div class="text-2xl font-bold text-muted">-</div>
+                
+                <!-- Equipo Visitante -->
+                <div class="text-center">
+                    <label for="awayScore" class="block text-sm font-medium text-ink mb-2" id="awayTeamLabel">{% trans "Visitante" %}</label>
+                    <input type="number" id="awayScore" name="away_score" min="0" max="99" 
+                           class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
+                           placeholder="0" required>
+                </div>
+            </div>
+            
+            <!-- Parciales (opcional) -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="block text-sm font-medium text-ink">{% trans "Parciales (opcional)" %}</span>
+                    <button type="button" id="addSetRow"
+                            class="text-sm font-medium text-brand-text hover:underline">
+                        + {% trans "Añadir set" %}
+                    </button>
+                </div>
+                <div id="setRows" class="space-y-2"></div>
+                <p class="text-xs text-muted">
+                    {% trans "Si rellenas los parciales, el marcador se calcula automáticamente." %}
+                </p>
+            </div>
+
+            <!-- Mensaje de error -->
+            <div id="resultError" role="alert" class="hidden text-sm text-red-600 dark:text-red-400 text-center"></div>
+            
+            <!-- Botones -->
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" data-action="close-dialog" 
+                        class="px-4 py-2 border border-line bg-surface text-ink rounded-xl text-ink hover:bg-tint transition">
+                    {% trans "Cancelar" %}
+                </button>
+                <button type="submit" 
+                        class="px-4 py-2 bg-csj-purple-dark text-white rounded-full hover:opacity-90 transition">
+                    {% trans "Guardar Resultado" %}
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Modal de perfil de jugador (alineación del acta) -->
+<dialog id="playerProfileModal" data-backdrop-close aria-labelledby="playerProfileModalTitle" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-0 bg-surface text-ink backdrop:bg-black/60">
+    <div class="px-6 py-4 border-b border-line flex justify-between items-center">
+        <h3 id="playerProfileModalTitle" class="text-base font-semibold text-ink">{% trans "Ficha del jugador" %}</h3>
+        <button type="button" data-action="close-dialog" aria-label="{% trans 'Cerrar' %}" class="text-muted hover:text-ink">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    </div>
+    <div class="p-6">
+        <div class="flex items-center space-x-4 mb-4">
+            <div id="playerPhoto" class="w-16 h-16 rounded-full bg-tint overflow-hidden flex-shrink-0 flex items-center justify-center">
+                <svg class="w-8 h-8 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+            </div>
+            <div>
+                <div id="playerFullName" class="text-lg font-bold text-ink"></div>
+                <div id="playerPosition" class="text-sm text-brand-text"></div>
+                <div id="playerJersey" class="text-sm text-muted"></div>
+            </div>
+        </div>
+        <div id="playerProfileLink" class="hidden mt-2">
+            <a id="playerProfileUrl" href="#"
+               class="inline-flex items-center px-4 py-2 bg-csj-purple-dark text-white rounded-full text-sm hover:opacity-90 transition w-full justify-center">
+                {% trans "Ver ficha completa" %}
+                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+            </a>
+        </div>
+    </div>
+</dialog>
 
 {{ match.set_scores|json_script:"match-set-scores" }}
 <script src="{% static 'js/match_result_sets.js' %}"></script>
@@ -1247,15 +1243,6 @@
 <script src="{% static 'js/vendor/interact.min.js' %}"></script>
 <script src="{% static 'js/story_editor.js' %}"></script>
 <script nonce="{{ csp_nonce }}">
-// Alias para compatibilidad con el código existente
-function openImageLightbox(imageUrl, title, imageId) {
-    openLightbox(imageUrl, title, imageId);
-}
-
-function closeImageLightbox() {
-    closeLightbox();
-}
-
 (function() {
     const root = document.getElementById('result-card-actions');
     if (!root) return;
@@ -1440,22 +1427,15 @@ function closeImageLightbox() {
     document.querySelectorAll('.result-card-photo-option').forEach(function(button) {
         button.addEventListener('click', function() {
             selectPhoto(button.dataset.photoId);
-            if (photoModal) photoModal.classList.add('hidden');
+            if (photoModal) photoModal.close();
         });
     });
 
     const photoModalOpenBtn = document.getElementById('result-card-photo-picker-more');
-    const photoModalCloseBtn = document.getElementById('result-card-photo-modal-close');
 
     if (photoModal && photoModalOpenBtn) {
         photoModalOpenBtn.addEventListener('click', function() {
-            photoModal.classList.remove('hidden');
-            photoModal.classList.add('flex');
-        });
-        const closeModal = function() { photoModal.classList.add('hidden'); };
-        if (photoModalCloseBtn) photoModalCloseBtn.addEventListener('click', closeModal);
-        photoModal.addEventListener('click', function(event) {
-            if (event.target === photoModal) closeModal();
+            photoModal.showModal();
         });
     }
 
@@ -1500,12 +1480,11 @@ function openResultModal(matchId, homeTeam, awayTeam, options) {
         if (options.setScores) matchSets.set(options.setScores);
     }
 
-    const title = document.querySelector('#resultModal h3');
+    const title = document.getElementById('resultModalTitle');
     if (title) title.textContent = currentEditMode ? '{% trans "Editar Parciales" as js_msg %}{{ js_msg|escapejs }}' : '{% trans "Agregar Resultado" as js_msg %}{{ js_msg|escapejs }}';
 
     // Mostrar modal
-    document.getElementById('resultModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    document.getElementById('resultModal').showModal();
 
     // Enfocar primer campo
     document.getElementById('homeScore').focus();
@@ -1523,14 +1502,6 @@ function openEditSetsModal(matchId, homeTeam, awayTeam) {
         }
     }
     openResultModal(matchId, homeTeam, awayTeam, { edit: true, setScores: scores });
-}
-
-// Cerrar modal de resultado
-function closeResultModal() {
-    document.getElementById('resultModal').classList.add('hidden');
-    document.body.style.overflow = 'auto';
-    currentMatchId = null;
-    currentEditMode = false;
 }
 
 // Manejar envío del formulario de resultado
@@ -1592,7 +1563,7 @@ async function handleResultSubmit(e) {
             showResultSuccess(data.message);
 
             // Cerrar modal
-            closeResultModal();
+            document.getElementById('resultModal').close();
 
             // Recargar página para mostrar el resultado
             setTimeout(() => {
@@ -1658,12 +1629,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (streamForm) {
         streamForm.addEventListener('submit', handleStreamSubmit);
     }
-    const streamModal = document.getElementById('streamModal');
-    if (streamModal) {
-        streamModal.addEventListener('click', function(e) {
-            if (e.target === this) closeStreamModal();
-        });
-    }
 });
 
 function openStreamModal() {
@@ -1671,17 +1636,9 @@ function openStreamModal() {
     if (!modal) return;
     const errorEl = document.getElementById('streamError');
     if (errorEl) errorEl.classList.add('hidden');
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    modal.showModal();
     const input = document.getElementById('streamUrlInput');
     if (input) input.focus();
-}
-
-function closeStreamModal() {
-    const modal = document.getElementById('streamModal');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    document.body.style.overflow = 'auto';
 }
 
 async function handleStreamSubmit(e) {
@@ -1721,22 +1678,6 @@ async function handleStreamSubmit(e) {
         if (submitBtn) submitBtn.disabled = false;
     }
 }
-
-// Cerrar modal al hacer clic fuera
-document.getElementById('resultModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeResultModal();
-    }
-});
-
-// Cerrar modales con ESC
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeResultModal();
-        closeStreamModal();
-        closePlayerModal();
-    }
-});
 
 // Menú desplegable de subida de imágenes
 document.addEventListener('DOMContentLoaded', function() {
@@ -1833,9 +1774,14 @@ document.addEventListener('DOMContentLoaded', function() {
         players.forEach(function(player) {
             var li = document.createElement('li');
             var hasPerson = player.person && player.person.id;
-            li.className = 'flex items-center space-x-2 py-0.5' + (hasPerson ? ' cursor-pointer group' : '');
+            li.className = 'flex items-center space-x-2 py-0.5';
+            var entry = li;
             if (hasPerson) {
-                li.addEventListener('click', function() { openPlayerModal(player); });
+                entry = document.createElement('button');
+                entry.type = 'button';
+                entry.className = 'flex flex-1 min-w-0 items-center space-x-2 text-left rounded group';
+                entry.addEventListener('click', function() { openPlayerModal(player); });
+                li.appendChild(entry);
             }
 
             // Dorsal
@@ -1857,8 +1803,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 nameSpan.textContent = player.name_acta || '';
             }
 
-            li.appendChild(badge);
-            li.appendChild(nameSpan);
+            entry.appendChild(badge);
+            entry.appendChild(nameSpan);
 
             // Equipo propio: el manager puede vincular, cambiar o quitar el vínculo del dorsal
             if (canEditActa && roster && player.number !== null) {
@@ -1899,7 +1845,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (current) {
             select.value = String(current.id);
         }
-        select.addEventListener('click', function(e) { e.stopPropagation(); });
         select.addEventListener('change', function() {
             if (select.value && player.person && select.value === String(player.person.id)) { return; }
             linkActaPerson(teamId, player.number, select.value, select);
@@ -1944,13 +1889,15 @@ document.addEventListener('DOMContentLoaded', function() {
         var hasPerson = player && player.person && player.person.id;
         var num = player && player.number !== null ? String(player.number) : '–';
 
-        var badge = document.createElement('span');
+        var badge = document.createElement(hasPerson ? 'button' : 'span');
         badge.className = 'inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold '
             + (hasPerson ? 'bg-csj-purple-dark text-white cursor-pointer hover:opacity-90 transition'
                          : 'bg-tint text-muted');
         badge.textContent = num;
         if (hasPerson) {
+            badge.type = 'button';
             badge.title = player.person.full_name || num;
+            badge.setAttribute('aria-label', num + ' ' + (player.person.full_name || ''));
             badge.addEventListener('click', function() { openPlayerModal(player); });
         }
         td.appendChild(badge);
@@ -2221,22 +2168,9 @@ function openPlayerModal(player) {
         document.getElementById('playerProfileLink').classList.add('hidden');
     }
 
-    document.getElementById('playerProfileModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    document.getElementById('playerProfileModal').showModal();
 }
 
-function closePlayerModal() {
-    var modal = document.getElementById('playerProfileModal');
-    if (modal) {
-        modal.classList.add('hidden');
-        document.body.style.overflow = 'auto';
-    }
-}
-
-// Cerrar modal de jugador al hacer clic fuera
-document.getElementById('playerProfileModal').addEventListener('click', function(e) {
-    if (e.target === this) closePlayerModal();
-});
 </script>
 {% if live_card_eligible %}
 <script nonce="{{ csp_nonce }}">

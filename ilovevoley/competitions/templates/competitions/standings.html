@@ -38,8 +38,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <!-- Filtro de Liga -->
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">{% trans "Liga" %}</label>
-                    <select name="league"
+                    <label for="filter-league" class="block text-sm font-medium text-ink mb-1">{% trans "Liga" %}</label>
+                    <select name="league" id="filter-league"
                         class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent text-sm sm:text-base">
                         <option value="">{% trans "Todas las ligas" %}</option>
                         {% for league in leagues %}
@@ -52,8 +52,8 @@
 
                 <!-- Filtro de Temporada -->
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">{% trans "Temporada" %}</label>
-                    <select name="season_name"
+                    <label for="filter-season" class="block text-sm font-medium text-ink mb-1">{% trans "Temporada" %}</label>
+                    <select name="season_name" id="filter-season"
                         class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent text-sm sm:text-base">
                         <option value="">{% trans "Todas las temporadas" %}</option>
                         {% for season in seasons %}

@@ -55,12 +55,12 @@
                 <!-- Toggle de vista -->
                 <div class="flex bg-tint rounded-lg p-1">
                     <a href="?view=list{% if selected_league %}&league={{ selected_league }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if show_all_teams %}&all_teams=1{% endif %}&year={{ year }}&month={{ month }}"
-                       aria-label="{% trans "Lista" %}"
+                       aria-label="{% trans "Lista" %}"{% if view_mode == 'list' %} aria-current="true"{% endif %}
                        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 sm:px-3 rounded-md text-xs sm:text-sm font-medium transition {% if view_mode == 'list' %}bg-surface text-brand-text shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
                         {% icon 'clipboard' %} <span class="hidden sm:inline">{% trans "Lista" %}</span>
                     </a>
                     <a href="?view=calendar{% if selected_league %}&league={{ selected_league }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if show_all_teams %}&all_teams=1{% endif %}&year={{ year }}&month={{ month }}"
-                       aria-label="{% trans "Calendario" %}"
+                       aria-label="{% trans "Calendario" %}"{% if view_mode == 'calendar' %} aria-current="true"{% endif %}
                        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 sm:px-3 rounded-md text-xs sm:text-sm font-medium transition {% if view_mode == 'calendar' %}bg-surface text-brand-text shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
                         {% icon 'calendar' %} <span class="hidden sm:inline">{% trans "Calendario" %}</span>
                     </a>
@@ -97,8 +97,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
                 <!-- Filtro de Categoría -->
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">{% trans "Categoría" %}</label>
-                    <select name="category" 
+                    <label for="filter-category" class="block text-sm font-medium text-ink mb-1">{% trans "Categoría" %}</label>
+                    <select name="category" id="filter-category" 
                             class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
                         <option value="">{% trans "Todas las categorías" %}</option>
                         {% for category in categories %}
@@ -111,8 +111,8 @@
 
                 <!-- Filtro de Liga -->
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">{% trans "Liga" %}</label>
-                    <select name="league" 
+                    <label for="filter-league" class="block text-sm font-medium text-ink mb-1">{% trans "Liga" %}</label>
+                    <select name="league" id="filter-league" 
                             class="auto-filter w-full px-3 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent">
                         <option value="">{% trans "Todas las ligas" %}</option>
                         {% for league in leagues %}
@@ -190,8 +190,7 @@
  {% elif day_info.match_count > 0 %}bg-blue-50 dark:bg-blue-900 dark:bg-opacity-30 hover:bg-blue-100 dark:hover:bg-blue-800 dark:hover:bg-opacity-40 
  {% else %}bg-white hover:bg-tint{% endif %}
  {% else %}bg-tint {% endif %} 
- transition cursor-pointer" 
-                                {% if day_info.matches %}data-call="showDayMatches" data-call-args='[{{ day_info.day }}, "{{ month_name|escapejs }}", {{ year }}]'{% endif %}>
+ transition">
                                 
                                 <!-- Número del día -->
                                 {% if day_info.day %}
@@ -226,6 +225,9 @@
                                             {% blocktrans count counter=day_info.match_count %}{{ counter }} partido{% plural %}{{ counter }} partidos{% endblocktrans %}
                                         </div>
                                     </div>
+                                    <button type="button" data-call="showDayMatches" data-call-args='[{{ day_info.day }}, "{{ month_name|escapejs }}", {{ year }}]'
+                                            class="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                                            aria-label="{{ day_info.day }}: {% blocktrans count counter=day_info.match_count %}{{ counter }} partido{% plural %}{{ counter }} partidos{% endblocktrans %}"></button>
                                 {% endif %}
                             </div>
                         {% endfor %}
@@ -464,98 +466,94 @@
 </div>
 
 <!-- Modal para mostrar partidos del día -->
-<div id="dayMatchesModal" class="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto">
-        <div class="sticky top-0 bg-surface border-b border-line px-6 py-4">
-            <div class="flex justify-between items-center">
-                <h3 id="modalTitle" class="text-lg font-semibold text-ink"></h3>
-                <button data-call="closeDayMatches" class="text-muted hover:text-ink">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <div id="modalContent" class="p-6">
-            <!-- Los partidos se cargarán aquí -->
+<dialog id="dayMatchesModal" data-backdrop-close aria-labelledby="modalTitle" class="m-auto w-[calc(100%-2rem)] max-w-2xl max-h-96 rounded-lg p-0 bg-surface text-ink backdrop:bg-black/60">
+    <div class="sticky top-0 bg-surface border-b border-line px-6 py-4">
+        <div class="flex justify-between items-center">
+            <h3 id="modalTitle" class="text-lg font-semibold text-ink"></h3>
+            <button type="button" data-action="close-dialog" aria-label="{% trans 'Cerrar' %}" class="text-muted hover:text-ink">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
     </div>
-</div>
+    <div id="modalContent" class="p-6">
+        <!-- Los partidos se cargarán aquí -->
+    </div>
+</dialog>
 
 <!-- Modal para agregar resultado -->
-<div id="resultModal" class="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-lg max-w-md w-full">
-        <div class="px-6 py-4 border-b border-line">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-semibold text-ink">{% trans "Agregar Resultado" %}</h3>
-                <button data-call="closeResultModal" class="text-muted hover:text-ink">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <div class="p-6">
-            <div class="text-center mb-6">
-                <div id="resultMatchInfo" class="text-lg font-semibold text-ink"></div>
-                <div class="text-sm text-muted mt-1">{% trans "Introduce el marcador final" %}</div>
-            </div>
-            
-            <form id="resultForm" class="space-y-6">
-                <div class="flex items-center justify-center space-x-8">
-                    <!-- Equipo Local -->
-                    <div class="text-center">
-                        <label class="block text-sm font-medium text-ink mb-2" id="homeTeamLabel">{% trans "Local" %}</label>
-                        <input type="number" id="homeScore" name="home_score" min="0" max="99" 
-                               class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
-                               placeholder="0" required>
-                    </div>
-                    
-                    <!-- Separador -->
-                    <div class="text-2xl font-bold text-muted">-</div>
-                    
-                    <!-- Equipo Visitante -->
-                    <div class="text-center">
-                        <label class="block text-sm font-medium text-ink mb-2" id="awayTeamLabel">{% trans "Visitante" %}</label>
-                        <input type="number" id="awayScore" name="away_score" min="0" max="99" 
-                               class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
-                               placeholder="0" required>
-                    </div>
-                </div>
-                
-                <!-- Parciales (opcional) -->
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="block text-sm font-medium text-ink">{% trans "Parciales (opcional)" %}</label>
-                        <button type="button" id="addSetRow"
-                                class="text-sm font-medium text-brand-text hover:underline">
-                            + {% trans "Añadir set" %}
-                        </button>
-                    </div>
-                    <div id="setRows" class="space-y-2"></div>
-                    <p class="text-xs text-muted">
-                        {% trans "Si rellenas los parciales, el marcador se calcula automáticamente." %}
-                    </p>
-                </div>
-
-                <!-- Mensaje de error -->
-                <div id="resultError" class="hidden text-sm text-red-600 dark:text-red-400 text-center"></div>
-                
-                <!-- Botones -->
-                <div class="flex justify-end space-x-3 pt-4">
-                    <button type="button" data-call="closeResultModal" 
-                            class="px-4 py-2 border border-line bg-surface text-ink rounded-xl text-ink hover:bg-tint transition">
-                        {% trans "Cancelar" %}
-                    </button>
-                    <button type="submit" 
-                            class="px-4 py-2 bg-csj-purple-dark text-white rounded-full hover:opacity-90 transition">
-                        {% trans "Guardar Resultado" %}
-                    </button>
-                </div>
-            </form>
+<dialog id="resultModal" data-backdrop-close aria-labelledby="resultModalTitle" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg p-0 bg-surface text-ink backdrop:bg-black/60">
+    <div class="px-6 py-4 border-b border-line">
+        <div class="flex justify-between items-center">
+            <h3 id="resultModalTitle" class="text-lg font-semibold text-ink">{% trans "Agregar Resultado" %}</h3>
+            <button type="button" data-action="close-dialog" aria-label="{% trans 'Cerrar' %}" class="text-muted hover:text-ink">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
     </div>
-</div>
+    <div class="p-6">
+        <div class="text-center mb-6">
+            <div id="resultMatchInfo" class="text-lg font-semibold text-ink"></div>
+            <div class="text-sm text-muted mt-1">{% trans "Introduce el marcador final" %}</div>
+        </div>
+        
+        <form id="resultForm" class="space-y-6">
+            <div class="flex items-center justify-center space-x-8">
+                <!-- Equipo Local -->
+                <div class="text-center">
+                    <label for="homeScore" class="block text-sm font-medium text-ink mb-2" id="homeTeamLabel">{% trans "Local" %}</label>
+                    <input type="number" id="homeScore" name="home_score" min="0" max="99" 
+                           class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
+                           placeholder="0" required>
+                </div>
+                
+                <!-- Separador -->
+                <div class="text-2xl font-bold text-muted">-</div>
+                
+                <!-- Equipo Visitante -->
+                <div class="text-center">
+                    <label for="awayScore" class="block text-sm font-medium text-ink mb-2" id="awayTeamLabel">{% trans "Visitante" %}</label>
+                    <input type="number" id="awayScore" name="away_score" min="0" max="99" 
+                           class="w-20 px-3 py-2 border border-line bg-surface text-ink rounded-xl text-center text-lg font-semibold focus:ring-2 focus:ring-accent focus:border-transparent" 
+                           placeholder="0" required>
+                </div>
+            </div>
+            
+            <!-- Parciales (opcional) -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="block text-sm font-medium text-ink">{% trans "Parciales (opcional)" %}</span>
+                    <button type="button" id="addSetRow"
+                            class="text-sm font-medium text-brand-text hover:underline">
+                        + {% trans "Añadir set" %}
+                    </button>
+                </div>
+                <div id="setRows" class="space-y-2"></div>
+                <p class="text-xs text-muted">
+                    {% trans "Si rellenas los parciales, el marcador se calcula automáticamente." %}
+                </p>
+            </div>
+
+            <!-- Mensaje de error -->
+            <div id="resultError" role="alert" class="hidden text-sm text-red-600 dark:text-red-400 text-center"></div>
+            
+            <!-- Botones -->
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" data-action="close-dialog" 
+                        class="px-4 py-2 border border-line bg-surface text-ink rounded-xl text-ink hover:bg-tint transition">
+                    {% trans "Cancelar" %}
+                </button>
+                <button type="submit" 
+                        class="px-4 py-2 bg-csj-purple-dark text-white rounded-full hover:opacity-90 transition">
+                    {% trans "Guardar Resultado" %}
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
 
 {{ matches_json|json_script:"calendar-data" }}
 <script src="{% static 'js/match_result_sets.js' %}"></script>
@@ -637,30 +635,8 @@ function showDayMatches(day, monthName, year) {
     content += '</div>';
     
     document.getElementById('modalContent').innerHTML = content;
-    document.getElementById('dayMatchesModal').classList.remove('hidden');
-    
-    // Prevenir scroll del body
-    document.body.style.overflow = 'hidden';
+    document.getElementById('dayMatchesModal').showModal();
 }
-
-function closeDayMatches() {
-    document.getElementById('dayMatchesModal').classList.add('hidden');
-    document.body.style.overflow = 'auto';
-}
-
-// Cerrar modal al hacer clic fuera
-document.getElementById('dayMatchesModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeDayMatches();
-    }
-});
-
-// Cerrar modal con ESC
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeDayMatches();
-    }
-});
 
 // Toggle de filtros para móvil
 function toggleFilters() {
@@ -738,18 +714,10 @@ function openResultModal(matchId, homeTeam, awayTeam) {
     if (matchSets) matchSets.reset();
     
     // Mostrar modal
-    document.getElementById('resultModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    document.getElementById('resultModal').showModal();
     
     // Enfocar primer campo
     document.getElementById('homeScore').focus();
-}
-
-// Cerrar modal de resultado
-function closeResultModal() {
-    document.getElementById('resultModal').classList.add('hidden');
-    document.body.style.overflow = 'auto';
-    currentMatchId = null;
 }
 
 // Manejar envío del formulario de resultado
@@ -809,7 +777,7 @@ async function handleResultSubmit(e) {
             showResultSuccess(data.message);
             
             // Cerrar modal
-            closeResultModal();
+            document.getElementById('resultModal').close();
             
             // Recargar página para mostrar el resultado
             setTimeout(() => {
@@ -863,19 +831,5 @@ function getCookie(name) {
     }
     return cookieValue;
 }
-
-// Cerrar modal al hacer clic fuera
-document.getElementById('resultModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeResultModal();
-    }
-});
-
-// Cerrar modal con ESC
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeResultModal();
-    }
-});
 </script>
 {% endblock %}
