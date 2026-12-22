@@ -13,7 +13,7 @@
         </div>
         <form method="post" action="{% url 'dismiss_onboarding' %}">
             {% csrf_token %}
-            <button type="submit" class="text-xs text-muted hover:text-ink underline whitespace-nowrap touch-manipulation">
+            <button type="submit" class="inline-flex min-h-[44px] items-center px-2 -mr-2 -mt-2 text-xs text-muted hover:text-ink underline whitespace-nowrap touch-manipulation">
                 {% trans "Descartar" %}
             </button>
         </form>

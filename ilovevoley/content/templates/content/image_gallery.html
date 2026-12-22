@@ -97,16 +97,16 @@
 
     <div class="flex items-center gap-2">
         <!-- Vista: por partido o todas -->
-        <nav aria-label="{% trans "Vista de la galería" %}" class="flex flex-1 sm:flex-none rounded-full bg-tint p-1">
+        <nav aria-label="{% trans "Vista de la galería" %}" class="flex flex-1 sm:flex-none rounded-full bg-tint p-0.5">
             <a href="{% url 'content:image_gallery' %}{% querystring page=None person=None %}"
                {% if view_mode == 'albums' %}aria-current="page"{% endif %}
-               class="flex flex-1 sm:flex-none min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 sm:px-4 text-sm font-semibold transition-colors {% if view_mode == 'albums' %}bg-surface text-brand-text{% else %}text-muted hover:text-ink{% endif %}">
-                {% icon 'calendar' 'w-4 h-4' %}{% trans "Por partido" %}
+               class="flex flex-1 sm:flex-none min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 sm:px-4 text-sm font-semibold transition-colors {% if view_mode == 'albums' %}bg-surface text-brand-text{% else %}text-muted hover:text-ink{% endif %}">
+                {% icon 'calendar' 'hidden min-[360px]:block w-4 h-4' %}{% trans "Por partido" %}
             </a>
             <a href="{% url 'content:image_gallery_individual' %}{% querystring page=None %}"
                {% if view_mode != 'albums' %}aria-current="page"{% endif %}
-               class="flex flex-1 sm:flex-none min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 sm:px-4 text-sm font-semibold transition-colors {% if view_mode != 'albums' %}bg-surface text-brand-text{% else %}text-muted hover:text-ink{% endif %}">
-                {% icon 'image' 'w-4 h-4' %}{% trans "Todas" %}
+               class="flex flex-1 sm:flex-none min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 sm:px-4 text-sm font-semibold transition-colors {% if view_mode != 'albums' %}bg-surface text-brand-text{% else %}text-muted hover:text-ink{% endif %}">
+                {% icon 'image' 'hidden min-[360px]:block w-4 h-4' %}{% trans "Todas" %}
             </a>
         </nav>
 
