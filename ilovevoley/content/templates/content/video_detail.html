@@ -18,7 +18,8 @@
     <!-- Video principal -->
     <div class="bg-surface rounded-[20px] border border-line overflow-hidden mb-4 sm:mb-6">
         <div class="aspect-video">
-            <iframe 
+            <iframe
+                title="{{ video.title }}"
                 class="w-full h-full"
                 src="{{ video.get_embed_url }}" 
                 frameborder="0" 

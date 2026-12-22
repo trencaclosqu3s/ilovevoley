@@ -19,9 +19,10 @@
 
     <!-- Pestañas de Navegación -->
     <div class="border-b border-line mb-6">
-        <nav class="flex space-x-2 sm:space-x-6" aria-label="{% trans 'Pestañas de perfil' %}">
+        <nav class="flex space-x-2 sm:space-x-6" role="tablist" aria-label="{% trans 'Pestañas de perfil' %}">
             <button type="button"
                     id="tab-btn-perfil"
+                    aria-controls="panel-perfil"
                     data-tab-target="perfil"
                     class="tab-btn pb-3 px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'perfil' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
                     aria-selected="{% if active_tab == 'perfil' %}true{% else %}false{% endif %}"
@@ -31,6 +32,7 @@
             </button>
             <button type="button"
                     id="tab-btn-avisos"
+                    aria-controls="panel-avisos"
                     data-tab-target="avisos"
                     class="tab-btn pb-3 px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'avisos' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
                     aria-selected="{% if active_tab == 'avisos' %}true{% else %}false{% endif %}"
@@ -40,6 +42,7 @@
             </button>
             <button type="button"
                     id="tab-btn-calendario"
+                    aria-controls="panel-calendario"
                     data-tab-target="calendario"
                     class="tab-btn pb-3 px-2 font-semibold text-sm border-b-2 transition flex items-center gap-2 {% if active_tab == 'calendario' %}border-csj-purple text-brand-text{% else %}border-transparent text-muted hover:text-ink{% endif %}"
                     aria-selected="{% if active_tab == 'calendario' %}true{% else %}false{% endif %}"
@@ -53,7 +56,7 @@
     <!-- ========================================== -->
     <!-- PESTAÑA 1: PERFIL (IDENTIDAD)              -->
     <!-- ========================================== -->
-    <div id="panel-perfil" class="tab-panel space-y-6{% if active_tab != 'perfil' %} hidden{% endif %}" role="tabpanel">
+    <div id="panel-perfil" aria-labelledby="tab-btn-perfil" class="tab-panel space-y-6{% if active_tab != 'perfil' %} hidden{% endif %}" role="tabpanel">
         {% include "users/_welcome_checklist.html" %}
 
         {% if link_form %}
@@ -259,7 +262,7 @@
     <!-- ========================================== -->
     <!-- PESTAÑA 2: AVISOS                          -->
     <!-- ========================================== -->
-    <div id="panel-avisos" class="tab-panel space-y-6 hidden" role="tabpanel">
+    <div id="panel-avisos" aria-labelledby="tab-btn-avisos" class="tab-panel space-y-6 hidden" role="tabpanel">
         <!-- Caja "Este móvil" con anchor #activar -->
         <div id="este-movil-box" class="scroll-mt-6 bg-surface rounded-[20px] border-2 border-line p-6 transition-colors duration-200">
             <span id="activar" class="sr-only">{% trans "Activar avisos" %}</span>
@@ -428,7 +431,7 @@
     <!-- ========================================== -->
     <!-- PESTAÑA 3: CALENDARIO                      -->
     <!-- ========================================== -->
-    <div id="panel-calendario" class="tab-panel space-y-6 hidden" role="tabpanel">
+    <div id="panel-calendario" aria-labelledby="tab-btn-calendario" class="tab-panel space-y-6 hidden" role="tabpanel">
         <div class="bg-surface rounded-[20px] border border-line p-6">
             <div class="mb-6">
                 <h2 class="text-lg font-bold text-ink mb-1 flex items-center gap-2">
@@ -558,58 +561,58 @@
 </dialog>
 
 <!-- Modal Tutorial Calendario -->
-<div id="calendar-tutorial-modal" class="fixed inset-0 bg-black/50 overflow-y-auto h-full w-full z-50 hidden flex items-center justify-center p-4">
-    <div class="relative mx-auto p-6 border border-line w-full max-w-2xl shadow-xl rounded-[24px] bg-surface">
-        <div class="flex items-center justify-between pb-4 border-b border-line">
-            <h3 class="text-xl font-bold text-ink flex items-center gap-2">
-                {% icon 'calendar' %}
-                <span>{% trans "Cómo suscribirte al calendario" %}</span>
-            </h3>
-            <button type="button" data-call="hideCalendarTutorial" class="text-muted hover:text-ink transition p-1">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
+<dialog id="calendar-tutorial-modal" data-backdrop-close aria-labelledby="calendar-tutorial-title" class="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-[24px] border border-line shadow-xl p-0 bg-surface text-ink backdrop:bg-black/60">
+    <div class="p-6">
+    <div class="flex items-center justify-between pb-4 border-b border-line">
+        <h3 id="calendar-tutorial-title" class="text-xl font-bold text-ink flex items-center gap-2">
+            {% icon 'calendar' %}
+            <span>{% trans "Cómo suscribirte al calendario" %}</span>
+        </h3>
+        <button type="button" data-action="close-dialog" aria-label="{% trans 'Cerrar' %}" class="text-muted hover:text-ink transition p-1">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    </div>
+
+    <div class="mt-4 space-y-4 max-h-[70vh] overflow-y-auto text-sm text-ink pr-1">
+        <!-- Google Calendar -->
+        <div class="bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4">
+            <h4 class="font-bold text-blue-900 dark:text-blue-200 mb-2">Google Calendar (Web / Android)</h4>
+            <ol class="list-decimal list-inside space-y-1 text-xs">
+                <li>{% trans 'Copia la URL privada de suscripción arriba.' %}</li>
+                <li>{% trans 'Abre Google Calendar en el navegador y en "Otros calendarios" pulsa el +' %}</li>
+                <li>{% trans 'Elige "Desde URL", pega tu enlace y confirma.' %}</li>
+            </ol>
         </div>
 
-        <div class="mt-4 space-y-4 max-h-[70vh] overflow-y-auto text-sm text-ink pr-1">
-            <!-- Google Calendar -->
-            <div class="bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4">
-                <h4 class="font-bold text-blue-900 dark:text-blue-200 mb-2">Google Calendar (Web / Android)</h4>
-                <ol class="list-decimal list-inside space-y-1 text-xs">
-                    <li>{% trans 'Copia la URL privada de suscripción arriba.' %}</li>
-                    <li>{% trans 'Abre Google Calendar en el navegador y en "Otros calendarios" pulsa el +' %}</li>
-                    <li>{% trans 'Elige "Desde URL", pega tu enlace y confirma.' %}</li>
-                </ol>
-            </div>
-
-            <!-- Apple Calendar -->
-            <div class="bg-tint rounded-xl p-4">
-                <h4 class="font-bold text-ink mb-2">Apple Calendar (iPhone, iPad, Mac)</h4>
-                <ol class="list-decimal list-inside space-y-1 text-xs">
-                    <li>{% trans "Copia tu URL privada de suscripción." %}</li>
-                    <li>{% blocktrans %}En iPhone: Ajustes → Calendario → Cuentas → Añadir cuenta → Otra → Añadir calendario por suscripción.{% endblocktrans %}</li>
-                    <li>{% trans "Pega la URL y guarda." %}</li>
-                </ol>
-            </div>
-
-            <!-- Outlook -->
-            <div class="bg-orange-50 dark:bg-orange-900/30 rounded-xl p-4">
-                <h4 class="font-bold text-orange-900 dark:text-orange-200 mb-2">Outlook</h4>
-                <ol class="list-decimal list-inside space-y-1 text-xs">
-                    <li>{% trans "Abre Outlook Calendar y pulsa 'Agregar calendario'." %}</li>
-                    <li>{% trans "Selecciona 'Suscribirse desde la web' y pega la URL." %}</li>
-                </ol>
-            </div>
+        <!-- Apple Calendar -->
+        <div class="bg-tint rounded-xl p-4">
+            <h4 class="font-bold text-ink mb-2">Apple Calendar (iPhone, iPad, Mac)</h4>
+            <ol class="list-decimal list-inside space-y-1 text-xs">
+                <li>{% trans "Copia tu URL privada de suscripción." %}</li>
+                <li>{% blocktrans %}En iPhone: Ajustes → Calendario → Cuentas → Añadir cuenta → Otra → Añadir calendario por suscripción.{% endblocktrans %}</li>
+                <li>{% trans "Pega la URL y guarda." %}</li>
+            </ol>
         </div>
 
-        <div class="mt-6 flex justify-end">
-            <button type="button" data-call="hideCalendarTutorial" class="px-5 py-2 bg-csj-purple-dark text-white font-semibold rounded-xl transition text-sm">
-                {% trans "Entendido" %}
-            </button>
+        <!-- Outlook -->
+        <div class="bg-orange-50 dark:bg-orange-900/30 rounded-xl p-4">
+            <h4 class="font-bold text-orange-900 dark:text-orange-200 mb-2">Outlook</h4>
+            <ol class="list-decimal list-inside space-y-1 text-xs">
+                <li>{% trans "Abre Outlook Calendar y pulsa 'Agregar calendario'." %}</li>
+                <li>{% trans "Selecciona 'Suscribirse desde la web' y pega la URL." %}</li>
+            </ol>
         </div>
     </div>
-</div>
+
+    <div class="mt-6 flex justify-end">
+        <button type="button" data-action="close-dialog" class="px-5 py-2 bg-csj-purple-dark text-white font-semibold rounded-xl transition text-sm">
+            {% trans "Entendido" %}
+        </button>
+    </div>
+    </div>
+</dialog>
 
 <script nonce="{{ csp_nonce }}">
     // Etiquetas de estado de webpush.js en el idioma activo (fallback en español en el JS)
@@ -647,12 +650,14 @@
             btn.classList.remove('border-csj-purple', 'text-brand-text');
             btn.classList.add('border-transparent', 'text-muted');
             btn.setAttribute('aria-selected', 'false');
+            btn.tabIndex = -1;
         });
         const targetBtn = document.getElementById('tab-btn-' + tabName);
         if (targetBtn) {
             targetBtn.classList.remove('border-transparent', 'text-muted');
             targetBtn.classList.add('border-csj-purple', 'text-brand-text');
             targetBtn.setAttribute('aria-selected', 'true');
+            targetBtn.tabIndex = 0;
         }
 
         // Actualizar URL sin recargar
@@ -686,6 +691,18 @@
             btn.addEventListener('click', function() {
                 const targetTab = this.getAttribute('data-tab-target');
                 switchTab(targetTab);
+            });
+        });
+
+        // Patrón de pestañas: Tab entra en la activa y las flechas pasan de una a otra
+        const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+        tabs.forEach(function(btn, i) {
+            btn.addEventListener('keydown', function(e) {
+                const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+                if (!step) return;
+                const next = tabs[(i + step + tabs.length) % tabs.length];
+                switchTab(next.dataset.tabTarget);
+                next.focus();
             });
         });
 
@@ -724,12 +741,7 @@
 
     window.showCalendarTutorial = function() {
         const modal = document.getElementById('calendar-tutorial-modal');
-        if (modal) modal.classList.remove('hidden');
-    };
-
-    window.hideCalendarTutorial = function() {
-        const modal = document.getElementById('calendar-tutorial-modal');
-        if (modal) modal.classList.add('hidden');
+        if (modal) modal.showModal();
     };
 
     window.confirmRegenerateToken = function() {

@@ -35,7 +35,7 @@ class ImageLightbox {
         }
         
         const lightboxHTML = `
-            <dialog id="image-lightbox" class="m-0 h-full w-full max-h-none max-w-none bg-transparent p-4 backdrop:bg-black/75">
+            <dialog id="image-lightbox" aria-labelledby="lightbox-title" class="m-0 h-full w-full max-h-none max-w-none bg-transparent p-4 backdrop:bg-black/75">
                 <div class="lightbox-container relative w-full h-full flex items-center justify-center">
                     <!-- Botón cerrar -->
                     <button id="lightbox-close" class="absolute top-4 right-4 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center z-20 transition-all duration-200 hover:scale-110 shadow-lg font-bold text-2xl leading-none">

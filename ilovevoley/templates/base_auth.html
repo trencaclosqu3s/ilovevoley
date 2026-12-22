@@ -1,5 +1,5 @@
-{% load static i18n %}<!DOCTYPE html>
-<html lang="es">
+{% load static i18n %}{% get_current_language as CURRENT_LANGUAGE %}<!DOCTYPE html>
+<html lang="{{ CURRENT_LANGUAGE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -101,7 +101,7 @@
     
     <!-- Header minimalista -->
     <div class="absolute top-4 left-4 sm:top-6 sm:left-6 z-10">
-        <a href="{% if tenant %}{% url tenant.home_url_name %}{% else %}/{% endif %}" class="flex flex-col gap-1" aria-label="ilovevoley">
+        <a href="{% if tenant %}{% url tenant.home_url_name %}{% else %}/{% endif %}" class="flex flex-col gap-1">
             <span class="brand-logo h-10 sm:h-12" role="img" aria-label="ilovevoley"></span>
             {% if tenant %}<span class="text-xs text-muted hidden sm:block">{{ tenant.name }}</span>{% endif %}
         </a>
