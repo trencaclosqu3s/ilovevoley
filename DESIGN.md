@@ -193,7 +193,7 @@ Los tokens se declaran en `:root` de `ilovevoley/templates/base.html` a partir d
 
 Móvil primero. Contenedor `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`, con `py-4 sm:py-6 lg:py-8`. En `lg` aparece una barra lateral de 320 px (`lg:w-80`, `sticky top-24`) con «Este finde» y la galería del club; en móvil desaparece. Formularios y páginas de lectura se estrechan con `max-w-2xl` / `max-w-md`.
 
-Cabecera `sticky top-0 h-16` con fondo papel al 85 % y `backdrop-blur-md`. En móvil, con sesión iniciada, la navegación principal pasa a una barra inferior flotante y el `body` reserva `pb-24`.
+Cabecera `sticky top-0 h-16` con fondo papel al 85 % y `backdrop-blur-md`. Con sesión iniciada, por debajo de `lg` (de `xl` si la cuenta ve más iconos: gestión, administración o varios clubes) la navegación principal pasa a una barra inferior flotante y el `body` reserva `pb-24`. Lo que dependa de ese corte usa la variante `nav:` de `tailwind.config.js`, no `md:`.
 
 Ritmo de 4 px de Tailwind: `gap-2`/`gap-3`/`gap-4` dentro de componentes, `p-4 sm:p-6` dentro de tarjetas, `gap-6`/`mb-6` entre bloques. Breakpoints de Tailwind por defecto (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
 
