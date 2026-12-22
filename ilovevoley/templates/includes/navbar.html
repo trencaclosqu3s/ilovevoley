@@ -121,6 +121,7 @@
                     
                     <!-- Enlaces de administración y perfil -->
                     <div class="flex items-center space-x-2 lg:space-x-3">
+                        {# Un icono condicional nuevo debe sumarse a la condición de `nav-wide` en base.html. #}
                         {% if user.is_staff or user.is_superuser %}
                             <a href="{% url 'admin:index' %}" class="text-muted hover:text-brand-text transition" title="{% trans "Administración" %}">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -218,7 +219,7 @@
                             </button>
                         {% endif %}
 
-                        <a href="{% url 'profile' %}" aria-label="{% trans "Perfil" %}" class="text-sm xl:text-base text-muted hover:text-brand-text transition font-medium flex items-center gap-2">
+                        <a href="{% url 'profile' %}" aria-label="{% trans "Perfil" %}: {{ user.username }}" class="text-sm xl:text-base text-muted hover:text-brand-text transition font-medium flex items-center gap-2">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                             </svg>

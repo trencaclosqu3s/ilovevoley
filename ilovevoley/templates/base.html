@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 {% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}
+{# nav-wide: cuentas con iconos extra en includes/navbar.html; mantener ambas condiciones a la par. #}
 <html lang="{{ CURRENT_LANGUAGE }}" class="transition-colors duration-200{% if user.is_staff or user.is_superuser or can_moderate_memberships or can_switch_club %} nav-wide{% endif %}">
 
 <head>
