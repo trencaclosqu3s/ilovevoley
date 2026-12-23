@@ -449,9 +449,7 @@
                     bodyEl.classList.remove("hidden");
                 }
                 if (chevronEl) {
-                    chevronEl.className = isPanelCollapsed
-                        ? "fas fa-chevron-up text-xs"
-                        : "fas fa-chevron-down text-xs";
+                    chevronEl.classList.toggle("rotate-180", isPanelCollapsed);
                 }
 
                 var rowsHtml = items.map(function (item) {
@@ -470,7 +468,7 @@
 
                     var thumbHtml = item.preview_data_url
                         ? '<img src="' + escapeHtml(item.preview_data_url) + '" alt="" class="w-9 h-9 rounded-lg object-cover flex-shrink-0 bg-tint">'
-                        : '<div class="w-9 h-9 rounded-lg bg-tint flex items-center justify-center flex-shrink-0 text-muted"><i class="fas fa-image text-xs"></i></div>';
+                        : '<div class="w-9 h-9 rounded-lg bg-tint flex items-center justify-center flex-shrink-0 text-muted">' + document.getElementById("upload-queue-image-icon").innerHTML + "</div>";
 
                     var displayTitle = (item.metadata && item.metadata.title) || item.file_name || "Foto";
                     var errHtml = item.error_message

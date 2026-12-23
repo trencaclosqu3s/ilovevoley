@@ -8,7 +8,7 @@
     <!-- Navegación -->
     <div class="mb-6">
         <a href="{% url 'content:image_gallery' %}" class="text-brand-text hover:text-purple-700">
-            <i class="fas fa-arrow-left mr-2"></i>{% trans "Volver a la galería" %}
+            {% icon 'arrow-left' 'mr-2' %}{% trans "Volver a la galería" %}
         </a>
     </div>
 
@@ -56,7 +56,7 @@
                         <div>
                             <h3 class="text-sm font-medium text-ink">{% trans "Partido" %}</h3>
                             <div class="flex items-center mt-1">
-                                <i class="fas fa-calendar-alt text-muted mr-2"></i>
+                                {% icon 'calendar' 'text-muted mr-2' %}
                                 <a href="{% url 'competitions:match_detail' image.match.id %}" class="text-brand-text hover:text-purple-700">
                                     {{ image.match.home_team_display }} vs {{ image.match.away_team_display }}
                                 </a>
@@ -72,7 +72,7 @@
                         <div>
                             <h3 class="text-sm font-medium text-ink">{% trans "Categoría" %}</h3>
                             <div class="flex items-center mt-1">
-                                <i class="fas fa-tag text-muted mr-2"></i>
+                                {% icon 'tag' 'text-muted mr-2' %}
                                 <span class="text-ink">{{ image.category.name }}</span>
                             </div>
                         </div>
@@ -81,7 +81,7 @@
                     <div>
                         <h3 class="text-sm font-medium text-ink">{% trans "Temporada" %}</h3>
                         <div class="flex items-center mt-1">
-                            <i class="fas fa-calendar text-muted mr-2"></i>
+                            {% icon 'calendar' 'text-muted mr-2' %}
                             <span class="text-ink">{{ image.season|default:"—" }}</span>
                         </div>
                     </div>
@@ -89,7 +89,7 @@
                     <div>
                         <h3 class="text-sm font-medium text-ink">{% trans "Subida por" %}</h3>
                         <div class="flex items-center mt-1">
-                            <i class="fas fa-user text-muted mr-2"></i>
+                            {% icon 'user' 'text-muted mr-2' %}
                             <span class="text-ink">{{ image.uploaded_by.username }}</span>
                         </div>
                         <p class="text-sm text-muted mt-1">{{ image.upload_date|date:"d/m/Y H:i" }}</p>
@@ -99,7 +99,7 @@
                         <div>
                             <h3 class="text-sm font-medium text-ink">{% trans "Moderada por" %}</h3>
                             <div class="flex items-center mt-1">
-                                <i class="fas fa-user-check text-muted mr-2"></i>
+                                {% icon 'check-circle' 'text-muted mr-2' %}
                                 <span class="text-ink">{{ image.moderated_by.username }}</span>
                             </div>
                             <p class="text-sm text-muted mt-1">{{ image.moderation_date|date:"d/m/Y H:i" }}</p>
@@ -117,7 +117,7 @@
                         <div class="flex space-x-2">
                             <a href="{% url 'core:moderation_panel' %}" 
                                 class="bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600">
-                                <i class="fas fa-check mr-1"></i>{% trans "Moderar" %}
+                                {% icon 'check' 'mr-1' %}{% trans "Moderar" %}
                             </a>
                         </div>
                     </div>
@@ -134,7 +134,7 @@
                             <a href="{% url 'rosters:person_detail' person.id %}"
                                {% if can_tag and person.image_consent == 'none' %}title="{% trans 'Sin consentimiento de imagen' %}"{% endif %}
                                class="inline-flex items-center gap-1 {% if can_tag and person.image_consent == 'none' %}bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300{% else %}bg-tint text-ink{% endif %} px-3 py-1 rounded-full text-sm hover:opacity-80 transition">
-                                <i class="fas {% if can_tag and person.image_consent == 'none' %}fa-triangle-exclamation{% else %}fa-user text-muted{% endif %}"></i>{{ person.full_name }}
+                                {% if can_tag and person.image_consent == 'none' %}{% icon 'warning' %}{% else %}{% icon 'user' 'text-muted' %}{% endif %}{{ person.full_name }}
                             </a>
                         {% endfor %}
                     </div>
@@ -173,7 +173,7 @@
                         </form>
                     {% else %}
                         <div class="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-xl px-3 py-2">
-                            <i class="fas fa-clock"></i>{% trans "Hay una solicitud de retirada pendiente para esta foto." %}
+                            {% icon 'clock' %}{% trans "Hay una solicitud de retirada pendiente para esta foto." %}
                         </div>
                     {% endif %}
                 </div>
@@ -236,7 +236,7 @@
                 <div class="text-center mt-6">
                     <a href="{% url 'content:match_images' image.match.id %}" 
                        class="text-brand-text hover:text-purple-700">
-                        {% trans "Ver todas las imágenes de este partido" %} <i class="fas fa-arrow-right ml-1"></i>
+                        {% trans "Ver todas las imágenes de este partido" %} {% icon 'arrow-right' 'ml-1' %}
                     </a>
                 </div>
             {% endif %}

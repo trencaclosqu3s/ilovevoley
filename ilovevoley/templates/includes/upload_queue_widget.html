@@ -48,14 +48,14 @@
                     data-call="toggleUploadQueuePanel"
                     aria-label="{% trans 'Mostrar u ocultar detalles de la cola' %}"
                     class="p-1.5 text-muted hover:text-ink rounded-lg">
-                <i id="upload-queue-chevron" class="fas fa-chevron-down text-xs"></i>
+                <span id="upload-queue-chevron" class="block">{% icon 'chevron-down' 'block w-4 h-4' %}</span>
             </button>
             <button type="button"
                     id="upload-queue-close-btn"
                     data-call="closeUploadQueueWidget"
                     aria-label="{% trans 'Cerrar cola de subida' %}"
                     class="hidden p-1.5 text-muted hover:text-ink rounded-lg">
-                <i class="fas fa-times text-xs"></i>
+                {% icon 'x' 'block w-4 h-4' %}
             </button>
         </div>
     </div>
@@ -71,5 +71,6 @@
     <!-- Lista desplegable de fotos en cola -->
     <div id="upload-queue-body" class="max-h-64 overflow-y-auto divide-y divide-line px-4 py-2 space-y-2">
     </div>
+    <template id="upload-queue-image-icon">{% icon 'image' 'w-4 h-4' %}</template>
 </div>
 {% endif %}
