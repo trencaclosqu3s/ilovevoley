@@ -145,6 +145,8 @@
     {% if tenant %}data-share-url="{{ tenant_url|default:request.build_absolute_uri }}" data-share-title="{{ tenant.name }}" data-share-text="{% blocktrans with club=tenant.name %}Sigue los partidos y fotos de {{ club }} en I Love Voley{% endblocktrans %}"{% endif %}
     class="bg-page text-ink font-sans min-h-screen flex flex-col {% if user.is_authenticated %}pb-24 nav:pb-0{% endif %}">
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
+    {# Antes del contenido: hay páginas que crean su ImageLightbox dentro de `content`. #}
+    {% include "includes/lightbox.html" %}
     {% include 'includes/navbar.html' %}
 
     <div class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
@@ -339,8 +341,6 @@
             </div>
         </div>
     </footer>
-
-    {% include "includes/lightbox.html" %}
 
     <!-- Toast Notifications Script -->
     <script nonce="{{ csp_nonce }}">
