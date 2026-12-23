@@ -781,18 +781,7 @@
             <div class="grid grid-cols-1 gap-6 p-4 sm:p-6">
                 {% for video in videos %}
                     <div class="bg-tint rounded-lg overflow-hidden transition">
-                        <!-- Video embed -->
-                        <div class="relative aspect-video bg-black rounded-t-lg">
-                            <iframe
-                                title="{{ video.title }}"
-                                src="{{ video.get_embed_url }}"
-                                frameborder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                allowfullscreen
-                                referrerpolicy="strict-origin-when-cross-origin"
-                                class="absolute inset-0 w-full h-full">
-                            </iframe>
-                        </div>
+                        {% include 'content/_video_launch.html' %}
                         
                         <!-- Video info -->
                         <div class="p-4">
@@ -1239,6 +1228,7 @@
 
 {{ match.set_scores|json_script:"match-set-scores" }}
 <script src="{% static 'js/match_result_sets.js' %}"></script>
+<script src="{% static 'js/video_launch.js' %}" defer></script>
 {% if marks %}<script src="{% static 'js/mark_clips.js' %}"></script>{% endif %}
 <script src="{% static 'js/vendor/interact.min.js' %}"></script>
 <script src="{% static 'js/story_editor.js' %}"></script>

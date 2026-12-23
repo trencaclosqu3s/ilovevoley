@@ -72,11 +72,7 @@
         }
     </style>
     
-    <!-- Notyf CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
-    
-    <!-- Notyf JS -->
-    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script src="{% static 'js/vendor/notyf.min.js' %}" defer></script>
     <script src="{% static 'js/csp_actions.js' %}"></script>
     
     {% block extra_head %}{% endblock %}
@@ -115,42 +111,42 @@
 
     <!-- Toast Notifications Script -->
     <script nonce="{{ csp_nonce }}">
-        // Inicializar Notyf con colores del tenant
-        const notyf = new Notyf({
-            duration: 4000,
-            position: {
-                x: 'right',
-                y: 'top'
-            },
-            // Familias green/red/yellow oscuras: el texto del toast es blanco y necesita 4,5:1.
-            types: [
-                { type: 'success', background: '#15803d' },
-                { type: 'error', background: '#b91c1c' },
-                {
-                    type: 'warning',
-                    background: '#854d0e',
-                    icon: {
-                        className: 'notyf__icon--warning',
-                        tagName: 'span',
-                        text: '⚠',
-                        color: '#FFFFFF'
-                    }
+        // notyf.min.js va con `defer`: solo está disponible a partir de DOMContentLoaded.
+        document.addEventListener('DOMContentLoaded', function () {
+            // Inicializar Notyf con colores del tenant
+            const notyf = new Notyf({
+                duration: 4000,
+                position: {
+                    x: 'right',
+                    y: 'top'
                 },
-                {
-                    type: 'info',
-                    background: getComputedStyle(document.documentElement).getPropertyValue('--brand-solid').trim(),
-                    icon: {
-                        className: 'notyf__icon--info',
-                        tagName: 'span',
-                        text: 'ℹ',
-                        color: '#FFFFFF'
+                // Familias green/red/yellow oscuras: el texto del toast es blanco y necesita 4,5:1.
+                types: [
+                    { type: 'success', background: '#15803d' },
+                    { type: 'error', background: '#b91c1c' },
+                    {
+                        type: 'warning',
+                        background: '#854d0e',
+                        icon: {
+                            className: 'notyf__icon--warning',
+                            tagName: 'span',
+                            text: '⚠',
+                            color: '#FFFFFF'
+                        }
+                    },
+                    {
+                        type: 'info',
+                        background: getComputedStyle(document.documentElement).getPropertyValue('--brand-solid').trim(),
+                        icon: {
+                            className: 'notyf__icon--info',
+                            tagName: 'span',
+                            text: 'ℹ',
+                            color: '#FFFFFF'
+                        }
                     }
-                }
-            ]
-        });
+                ]
+            });
 
-        // Función para mostrar mensajes de Django como toast
-        function showDjangoMessages() {
             {% if messages %}
                 {% for message in messages %}
                     {% if message.tags == 'success' %}
@@ -175,15 +171,13 @@
                     {% endif %}
                 {% endfor %}
             {% endif %}
-        }
-
-        // Ejecutar cuando el DOM esté listo
-        document.addEventListener('DOMContentLoaded', function() {
-            showDjangoMessages();
         });
     </script>
     
     {% block extra_scripts %}{% endblock %}
+
+    {# Al final del body: en el head bloquearía el render. #}
+    <link rel="stylesheet" href="{% static 'js/vendor/notyf.min.css' %}">
 
     <!-- PWA Service Worker Registration -->
     <script nonce="{{ csp_nonce }}">

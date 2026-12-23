@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Portada del vídeo: el reproductor de YouTube (~5 MB) solo se carga al pulsar. Requiere js/video_launch.js. #}
+<button type="button"
+        class="video-launch relative block w-full aspect-video bg-black group touch-manipulation focus:outline-none"
+        data-embed="{{ video.get_embed_url }}"
+        data-title="{{ video.title }}"
+        aria-label="{% blocktrans with title=video.title %}Reproducir {{ title }}{% endblocktrans %}">
+    {% if video.get_thumbnail_url %}
+        <img src="{{ video.get_thumbnail_url }}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
+    {% endif %}
+    {# El foco se marca aquí: un contorno en el botón quedaría tapado por la miniatura. #}
+    <span class="absolute inset-0 flex items-center justify-center">
+        <span class="w-14 h-14 rounded-full bg-csj-purple-dark flex items-center justify-center text-white shadow-lg group-focus-visible:ring-4 group-focus-visible:ring-white group-focus-visible:outline group-focus-visible:outline-4 group-focus-visible:outline-offset-4 group-focus-visible:outline-black motion-safe:group-hover:scale-110 transition">
+            <svg class="w-7 h-7 ml-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+        </span>
+    </span>
+</button>
