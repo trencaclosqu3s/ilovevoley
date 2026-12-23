@@ -447,7 +447,7 @@
         
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {% for image in pending_images %}
-            <div class="image-card bg-surface rounded-3xl border border-line transition-shadow">
+            <div data-image-id="{{ image.id }}" class="image-card bg-surface rounded-3xl border border-line transition-shadow">
                 <!-- Imagen clicable -->
                 <div class="aspect-w-16 aspect-h-12 cursor-pointer" data-call="openModerationLightbox" data-call-args='[{{ image.id }}]'>
                     {% include 'content/_thumbnail.html' with image=image css_class="w-full h-48 object-cover rounded-t-lg hover:opacity-90 transition-opacity" sizes="(min-width: 1024px) 50vw, 100vw" %}
@@ -569,12 +569,12 @@
                     <div class="flex space-x-3">
                         <button 
                             data-call="moderateImage" data-call-args='[{{ image.id }}, "approve"]' data-call-this
-                            class="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="approve-btn flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'check-circle' %} {% trans "Aprobar" %}
                         </button>
                         <button 
                             data-call="moderateImage" data-call-args='[{{ image.id }}, "reject"]' data-call-this
-                            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="reject-btn flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'x-circle' %} {% trans "Rechazar" %}
                         </button>
                     </div>
@@ -603,7 +603,7 @@
 <!-- Cargar archivos JavaScript específicos -->
 {% load static %}
 {% if not user.is_superuser %}
-<script src="{% static 'js/moderation.js' %}"></script>
+{% include "includes/moderation_script.html" %}
 {% endif %}
 
 <script nonce="{{ csp_nonce }}">
@@ -664,27 +664,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }{% if not forloop.last %},{% endif %}
         {% endfor %}
     ];
-    
-    // Agregar atributos data-image-id a las cards para facilitar la identificación
-    {% for image in pending_images %}
-    const imageCard{{ image.id }} = document.querySelector('.image-card:nth-child({{ forloop.counter }})');
-    if (imageCard{{ image.id }}) {
-        imageCard{{ image.id }}.setAttribute('data-image-id', '{{ image.id }}');
-        
-        // Marcar botones para fácil identificación
-        const approveBtn = imageCard{{ image.id }}.querySelector('button[onclick*="approve"]');
-        const rejectBtn = imageCard{{ image.id }}.querySelector('button[onclick*="reject"]');
-        if (approveBtn) approveBtn.classList.add('approve-btn');
-        if (rejectBtn) rejectBtn.classList.add('reject-btn');
-    }
-    {% endfor %}
 });
 
 // Función para abrir lightbox de moderación
 function openModerationLightbox(imageId) {
     const imageData = pendingImages.find(img => img.id === imageId);
     if (imageData && moderationLightbox) {
-        moderationLightbox.open(imageData, pendingImages);
+        // Las ya moderadas pierden su card: fuera también de la navegación
+        moderationLightbox.open(imageData, pendingImages.filter(img => document.querySelector(`.image-card[data-image-id="${img.id}"]`)));
     }
 }
 
@@ -694,6 +681,8 @@ window.moderateImage = function(imageId, action, buttonElement) {
     // Llamar función original
     if (originalModerateImage) {
         originalModerateImage(imageId, action, buttonElement);
+        // Si se cancela la confirmación, el botón sigue activo y el visor se queda abierto
+        if (!buttonElement.disabled) return;
         
         // Cerrar lightbox después de la acción (con delay para permitir animación)
         setTimeout(() => {
