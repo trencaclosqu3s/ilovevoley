@@ -11,21 +11,21 @@
         <div class="flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:justify-between sm:items-start">
             <div class="flex-1 min-w-0 w-full sm:w-auto">
                 <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-ink mb-2 break-words">
-                    <i class="fas fa-images mr-2"></i>{{ album.album_name }}
+                    {{ album.album_name }}
                 </h1>
                 <div class="flex flex-col space-y-1 sm:space-y-0 sm:flex-row sm:items-center text-muted sm:space-x-3 lg:space-x-4">
                     <div class="flex items-center min-w-0">
-                        <i class="fas fa-calendar-alt mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0"></i>
+                        {% icon 'calendar' 'mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0' %}
                         <span class="text-xs sm:text-sm lg:text-base truncate">{{ album.upload_date|date:"d/m/Y" }}</span>
                     </div>
                     {% if album.image_type %}
                         <div class="flex items-center min-w-0">
-                            <i class="fas fa-image mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0"></i>
+                            {% icon 'tag' 'mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0' %}
                             <span class="text-xs sm:text-sm lg:text-base truncate">{{ album.image_type }}</span>
                         </div>
                     {% endif %}
                     <div class="flex items-center min-w-0">
-                        <i class="fas fa-images mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0"></i>
+                        {% icon 'image' 'mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0' %}
                         <span class="text-xs sm:text-sm lg:text-base truncate">{% blocktrans count counter=total_images %}{{ counter }} imagen{% plural %}{{ counter }} imágenes{% endblocktrans %}</span>
                     </div>
                 </div>
@@ -45,17 +45,17 @@
                 {% include 'content/_album_zip_button.html' with download_zip_url=download_zip_url total_images=total_images %}
                 <a href="{% url 'content:image_bulk_upload' %}?album_group_id={{ album.album_group_id }}"
                    class="inline-flex items-center px-3 py-2 bg-csj-purple-dark text-white rounded-full hover:opacity-90 transition-colors duration-200 text-sm">
-                    <i class="fas fa-plus mr-2"></i>{% trans "Agregar más fotos" %}
+                    {% icon 'plus' 'mr-2' %}{% trans "Agregar más fotos" %}
                 </a>
                 {% if is_tenant_manager %}
                     <a href="{% url 'content:image_tag_bulk' %}?album={{ album.album_group_id }}"
                        class="inline-flex items-center px-3 py-2 bg-tint text-ink rounded-full hover:opacity-80 transition-colors duration-200 text-sm">
-                        <i class="fas fa-user-tag mr-2"></i>{% trans "Etiquetar deportistas" %}
+                        {% icon 'tag' 'mr-2' %}{% trans "Etiquetar deportistas" %}
                     </a>
                 {% endif %}
                 <a href="{% url 'content:image_gallery' %}"
                    class="inline-flex items-center px-3 py-2 bg-tint text-ink rounded-full hover:opacity-80 transition-colors duration-200 text-sm">
-                    <i class="fas fa-arrow-left mr-2"></i>{% trans "Volver a la galería" %}
+                    {% icon 'arrow-left' 'mr-2' %}{% trans "Volver a la galería" %}
                 </a>
             </div>
         </div>
@@ -91,8 +91,8 @@
                         {% if image.description %}
                             <p class="text-xs text-muted truncate mb-1">{{ image.description }}</p>
                         {% endif %}
-                        <div class="flex justify-between items-center text-xs text-muted">
-                            <span><i class="fas fa-user mr-1"></i>{{ image.uploaded_by.username }}</span>
+                        <div class="flex justify-between items-center gap-2 text-xs text-muted">
+                            <span class="min-w-0 truncate">{% icon 'user' 'mr-1' %}{{ image.uploaded_by.username }}</span>
                             <span>{{ image.upload_date|date:"d/m/Y" }}</span>
                         </div>
                     </div>
@@ -153,7 +153,7 @@
         {% endif %}
     {% else %}
         <div class="text-center py-8 sm:py-12 px-4">
-            <i class="fas fa-images text-muted text-4xl sm:text-6xl mb-4"></i>
+            {% icon 'image' 'text-muted text-4xl sm:text-6xl mb-4' %}
             <h3 class="text-base sm:text-lg font-medium text-ink mb-2">{% trans "No hay imágenes en este álbum" %}</h3>
         </div>
     {% endif %}

@@ -9,7 +9,7 @@
         <!-- Logo del club -->
         <div class="text-center mb-6">
             {% include 'includes/tenant_logo.html' %}
-            <h2 class="text-2xl sm:text-3xl font-bold text-ink">{% trans "Completar Registro" %}</h2>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink">{% trans "Completar Registro" %}</h1>
             <p class="text-sm text-muted mt-2">{% trans "Estás usando tu cuenta de Google" %}</p>
         </div>
         
@@ -17,7 +17,7 @@
             {% csrf_token %}
             
             {% if form.non_field_errors %}
-                <div class="p-4 bg-red-100 text-red-800 rounded-lg">
+                <div class="p-4 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 rounded-lg">
                     {% for error in form.non_field_errors %}
                         <p>{{ error }}</p>
                     {% endfor %}
@@ -35,7 +35,7 @@
                            class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                            {% if field.field.required %}required{% endif %}>
                     {% if field.errors %}
-                        <p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ field.errors.0 }}</p>
                     {% endif %}
                     {% if field.help_text %}
                         <p class="mt-1 text-xs text-muted">{{ field.help_text }}</p>
@@ -47,7 +47,7 @@
                 <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
             {% endif %}
             
-            <div class="bg-yellow-50 border-l-4 border-csj-purple p-4 rounded">
+            <div class="bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-csj-purple p-4 rounded">
                 <p class="text-sm text-muted">
                     {% icon 'info' %} {% trans "Tu cuenta debe ser aprobada por un administrador antes de poder acceder al contenido." %}
                 </p>
@@ -65,7 +65,7 @@
         
         <p class="mt-6 text-center text-sm text-muted">
             {% trans "¿Ya tienes cuenta?" %} 
-            <a href="{% url 'account_login' %}" class="text-csj-purple hover:text-csj-purple-dark font-semibold">{% trans "Inicia sesión" %}</a>
+            <a href="{% url 'account_login' %}" class="text-brand-text hover:underline font-semibold">{% trans "Inicia sesión" %}</a>
         </p>
     </div>
 </div>

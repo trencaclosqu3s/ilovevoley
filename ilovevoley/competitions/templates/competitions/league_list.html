@@ -24,7 +24,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                 </svg>
                 {% trans "Filtros" %}
-                <span id="activeFiltersCount" class="ml-1 hidden px-1.5 py-0.5 bg-surface text-csj-purple rounded-full text-xs font-bold"></span>
+                <span id="activeFiltersCount" class="ml-1 hidden px-1.5 py-0.5 bg-surface text-brand-text rounded-full text-xs font-bold"></span>
             </button>
         </div>
         
@@ -103,7 +103,7 @@
             {% for league in leagues %}
                 <div class="bg-surface rounded-[20px] border border-line overflow-hidden transition-shadow">
                     <!-- Header de la liga -->
-                    <div class="bg-csj-purple-dark p-4 sm:p-6 {% if league.is_past_league %}opacity-75{% endif %}">
+                    <div class="bg-csj-purple-dark p-4 sm:p-6">
                         <div class="flex items-start justify-between">
                             <div class="flex-1">
                                 <div class="flex items-center gap-2 mb-2">
@@ -111,24 +111,24 @@
                                         {{ league.name }}
                                     </h2>
                                     {% if league.is_past_league %}
-                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-tint text-ink text-white">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-tint text-ink">
                                             {% icon 'calendar' %} {% trans "Finalizada" %}
                                         </span>
                                     {% endif %}
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     {% for category in league.categories.all %}
-                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-black/20 text-white">
                                             {{ category.name }}
                                         </span>
                                     {% endfor %}
-                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-black/20 text-white">
                                         {{ league.season }}
                                     </span>
                                 </div>
                             </div>
                             <div class="ml-4">
-                                <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                <div class="w-12 h-12 bg-black/20 rounded-full flex items-center justify-center">
                                     {% if league.competition_type == 'playoff' %}
                                         <span class="text-2xl text-white">{% icon 'trophy' %}</span>
                                     {% elif league.competition_type == 'cup' %}
@@ -188,7 +188,8 @@
                             </a>
                             
                             {% if league.has_standings %}
-                                <a href="{% url 'competitions:standings_view' %}?league={{ league.id }}" 
+                                <a href="{% url 'competitions:standings_view' %}?league={{ league.id }}"
+                                   aria-label="{% trans "Ver clasificación" %}" title="{% trans "Ver clasificación" %}"
                                    class="inline-flex items-center justify-center px-3 py-2 bg-csj-purple-dark hover:opacity-90 text-white text-sm font-medium rounded-full transition touch-manipulation">
                                     {% icon 'trophy' %}
                                 </a>
@@ -198,10 +199,10 @@
 
                     <!-- Próximos partidos -->
                     {% if league.next_official_match %}
-                        <div class="bg-csj-purple bg-opacity-20 px-4 py-3 border-t border-csj-purple border-opacity-30">
+                        <div class="bg-tint px-4 py-3 border-t border-line">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <div class="text-xs font-medium text-csj-purple-dark">{% trans "Próximo partido" %}</div>
+                                    <div class="text-xs font-medium text-brand-text">{% trans "Próximo partido" %}</div>
                                     <div class="text-sm font-semibold text-ink">
                                         {{ league.next_official_match.home_team_display }} vs {{ league.next_official_match.away_team_display }}
                                     </div>
@@ -209,7 +210,7 @@
                                 <div class="text-right">
                                     <div class="text-xs text-muted">{{ league.next_official_match.match_date|date:"d/m" }}</div>
                                     {% if league.next_official_match.match_date|date:"H:i" == "00:00" %}
-                                        <div class="text-xs text-orange-600 dark:text-orange-400">{% trans "Sin horario confirmado" %}</div>
+                                        <div class="text-xs text-orange-800 dark:text-orange-400">{% trans "Sin horario confirmado" %}</div>
                                     {% else %}
                                         <div class="text-xs text-muted">{{ league.next_official_match.match_date|date:"H:i" }}</div>
                                     {% endif %}
@@ -230,7 +231,7 @@
                                 <div class="text-right">
                                     <div class="text-xs text-muted">{{ league.next_friendly_match.match_date|date:"d/m" }}</div>
                                     {% if league.next_friendly_match.match_date|date:"H:i" == "00:00" %}
-                                        <div class="text-xs text-orange-600 dark:text-orange-400">{% trans "Sin horario confirmado" %}</div>
+                                        <div class="text-xs text-orange-800 dark:text-orange-400">{% trans "Sin horario confirmado" %}</div>
                                     {% else %}
                                         <div class="text-xs text-muted">{{ league.next_friendly_match.match_date|date:"H:i" }}</div>
                                     {% endif %}

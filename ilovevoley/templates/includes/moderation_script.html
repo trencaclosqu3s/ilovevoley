@@ -1,0 +1,18 @@
+{% load i18n static %}
+<script src="{% static 'js/moderation.js' %}"
+        data-confirm-approve-user="{% trans "¿Quieres aprobar este usuario?" %}"
+        data-confirm-reject-user="{% trans "¿Quieres rechazar este usuario? Se desactivará su cuenta." %}"
+        data-confirm-reactivate-user="{% trans "¿Reactivar esta cuenta y devolverle el acceso?" %}"
+        data-confirm-dismiss-reactivation="{% trans "¿Descartar esta solicitud? La cuenta seguirá desactivada." %}"
+        data-confirm-approve-image="{% trans "¿Quieres aprobar esta imagen?" %}"
+        data-confirm-reject-image="{% trans "¿Quieres rechazar esta imagen?" %}"
+        data-approving="{% trans "Aprobando…" %}"
+        data-rejecting="{% trans "Rechazando…" %}"
+        data-reactivating="{% trans "Reactivando…" %}"
+        data-dismissing="{% trans "Descartando…" %}"
+        data-error-approve-user="{% trans "Error al aprobar usuario" %}"
+        data-error-reject-user="{% trans "Error al rechazar usuario" %}"
+        data-error-reactivate-user="{% trans "Error al reactivar usuario" %}"
+        data-error-dismiss-reactivation="{% trans "Error al descartar la solicitud" %}"
+        data-error-moderate-image="{% trans "Error al moderar imagen" %}"
+        data-error-connection="{% trans "Error de conexión" %}"></script>

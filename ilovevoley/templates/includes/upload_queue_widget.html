@@ -18,7 +18,7 @@
      data-i18n-queued-toast="{% trans 'Fotos añadidas a la cola de subida.' %}"
      data-i18n-stale-error="{% trans 'La subida se interrumpió. Reintenta o quita la foto de la cola.' %}"
      data-i18n-blob-read-error="{% trans 'No se pudo leer la imagen guardada en el dispositivo.' %}"
-     class="hidden fixed bottom-24 md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-50 bg-surface border border-line rounded-2xl shadow-xl overflow-hidden">
+     class="hidden fixed bottom-24 nav:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-50 bg-surface border border-line rounded-2xl shadow-xl overflow-hidden">
     <!-- Cabecera siempre visible -->
     <div class="flex items-center justify-between px-4 py-3 bg-tint border-b border-line">
         <button type="button"
@@ -48,14 +48,14 @@
                     data-call="toggleUploadQueuePanel"
                     aria-label="{% trans 'Mostrar u ocultar detalles de la cola' %}"
                     class="p-1.5 text-muted hover:text-ink rounded-lg">
-                <i id="upload-queue-chevron" class="fas fa-chevron-down text-xs"></i>
+                <span id="upload-queue-chevron" class="block">{% icon 'chevron-down' 'block w-4 h-4' %}</span>
             </button>
             <button type="button"
                     id="upload-queue-close-btn"
                     data-call="closeUploadQueueWidget"
                     aria-label="{% trans 'Cerrar cola de subida' %}"
                     class="hidden p-1.5 text-muted hover:text-ink rounded-lg">
-                <i class="fas fa-times text-xs"></i>
+                {% icon 'x' 'block w-4 h-4' %}
             </button>
         </div>
     </div>
@@ -71,5 +71,6 @@
     <!-- Lista desplegable de fotos en cola -->
     <div id="upload-queue-body" class="max-h-64 overflow-y-auto divide-y divide-line px-4 py-2 space-y-2">
     </div>
+    <template id="upload-queue-image-icon">{% icon 'image' 'w-4 h-4' %}</template>
 </div>
 {% endif %}

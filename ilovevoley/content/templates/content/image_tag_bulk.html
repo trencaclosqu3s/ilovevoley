@@ -8,11 +8,11 @@
     <div class="mb-6">
         {% if match %}
             <a href="{% url 'content:match_images' match.id %}" class="text-brand-text hover:text-purple-700">
-                <i class="fas fa-arrow-left mr-2"></i>{% trans "Volver al álbum" %}
+                {% icon 'arrow-left' 'mr-2' %}{% trans "Volver al álbum" %}
             </a>
         {% else %}
             <a href="{% url 'content:album_group_images' album_group_id %}" class="text-brand-text hover:text-purple-700">
-                <i class="fas fa-arrow-left mr-2"></i>{% trans "Volver al álbum" %}
+                {% icon 'arrow-left' 'mr-2' %}{% trans "Volver al álbum" %}
             </a>
         {% endif %}
     </div>

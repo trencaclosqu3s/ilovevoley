@@ -36,7 +36,7 @@ from ilovevoley.competitions.result_card import (
 )
 from ilovevoley.content.favorites import annotate_favorites, match_top_images
 from ilovevoley.content.models import Image, Video
-from ilovevoley.core.mixins import get_club_team_filter, get_primary_club_team_name
+from ilovevoley.core.mixins import get_club_team_filter, get_primary_club_team_name, is_tenant_team
 from ilovevoley.core.models import Category, Season
 from ilovevoley.core.protected_media import serve_protected_file
 from ilovevoley.core.season_utils import resolve_season_filter
@@ -93,7 +93,7 @@ def _acta_lineup_cache_key(acta_url: str) -> str:
     return f'acta_lineup:{digest}'
 
 
-def build_calendar_matches_payload(matches, club_team_name):
+def build_calendar_matches_payload(matches, tenant):
     """Serializa partidos del calendario para json_script (evita DOM-XSS vía escapejs+innerHTML)."""
     payload = []
     for match in matches:
@@ -125,7 +125,8 @@ def build_calendar_matches_payload(matches, club_team_name):
             'videos_count': match.videos_count,
             'round_number': match.round_number,
             'is_friendly': match.is_friendly,
-            'club_team_name': club_team_name or '',
+            'home_is_own': is_tenant_team(match.home_team or match.home_team_text, tenant),
+            'away_is_own': is_tenant_team(match.away_team or match.away_team_text, tenant),
         })
     return {'matches': payload}
 
@@ -775,7 +776,7 @@ def calendar_view(request):
 
     return render(request, 'competitions/calendar.html', {
         'matches': monthly_matches,
-        'matches_json': build_calendar_matches_payload(monthly_matches, club_team_name),
+        'matches_json': build_calendar_matches_payload(monthly_matches, request.tenant),
         'club_team_name': club_team_name,
         'leagues': leagues,
         'categories': categories,
@@ -1501,7 +1502,6 @@ def standings_view(request):
         'selected_league': league_filter,
         'selected_season': season_filter,
         'show_archived': show_archived,
-        'club_team_name': get_primary_club_team_name(request.tenant),
     })
 
 

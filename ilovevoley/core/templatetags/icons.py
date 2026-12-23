@@ -57,6 +57,14 @@ ICONS = {
     'key': '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
     'heart': '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
     'share': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    'upload': '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    'download': '<path d="M12 4v12M7 11l5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    'arrow-left': '<path d="M20 12H4M10 6l-6 6 6 6"/>',
+    'arrow-right': '<path d="M4 12h16M14 6l6 6-6 6"/>',
+    'chevron-right': '<path d="m9 5 7 7-7 7"/>',
+    'chevron-down': '<path d="m5 9 7 7 7-7"/>',
+    'expand': '<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
+    'spinner': '<path d="M12 3a9 9 0 1 0 9 9"/>',
 }
 
 

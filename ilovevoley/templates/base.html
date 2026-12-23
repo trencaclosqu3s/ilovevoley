@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 {% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}
-<html lang="{{ CURRENT_LANGUAGE }}" class="transition-colors duration-200">
+{# nav-wide: cuentas con iconos extra en includes/navbar.html; mantener ambas condiciones a la par. #}
+<html lang="{{ CURRENT_LANGUAGE }}" class="transition-colors duration-200{% if user.is_staff or user.is_superuser or can_moderate_memberships or can_switch_club %} nav-wide{% endif %}">
 
 <head>
     <meta charset="UTF-8">
@@ -26,6 +27,7 @@
     {% block extra_head %}{% endblock %}
     <script src="{% static 'js/lightbox.js' %}"></script>
     <script src="{% static 'js/csp_actions.js' %}"></script>
+    <script src="{% static 'js/vendor/notyf.min.js' %}" defer></script>
     <script src="{% static 'js/nav_progress.js' %}" defer></script>
     <script src="{% static 'js/pwa_nav.js' %}" defer></script>
     <script src="{% static 'js/pwa_install.js' %}" defer></script>
@@ -34,43 +36,14 @@
     <script src="{% static 'js/upload_queue_blob.js' %}" defer></script>
     <script src="{% static 'js/upload_queue.js' %}" defer></script>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
-    <style nonce="{{ csp_nonce }}">
-      :root {
-        --brand: {{ tenant_color }};
-        --brand-rgb: {{ tenant_color_rgb }};
-        --brand-dark: {{ tenant_color_dark }};
-        --brand-dark-rgb: {{ tenant_color_dark_rgb }};
-        --brand-gradient-from: {{ tenant_gradient_from }};
-        --brand-gradient-from-rgb: {{ tenant_gradient_from_rgb }};
-        --brand-gradient-to: {{ tenant_gradient_to }};
-        --brand-gradient-to-rgb: {{ tenant_gradient_to_rgb }};
-        /* Tokens del rediseño: todo derivado del color del tenant, sin hex propios. */
-        --bg: color-mix(in oklab, var(--brand) 5%, #fbfaf9);
-        --surface: #ffffff;
-        --line: color-mix(in oklab, var(--brand) 14%, #e7e5e4);
-        --tint: color-mix(in oklab, var(--brand) 14%, white);
-        --brand-solid: color-mix(in oklab, var(--brand) 78%, black);
-        --accent: var(--brand-dark);
-        --brand-text: var(--brand-solid);
-        --logo: var(--brand);
-        --ink: #1c1917;
-        --muted: #57534e;
-      }
-      input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
-      ::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
-      .dark {
-        --bg: color-mix(in oklab, var(--brand) 7%, #0c0a09);
-        --surface: color-mix(in oklab, var(--brand) 6%, #1c1917);
-        --line: color-mix(in oklab, var(--brand) 20%, #292524);
-        --tint: color-mix(in oklab, var(--brand) 22%, #1c1917);
-        --brand-text: color-mix(in oklab, var(--brand) 45%, white);
-        --logo: var(--brand-text);
-        --ink: #fafaf9;
-        --muted: #a8a29e;
-      }
-    </style>
+    {% include "includes/theme_tokens.html" %}
 
     <style nonce="{{ csp_nonce }}">
+        /* Con un modal abierto, la página de detrás no se desplaza */
+        html:has(dialog[open]) {
+            overflow: hidden;
+        }
+
         /* Optimización de formularios para móviles */
         input[type="text"],
         input[type="email"],
@@ -160,41 +133,26 @@
         }
     </style>
 
-    <!-- Notyf CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
-
-    <!-- Notyf JS -->
-    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
-
     <!-- Cookie Consent JS -->
     {% load static %}
     <script src="{% static 'js/cookies.js' %}" defer></script>
 
-    <!-- Dark Mode Script - debe ejecutarse antes de renderizar -->
-    <script nonce="{{ csp_nonce }}">
-            // Script inline para evitar flash de contenido
-            (function () {
-                // Sin elección guardada, manda la preferencia del sistema.
-                const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                }
-            })();
-    </script>
     {% block extra_css %}{% endblock %}
 </head>
 
 <body
     data-filter-loading="{% trans 'Aplicando filtro…' %}"
     {% if tenant %}data-share-url="{{ tenant_url|default:request.build_absolute_uri }}" data-share-title="{{ tenant.name }}" data-share-text="{% blocktrans with club=tenant.name %}Sigue los partidos y fotos de {{ club }} en I Love Voley{% endblocktrans %}"{% endif %}
-    class="bg-page text-ink font-sans min-h-screen flex flex-col {% if user.is_authenticated %}pb-24 md:pb-0{% endif %}">
+    class="bg-page text-ink font-sans min-h-screen flex flex-col {% if user.is_authenticated %}pb-24 nav:pb-0{% endif %}">
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
+    {# Antes del contenido: hay páginas que crean su ImageLightbox dentro de `content`. #}
+    {% include "includes/lightbox.html" %}
     {% include 'includes/navbar.html' %}
 
-    <div class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
+    <div class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
         <div class="lg:flex lg:gap-8">
             <!-- Contenido principal -->
-            <main class="lg:flex-1">
+            <main class="lg:flex-1 min-w-0">
                 <!-- Fallback para cuando JavaScript está deshabilitado -->
                 <noscript>
                     {% if messages %}
@@ -297,46 +255,46 @@
                 <!-- Sección Central: Enlaces -->
                 <div class="text-center">
                     <h3 class="font-display text-lg font-bold mb-3">{% trans "Enlaces" %}</h3>
-                    <nav class="space-y-2">
+                    <nav class="grid grid-cols-2 gap-x-4 [&>:last-child:nth-child(odd)]:col-span-2">
                         <a href="{% url 'core:about' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Quiénes Somos" %}
                         </a>
                         {% if tenant %}
                         <a href="{% url 'where_plays' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Sedes y pabellones" %}
                         </a>
                         <button type="button"
                                 data-call="shareClub"
-                                class="inline-flex items-center gap-1.5 text-white/80 hover:text-white transition-colors text-sm">
+                                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 text-white/80 hover:text-white transition-colors text-sm">
                             {% icon 'share' 'w-4 h-4' %}
                             <span>{% trans "Comparte con otra familia" %}</span>
                         </button>
                         {% endif %}
                         {% if user.is_authenticated %}
                         <a href="{% url 'content:video_list' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Videos" %}
                         </a>
                         <a href="{% url 'content:image_gallery' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Galería" %}
                         </a>
                         <a href="{% url 'competitions:calendar_view' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Calendario" %}
                         </a>
                         <a href="{% url 'competitions:results_view' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Resultados" %}
                         </a>
                         <a href="{% url 'core:privacy_policy' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Política de Privacidad" %}
                         </a>
                         <a href="{% url 'core:image_transparency' %}"
-                            class="block text-white/80 hover:text-white transition-colors text-sm">
+                            class="flex min-h-[44px] items-center justify-center text-white/80 hover:text-white transition-colors text-sm">
                             {% trans "Quién ve las fotos" %}
                         </a>
                         {% endif %}
@@ -349,7 +307,7 @@
                     <h3 class="font-display text-lg font-bold mb-3">{% trans "Sigue al club" %}</h3>
                     <div class="flex justify-center md:justify-end space-x-4">
                         <a href="{{ tenant.instagram_url }}" target="_blank" rel="noopener"
-                            class="text-white/80 hover:text-white transition-colors" title="Instagram">
+                            class="inline-flex h-11 w-11 items-center justify-center text-white/80 hover:text-white transition-colors" title="Instagram">
                             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                                 <path
                                     d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
@@ -386,57 +344,64 @@
 
     <!-- Toast Notifications Script -->
     <script nonce="{{ csp_nonce }}">
-        // Inicializar Notyf con colores personalizados del club
-        const notyf = new Notyf({
-            duration: 4000,
-            position: {
-                x: 'right',
-                y: 'top'
-            },
-            types: [
-                {
-                    type: 'warning',
-                    background: '#F4D47C', // csj-yellow
-                    icon: {
-                        className: 'notyf__icon--warning',
-                        tagName: 'span',
-                        text: '⚠',
-                        color: '#FFFFFF' // blanco para contrastar
-                    }
+        // Toasts con los colores del club. Se crea al primer uso: notyf.min.js va con `defer`
+        // y aún no está cargado cuando se ejecuta este script.
+        let notyf;
+        function getNotyf() {
+            return notyf ??= new Notyf({
+                duration: 4000,
+                position: {
+                    x: 'right',
+                    y: 'top'
                 },
-                {
-                    type: 'info',
-                    background: getComputedStyle(document.documentElement).getPropertyValue('--brand-solid').trim(),
-                    icon: {
-                        className: 'notyf__icon--info',
-                        tagName: 'span',
-                        text: 'ℹ',
-                        color: '#FFFFFF' // blanco para contrastar
+                // Familias green/red/yellow oscuras: el texto del toast es blanco y necesita 4,5:1.
+                types: [
+                    { type: 'success', background: '#15803d' },
+                    { type: 'error', background: '#b91c1c' },
+                    {
+                        type: 'warning',
+                        background: '#854d0e',
+                        icon: {
+                            className: 'notyf__icon--warning',
+                            tagName: 'span',
+                            text: '⚠',
+                            color: '#FFFFFF' // blanco para contrastar
+                        }
+                    },
+                    {
+                        type: 'info',
+                        background: getComputedStyle(document.documentElement).getPropertyValue('--brand-solid').trim(),
+                        icon: {
+                            className: 'notyf__icon--info',
+                            tagName: 'span',
+                            text: 'ℹ',
+                            color: '#FFFFFF' // blanco para contrastar
+                        }
                     }
-                }
-            ]
-        });
+                ]
+            });
+        }
 
         // Función para mostrar mensajes de Django como toast
         function showDjangoMessages() {
             {% if messages %}
             {% for message in messages %}
             {% if message.tags == 'success' %}
-            notyf.success('{{ message|escapejs }}');
+            getNotyf().success('{{ message|escapejs }}');
             {% elif message.tags == 'error' %}
-            notyf.error('{{ message|escapejs }}');
+            getNotyf().error('{{ message|escapejs }}');
             {% elif message.tags == 'warning' %}
-            notyf.open({
+            getNotyf().open({
                 type: 'warning',
                 message: '{{ message|escapejs }}'
             });
             {% elif message.tags == 'info' %}
-            notyf.open({
+            getNotyf().open({
                 type: 'info',
                 message: '{{ message|escapejs }}'
             });
             {% else %}
-            notyf.open({
+            getNotyf().open({
                 type: 'info',
                 message: '{{ message|escapejs }}'
             });
@@ -447,8 +412,8 @@
 
         // Ejecutar cuando el DOM esté listo
         document.addEventListener('DOMContentLoaded', function () {
-            showDjangoMessages();
             setupMobileMenu();
+            showDjangoMessages();
         });
 
         // Configurar menú móvil
@@ -459,30 +424,27 @@
             const closeIcon = document.getElementById('close-icon');
 
             if (mobileMenuToggle && mobileMenu) {
-                mobileMenuToggle.addEventListener('click', function () {
-                    const isHidden = mobileMenu.classList.contains('hidden');
+                const setMenuOpen = function (open) {
+                    mobileMenu.classList.toggle('hidden', !open);
+                    menuIcon.classList.toggle('hidden', open);
+                    closeIcon.classList.toggle('hidden', !open);
+                    mobileMenuToggle.setAttribute('aria-expanded', open);
+                };
 
-                    if (isHidden) {
-                        // Mostrar menú
-                        mobileMenu.classList.remove('hidden');
-                        menuIcon.classList.add('hidden');
-                        closeIcon.classList.remove('hidden');
-                    } else {
-                        // Ocultar menú
-                        mobileMenu.classList.add('hidden');
-                        menuIcon.classList.remove('hidden');
-                        closeIcon.classList.add('hidden');
+                mobileMenuToggle.addEventListener('click', function () {
+                    setMenuOpen(mobileMenu.classList.contains('hidden'));
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+                        setMenuOpen(false);
+                        mobileMenuToggle.focus();
                     }
                 });
 
                 // Cerrar menú al hacer clic en un enlace
-                const menuLinks = mobileMenu.querySelectorAll('a');
-                menuLinks.forEach(link => {
-                    link.addEventListener('click', function () {
-                        mobileMenu.classList.add('hidden');
-                        menuIcon.classList.remove('hidden');
-                        closeIcon.classList.add('hidden');
-                    });
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => setMenuOpen(false));
                 });
             }
         }
@@ -490,24 +452,28 @@
         // Función global para mostrar toast desde JavaScript
         window.showToast = function (type, message) {
             if (type === 'success') {
-                notyf.success(message);
+                getNotyf().success(message);
             } else if (type === 'error') {
-                notyf.error(message);
+                getNotyf().error(message);
             } else if (type === 'warning') {
-                notyf.open({ type: 'warning', message: message });
+                getNotyf().open({ type: 'warning', message: message });
             } else {
-                notyf.open({ type: 'info', message: message });
+                getNotyf().open({ type: 'info', message: message });
             }
         };
 
     </script>
 
     <!-- Dark Mode Script -->
-    <script src="{% static 'js/dark_mode.js' %}" defer></script>
+    <script src="{% static 'js/dark_mode.js' %}" defer
+            data-light="{% trans "Claro" %}"
+            data-dark="{% trans "Oscuro" %}"
+            data-light-on="{% trans "Modo claro activado" %}"
+            data-dark-on="{% trans "Modo oscuro activado" %}"></script>
 
     <!-- Cargar scripts de moderación solo para superusers -->
     {% if user.is_superuser %}
-    <script src="{% static 'js/moderation.js' %}"></script>
+    {% include "includes/moderation_script.html" %}
     {% endif %}
 
     <!-- Favoritas de fotos -->
@@ -515,6 +481,9 @@
 
     <!-- Scripts adicionales de páginas específicas -->
     {% block extra_js %}{% endblock %}
+
+    {# Al final del body: en el head bloquearía el render. #}
+    <link rel="stylesheet" href="{% static 'js/vendor/notyf.min.css' %}">
 
     <!-- PWA Service Worker Registration -->
     <script nonce="{{ csp_nonce }}">

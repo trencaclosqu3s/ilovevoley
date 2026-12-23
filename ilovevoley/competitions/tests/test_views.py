@@ -1273,6 +1273,9 @@ class CompetitionsTenantIsolationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual([v.title for v in response.context['videos']], ['Propio'])
+        # El reproductor (~5 MB por vídeo) solo se carga al pulsar (#713).
+        self.assertContains(response, 'data-embed="https://www.youtube-nocookie.com/embed/abc?')
+        self.assertNotContains(response, '<iframe')
         self.assertEqual([i.title for i in response.context['images']], ['Propia'])
 
     def test_league_detail_blocks_foreign_league(self):

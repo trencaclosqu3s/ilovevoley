@@ -29,18 +29,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 {% for video in group.videos %}
                 <div class="bg-surface rounded-[20px] border border-line overflow-hidden">
-                    <button type="button"
-                            class="video-launch relative block w-full aspect-video bg-black group"
-                            data-embed="{{ video.get_embed_url }}"
-                            aria-label="{% blocktrans with title=video.title %}Reproducir {{ title }}{% endblocktrans %}">
-                        {% if video.get_thumbnail_url %}
-                            <img src="{{ video.get_thumbnail_url }}" alt="{{ video.title }}"
-                                 loading="lazy" class="absolute inset-0 w-full h-full object-cover">
-                        {% endif %}
-                        <span class="absolute inset-0 flex items-center justify-center">
-                            <span class="w-14 h-14 rounded-full bg-white/90 flex items-center justify-center text-csj-purple text-2xl shadow-lg group-hover:scale-110 transition">▶</span>
-                        </span>
-                    </button>
+                    {% include 'content/_video_launch.html' %}
                     <div class="p-3">
                         <h3 class="font-semibold text-ink text-sm sm:text-base">{{ video.title }}</h3>
                         {% if video.description %}
@@ -80,8 +69,8 @@
                             <span class="text-xs px-2 py-0.5 rounded-full bg-tint text-ink">{{ person.full_name }}</span>
                         {% endfor %}
                         <span class="ml-auto flex items-center gap-4">
-                            <a href="{% url 'public:match_mark_clip' link.token mark.id %}" download class="text-sm font-medium text-brand-text hover:text-csj-purple-dark">{% trans "Descargar" %}</a>
-                            <button type="button" hidden class="mark-clip-share text-sm font-medium text-brand-text hover:text-csj-purple-dark"
+                            <a href="{% url 'public:match_mark_clip' link.token mark.id %}" download class="text-sm font-medium text-brand-text hover:underline">{% trans "Descargar" %}</a>
+                            <button type="button" hidden class="mark-clip-share text-sm font-medium text-brand-text hover:underline"
                                     data-url="{% url 'public:match_mark_clip' link.token mark.id %}" data-filename="jugada-{{ mark.seconds }}.mp4"
                                     data-tap-label="{% trans "Toca para compartir" %}">{% trans "Compartir" %}</button>
                         </span>
@@ -101,18 +90,5 @@
 </div>
 
 {% if clip_marks %}<script src="{% static 'js/mark_clips.js' %}"></script>{% endif %}
-<script nonce="{{ csp_nonce }}">
-    document.querySelectorAll('.video-launch').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var iframe = document.createElement('iframe');
-            var embedUrl = btn.dataset.embed;
-            iframe.src = embedUrl + (embedUrl.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1';
-            iframe.className = 'w-full aspect-video';
-            iframe.setAttribute('frameborder', '0');
-            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-            iframe.setAttribute('allowfullscreen', '');
-            btn.replaceWith(iframe);
-        });
-    });
-</script>
+<script src="{% static 'js/video_launch.js' %}" defer></script>
 {% endblock %}
