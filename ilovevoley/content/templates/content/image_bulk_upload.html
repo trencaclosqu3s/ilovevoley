@@ -407,6 +407,7 @@ function createOptimizedPreview(file, maxSize = isMobile ? 200 : 300) {
         const img = new Image();
         
         img.onload = () => {
+            URL.revokeObjectURL(img.src);
             // Calcular dimensiones manteniendo aspect ratio
             let { width, height } = img;
             if (width > height) {
@@ -433,7 +434,10 @@ function createOptimizedPreview(file, maxSize = isMobile ? 200 : 300) {
         };
         
         // Sin esto, un HEIC en Chrome deja la tarjeta cargando para siempre.
-        img.onerror = () => reject(new Error('preview'));
+        img.onerror = () => {
+            URL.revokeObjectURL(img.src);
+            reject(new Error('preview'));
+        };
         img.src = URL.createObjectURL(file);
     });
 }
