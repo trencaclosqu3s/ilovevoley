@@ -9972,8 +9972,8 @@ msgid "Repite la contraseña"
 msgstr "Repeteix la contrasenya"
 
 #: ilovevoley/templates/account/signup.html:74
-msgid "Información Familiar <span class=\"text-red-500\">*</span>"
-msgstr "Informació Familiar <span class=\"text-red-500\">*</span>"
+msgid "Información Familiar <span class=\"text-red-600 dark:text-red-400\">*</span>"
+msgstr "Informació Familiar <span class=\"text-red-600 dark:text-red-400\">*</span>"
 
 #: ilovevoley/templates/account/signup.html:79 ilovevoley/users/forms.py:75
 #: ilovevoley/users/forms.py:96 ilovevoley/users/forms.py:121
@@ -10326,12 +10326,12 @@ msgstr "Autenticació"
 msgid ""
 "© %(year)s Desarrollado con 💜 por <a href=\"https://www.instagram.com/"
 "trencaclosques/\" target=\"_blank\" rel=\"noopener\" class=\"font-semibold "
-"text-csj-purple hover:text-csj-purple-dark transition-"
+"text-brand-text hover:underline transition-"
 "colors\">trencaclosques</a>"
 msgstr ""
 "© %(year)s Desenvolupat amb 💜 per <a href=\"https://www.instagram.com/"
 "trencaclosques/\" target=\"_blank\" rel=\"noopener\" class=\"font-semibold "
-"text-csj-purple hover:text-csj-purple-dark transition-"
+"text-brand-text hover:underline transition-"
 "colors\">trencaclosques</a>"
 
 #: ilovevoley/templates/base_error.html:64

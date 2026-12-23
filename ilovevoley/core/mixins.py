@@ -29,6 +29,22 @@ def get_tenant_club(tenant):
     return getattr(tenant, 'club', None) if tenant else None
 
 
+def is_tenant_team(team, tenant):
+    """Indica si un equipo (``Team`` o su nombre en texto) es del club del tenant.
+
+    Mismo criterio que ``get_club_team_filter``, para objetos ya cargados: manda
+    la FK ``club`` y el nombre solo decide si el equipo no tiene club. Aquí no se
+    usa el fallback de settings: sin nombres propios no se resalta a otro club.
+    """
+    if not tenant or not team:
+        return False
+    club_id = getattr(team, 'club_id', None)
+    if club_id and tenant.club_id:
+        return club_id == tenant.club_id
+    team_name = str(getattr(team, 'name', team)).casefold()
+    return any(name and name.casefold() in team_name for name in (tenant.club_team_names or {}).values())
+
+
 def get_club_team_filter(tenant):
     """Retorna un Q que filtra partidos por los equipos del tenant.
 

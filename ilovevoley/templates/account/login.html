@@ -16,7 +16,7 @@
             {% csrf_token %}
             
             {% if form.non_field_errors %}
-                <div class="p-4 bg-red-100 text-red-800 rounded-lg">
+                <div class="p-4 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 rounded-lg">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
@@ -29,7 +29,7 @@
                        class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                        placeholder="{% trans 'Tu usuario o email' %}" required>
                 {% if form.login.errors %}
-                    <p class="mt-1 text-sm text-red-600">{{ form.login.errors.0 }}</p>
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.login.errors.0 }}</p>
                 {% endif %}
             </div>
             
@@ -41,20 +41,20 @@
                        class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                        placeholder="{% trans 'Tu contraseña' %}" required>
                 {% if form.password.errors %}
-                    <p class="mt-1 text-sm text-red-600">{{ form.password.errors.0 }}</p>
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.password.errors.0 }}</p>
                 {% endif %}
             </div>
             
             <div class="flex items-center justify-between">
                 <div class="flex items-center">
                     <input type="checkbox" name="{{ form.remember.name }}" id="{{ form.remember.id_for_label }}"
-                           class="h-4 w-4 text-blue-600 focus:ring-accent border-line rounded">
+                           class="h-4 w-4 text-blue-600 dark:text-blue-400 focus:ring-accent border-line rounded">
                     <label for="{{ form.remember.id_for_label }}" class="ml-2 block text-sm text-muted">
                         {% trans "Recordarme" %}
                     </label>
                 </div>
                 <div class="text-sm">
-                    <a href="{% url 'account_reset_password' %}" class="text-csj-purple hover:text-csj-purple-dark font-medium">
+                    <a href="{% url 'account_reset_password' %}" class="text-brand-text hover:underline font-medium">
                         {% trans "¿Olvidaste tu contraseña?" %}
                     </a>
                 </div>
@@ -76,7 +76,7 @@
             </div>
             
             <div class="mt-6">
-                <a href="{% url 'google_login' %}" class="w-full flex items-center justify-center px-4 py-3 sm:py-2 border border-csj-purple rounded-lg shadow-sm text-sm font-medium text-csj-purple bg-surface hover:bg-csj-purple hover:text-white transition touch-manipulation">
+                <a href="{% url 'google_login' %}" class="w-full flex items-center justify-center px-4 py-3 sm:py-2 border border-csj-purple rounded-lg shadow-sm text-sm font-medium text-brand-text bg-surface hover:bg-csj-purple-dark hover:text-white transition touch-manipulation">
                     <svg class="h-5 w-5 mr-2 flex-shrink-0" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -91,7 +91,7 @@
         <div class="mt-6 text-center">
             <p class="text-sm text-muted">
                 {% trans "¿No tienes cuenta?" %} 
-                <a href="{% url 'account_signup' %}" class="text-csj-purple hover:text-csj-purple-dark font-semibold">{% trans "Regístrate aquí" %}</a>
+                <a href="{% url 'account_signup' %}" class="text-brand-text hover:underline font-semibold">{% trans "Regístrate aquí" %}</a>
             </p>
         </div>
     </div>

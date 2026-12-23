@@ -87,7 +87,7 @@
             <span class="flex flex-wrap gap-x-2 text-xs text-muted">
                 {% for home, away in match.set_scores %}<span class="whitespace-nowrap">{{ home }}-{{ away }}</span>{% endfor %}
             </span>
-            <a href="{% url 'competitions:match_detail' match.id %}" class="ml-auto sm:ml-0 px-3 py-1 text-sm font-medium rounded-lg border border-csj-purple text-csj-purple hover:bg-tint transition">
+            <a href="{% url 'competitions:match_detail' match.id %}" class="ml-auto sm:ml-0 px-3 py-1 text-sm font-medium rounded-lg border border-csj-purple text-brand-text hover:bg-tint transition">
                 {% trans "Detalle" %}
             </a>
         </div>

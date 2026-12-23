@@ -4,7 +4,7 @@
     {% for league in leagues %}
     <div class="bg-surface rounded-[20px] border border-line overflow-hidden transition-shadow">
         <!-- Header de la liga -->
-        <div class="bg-csj-purple-dark p-4 sm:p-6 {% if league.is_past_league %}opacity-75{% endif %}">
+        <div class="bg-csj-purple-dark p-4 sm:p-6">
             <div class="flex items-start justify-between">
                 <div class="flex-1 min-w-0">
                     <h2 class="text-lg sm:text-xl font-bold text-white line-clamp-2 mb-2">
@@ -12,17 +12,17 @@
                     </h2>
                     <div class="flex flex-wrap items-center gap-2">
                         {% for category in league.categories.all %}
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-black/20 text-white">
                                 {{ category.name }}
                             </span>
                         {% endfor %}
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-black/20 text-white">
                             {{ league.season }}
                         </span>
                     </div>
                 </div>
                 <div class="ml-4 flex-shrink-0">
-                    <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                    <div class="w-12 h-12 bg-black/20 rounded-full flex items-center justify-center">
                         {% if league.competition_type == 'playoff' %}
                             <span class="text-2xl text-white">{% icon 'trophy' %}</span>
                         {% elif league.competition_type == 'cup' %}
