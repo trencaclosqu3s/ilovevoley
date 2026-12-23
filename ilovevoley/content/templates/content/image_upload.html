@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n icons %}
 
 {% block title %}{% trans "Subir Imagen" %}{% endblock %}
 
@@ -16,7 +16,7 @@
             
             <!-- Zona de Drag & Drop -->
             <div class="mb-6">
-                <label class="block text-sm font-medium text-ink mb-2">
+                <label {% if not shared_upload %}for="{{ form.image.id_for_label }}"{% endif %} class="block text-sm font-medium text-ink mb-2">
                     {{ form.image.label }}
                 </label>
                 
@@ -27,23 +27,22 @@
                 </div>
                 <input type="hidden" name="share_token" value="{{ shared_upload.token }}">
                 {% else %}
-                <div id="drop-zone" class="border-2 border-dashed border-line rounded-3xl p-8 text-center hover:border-accent transition-colors duration-200 cursor-pointer">
-                    <div id="drop-zone-content">
-                        <i class="fas fa-cloud-upload-alt text-muted text-4xl mb-4"></i>
-                        <p class="text-muted mb-2">{% trans "Arrastra tu imagen aquí o haz clic para seleccionar" %}</p>
-                        <p class="text-sm text-muted">{% trans "Formatos: JPG, PNG, WebP, HEIC • Compresión automática (máx. 10MB)" %}</p>
-                    </div>
-                    
-                    <div id="image-preview" class="hidden">
-                        <img id="preview-img" src="" alt="{% trans "Preview" %}" class="max-w-full h-48 object-contain mx-auto rounded">
-                        <p id="preview-filename" class="mt-2 text-sm text-muted"></p>
-                        <button type="button" data-call="clearPreview" class="mt-2 text-red-500 dark:text-red-400 hover:text-red-700 text-sm">
-                            <i class="fas fa-times mr-1"></i>{% trans "Cambiar imagen" %}
-                        </button>
-                    </div>
-                </div>
-                
                 {{ form.image }}
+                <label id="drop-zone" for="{{ form.image.id_for_label }}" class="block border-2 border-dashed border-line rounded-3xl p-8 text-center hover:border-accent transition-colors duration-200 cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface">
+                    <span id="drop-zone-content" class="block">
+                        {% icon 'image' 'text-muted text-4xl mb-4' %}
+                        <span class="block text-muted mb-2">{% trans "Arrastra tu imagen aquí o haz clic para seleccionar" %}</span>
+                        <span class="block text-sm text-muted">{% trans "Formatos: JPG, PNG, WebP, HEIC • Compresión automática (máx. 10MB)" %}</span>
+                    </span>
+                    
+                    <span id="image-preview" class="block hidden">
+                        <img id="preview-img" src="" alt="" class="max-w-full h-48 object-contain mx-auto rounded">
+                        <span id="preview-filename" class="block mt-2 text-sm text-muted break-words"></span>
+                        <span class="inline-flex items-center min-h-[44px] text-sm font-medium text-brand-text">
+                            {% icon 'image' 'mr-2' %}{% trans "Cambiar imagen" %}
+                        </span>
+                    </span>
+                </label>
                 {% endif %}
                 
                 {% if form.image.errors %}
@@ -222,8 +221,6 @@ const previewFilename = document.getElementById('preview-filename');
 
 // Funciones de drag & drop (el drop-zone no existe con share target: foto ya adjunta)
 if (dropZone && imageInput) {
-dropZone.addEventListener('click', () => imageInput.click());
-
 dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('border-csj-purple', 'bg-tint');
@@ -247,8 +244,14 @@ dropZone.addEventListener('drop', (e) => {
 imageInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
         handleFileSelect(e.target.files[0]);
+    } else {
+        // Algunos navegadores vacían el input al cancelar el selector.
+        clearPreview();
     }
 });
+
+// El navegador no sabe pintar algunos formatos válidos (HEIC en Chrome): queda el nombre.
+previewImg.addEventListener('error', () => previewImg.classList.add('hidden'));
 }
 
 function handleFileSelect(file) {
@@ -263,18 +266,21 @@ function handleFileSelect(file) {
     
     if (!hasValidType && !hasValidExtension) {
         alert('{% trans "Formato no válido. Use JPG, PNG, WebP o HEIC" as js_msg %}{{ js_msg|escapejs }}');
+        clearPreview();
         return;
     }
     
     // Validar tamaño bruto (25MB; se comprime automáticamente a <=10MB antes de subir)
     if (file.size > 25 * 1024 * 1024) {
         alert('{% trans "El archivo original es demasiado grande (máximo 25MB)." as js_msg %}{{ js_msg|escapejs }}');
+        clearPreview();
         return;
     }
     
     // Mostrar preview
     const reader = new FileReader();
     reader.onload = function(e) {
+        previewImg.classList.remove('hidden');
         previewImg.src = e.target.result;
         previewFilename.textContent = file.name;
         dropZoneContent.classList.add('hidden');

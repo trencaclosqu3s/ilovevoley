@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n icons %}
 
 {% block title %}{% trans "Subir Múltiples Imágenes" %}{% endblock %}
 
@@ -47,7 +47,7 @@
             
             <!-- Zona de Drag & Drop para Múltiples Archivos -->
             <div class="mb-6">
-                <label class="block text-sm font-medium text-ink mb-2">
+                <label {% if not shared_rows %}for="images-input"{% endif %} class="block text-sm font-medium text-ink mb-2">
                     {% trans "Imágenes" %} <span class="text-red-500 dark:text-red-400">*</span>
                 </label>
                 
@@ -62,30 +62,33 @@
                 </div>
                 <input type="hidden" name="share_batch" value="{{ shared_rows.0.batch }}">
                 {% else %}
-                <div id="drop-zone" class="border-2 border-dashed border-line rounded-3xl p-8 text-center hover:border-accent transition-colors duration-200 cursor-pointer">
-                    <div id="drop-zone-content">
-                        <i class="fas fa-cloud-upload-alt text-muted text-4xl mb-4"></i>
-                        <p class="text-muted mb-2">{% trans "Arrastra tus imágenes aquí o haz clic para seleccionar" %}</p>
-                        <p class="text-sm text-muted">{% trans "Formatos: JPG, PNG, WebP, HEIC • Compresión automática (máx. 10MB por imagen)" %}</p>
-                        <p class="text-sm text-muted mt-1">{% trans "Puedes seleccionar hasta 20 imágenes a la vez" %}</p>
-                    </div>
-                </div>
-                
+                {# sr-only y no hidden: es el control que recibe el foco del teclado. #}
                 <input type="file" 
                        name="images" 
                        id="images-input" 
                        multiple 
                        accept="image/jpeg,image/jpg,image/png,image/webp,image/heic,image/heif"
-                       class="hidden">
+                       class="sr-only peer">
+                <label id="drop-zone" for="images-input" class="block border-2 border-dashed border-line rounded-3xl p-8 text-center hover:border-accent transition-colors duration-200 cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface">
+                    <span id="drop-zone-content" class="block">
+                        {% icon 'image' 'text-muted text-4xl mb-4' %}
+                        <span class="block text-muted mb-2">{% trans "Arrastra tus imágenes aquí o haz clic para seleccionar" %}</span>
+                        <span class="block text-sm text-muted">{% trans "Formatos: JPG, PNG, WebP, HEIC • Compresión automática (máx. 10MB por imagen)" %}</span>
+                        <span class="block text-sm text-muted mt-1">{% trans "Puedes seleccionar hasta 20 imágenes a la vez" %}</span>
+                    </span>
+                    <span id="drop-zone-replace" class="hidden text-sm font-medium text-brand-text">
+                        {% icon 'image' 'mr-2' %}{% trans "Elegir otras imágenes" %}
+                    </span>
+                </label>
                 
                 <!-- Preview de imágenes seleccionadas -->
                 <div id="images-preview" class="mt-4 hidden">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-sm font-medium text-ink">
-                            <span id="images-count">0</span> {% trans "imagen(es) seleccionada(s)" %}
+                            <span role="status"><span id="images-count">0</span> {% trans "imagen(es) seleccionada(s)" %}</span>
                         </h3>
-                        <button type="button" data-call="clearAllImages" class="text-red-500 dark:text-red-400 hover:text-red-700 text-sm">
-                            <i class="fas fa-times mr-1"></i>{% trans "Limpiar todo" %}
+                        <button type="button" data-call="clearSelection" class="min-h-[44px] px-2 text-red-500 dark:text-red-400 hover:text-red-700 text-sm">
+                            {% icon 'x' 'mr-1' %}{% trans "Limpiar todo" %}
                         </button>
                     </div>
                     <div id="images-grid" class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
@@ -298,8 +301,6 @@ const isMobile = window.innerWidth <= 768;
 
 // Drag & Drop (el drop-zone no existe en el flujo share target: lote ya adjunto)
 if (dropZone && imagesInput) {
-dropZone.addEventListener('click', () => imagesInput.click());
-
 dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('border-csj-purple', 'bg-tint');
@@ -376,8 +377,8 @@ function handleFiles(files) {
     
     if (selectedFiles.length > 0) {
         // Procesar de forma asíncrona para no bloquear la UI
-        requestAnimationFrame(async () => {
-            await displayPreviewsOptimized();
+        requestAnimationFrame(() => {
+            displayPreviewsOptimized();
             createIndividualFieldsOptimized();
             submitBtn.disabled = false;
             isProcessing = false;
@@ -399,7 +400,7 @@ function handleFiles(files) {
 }
 
 function createOptimizedPreview(file, maxSize = isMobile ? 200 : 300) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         const img = new Image();
@@ -430,82 +431,70 @@ function createOptimizedPreview(file, maxSize = isMobile ? 200 : 300) {
             resolve(dataUrl);
         };
         
+        // Sin esto, un HEIC en Chrome deja la tarjeta cargando para siempre.
+        img.onerror = () => reject(new Error('preview'));
         img.src = URL.createObjectURL(file);
     });
 }
 
-async function displayPreviewsOptimized() {
+function toggleDropZone(hasFiles) {
+    document.getElementById('drop-zone-content').classList.toggle('hidden', hasFiles);
+    document.getElementById('drop-zone-replace').classList.toggle('hidden', !hasFiles);
+}
+
+function displayPreviewsOptimized() {
     imagesGrid.innerHTML = '';
     imagesCount.textContent = selectedFiles.length;
     imagesPreview.classList.remove('hidden');
-    document.getElementById('drop-zone-content').classList.add('hidden');
+    toggleDropZone(true);
     
-    // Mostrar solo las primeras 6 previews en móvil para mejor rendimiento
+    // En móvil solo se generan 6 miniaturas por rendimiento; el resto tiene tarjeta
+    // igualmente, para que toda foto seleccionada se pueda quitar.
     const maxPreviews = isMobile ? 6 : selectedFiles.length;
-    const filesToShow = selectedFiles.slice(0, maxPreviews);
+    const noPreview = `
+        <span class="flex flex-col items-center gap-2 px-2 text-center text-xs text-muted">
+            {% icon 'image' 'text-2xl' %}
+            {% trans "Sin vista previa" as js_msg %}{{ js_msg|escapejs }}
+        </span>
+    `;
     
-    // Crear placeholders para las imágenes restantes
-    if (selectedFiles.length > maxPreviews) {
-        const remainingDiv = document.createElement('div');
-        remainingDiv.className = 'relative group flex items-center justify-center bg-tint rounded-lg';
-        remainingDiv.innerHTML = `
-            <div class="text-center">
-                <i class="fas fa-images text-muted text-2xl mb-2"></i>
-                <p class="text-xs text-muted">+${selectedFiles.length - maxPreviews} {% trans "más" as js_msg %}{{ js_msg|escapejs }}</p>
-            </div>
-        `;
-        imagesGrid.appendChild(remainingDiv);
-    }
-    
-    // Procesar previews de forma asíncrona con delay para no bloquear la UI
-    for (let i = 0; i < filesToShow.length; i++) {
-        const file = filesToShow[i];
-        const index = i;
-        
-        // Crear placeholder inmediatamente
+    selectedFiles.forEach((file, index) => {
+        const name = escapeHtml(file.name);
         const previewDiv = document.createElement('div');
-        previewDiv.className = 'relative group';
+        previewDiv.className = 'relative';
         previewDiv.innerHTML = `
-            <div class="aspect-square rounded-lg overflow-hidden bg-tint flex items-center justify-center">
-                <i class="fas fa-spinner fa-spin text-muted"></i>
-            </div>
-            <p class="text-xs text-muted mt-1 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
+            <div data-thumb class="aspect-square rounded-lg overflow-hidden bg-tint flex items-center justify-center animate-pulse motion-reduce:animate-none"></div>
+            <button type="button"
+                    data-call="removeImage" data-call-args="[${index}]"
+                    aria-label="{% trans "Eliminar" as js_msg %}{{ js_msg|escapejs }} ${name}"
+                    class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-red-600 dark:text-red-400 hover:bg-tint touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+                {% icon 'x' 'text-xl' %}
+            </button>
+            <p class="text-xs text-muted mt-1 truncate" title="${name}">${name}</p>
         `;
         imagesGrid.appendChild(previewDiv);
         
-        // Procesar imagen en background con delay para no bloquear
+        const thumb = previewDiv.querySelector('[data-thumb]');
+        const fillThumb = (html) => {
+            thumb.classList.remove('animate-pulse');
+            thumb.innerHTML = html;
+        };
+        if (index >= maxPreviews) {
+            fillThumb(noPreview);
+            return;
+        }
+        
+        // Escalonado (50 ms por imagen) para no bloquear la UI
         setTimeout(async () => {
             try {
                 const dataUrl = await createOptimizedPreview(file);
-                
-                // Actualizar preview cuando esté listo
-                previewDiv.innerHTML = `
-                    <div class="aspect-square rounded-lg overflow-hidden bg-tint">
-                        <img src="${dataUrl}" 
-                             alt="${escapeHtml(file.name)}" 
-                             class="w-full h-full object-cover"
-                             loading="lazy">
-                    </div>
-                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all rounded-lg flex items-center justify-center">
-                        <button type="button" 
-                                data-call="removeImage" data-call-args="[${index}]"
-                                class="opacity-0 group-hover:opacity-100 bg-red-500 text-white px-3 py-1 rounded-lg text-sm hover:bg-red-600 transition-all">
-                            <i class="fas fa-trash mr-1"></i>{% trans "Eliminar" as js_msg %}{{ js_msg|escapejs }}
-                        </button>
-                    </div>
-                    <p class="text-xs text-muted mt-1 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
-                `;
+                fillThumb(`<img src="${dataUrl}" alt="" class="w-full h-full object-cover">`);
             } catch (error) {
-                console.error('Error procesando preview:', error);
-                previewDiv.innerHTML = `
-                    <div class="aspect-square rounded-lg overflow-hidden bg-tint flex items-center justify-center">
-                        <i class="fas fa-exclamation-triangle text-red-400"></i>
-                    </div>
-                    <p class="text-xs text-red-600 dark:text-red-400 mt-1 truncate" title="${escapeHtml(file.name)}">{% trans "Error" as js_msg %}{{ js_msg|escapejs }}</p>
-                `;
+                // Formato válido que el navegador no sabe pintar: se sube igual.
+                fillThumb(noPreview);
             }
-        }, i * 50); // Delay de 50ms entre cada imagen para no bloquear la UI
-    }
+        }, index * 50);
+    });
 }
 
 // Nombres de fichero y textos de opciones van a innerHTML: sin escapar, un
@@ -617,13 +606,20 @@ function removeImage(index) {
     selectedFiles.splice(index, 1);
     
     if (selectedFiles.length > 0) {
-        requestAnimationFrame(() => {
-            displayPreviewsOptimized();
-            createIndividualFieldsOptimized();
-        });
+        displayPreviewsOptimized();
+        createIndividualFieldsOptimized();
+        // La cuadrícula se ha regenerado: sin esto el foco vuelve al principio de la página.
+        const buttons = imagesGrid.querySelectorAll('button');
+        buttons[Math.min(index, buttons.length - 1)].focus();
     } else {
-        clearAllImages();
+        clearSelection();
     }
+}
+
+// «Limpiar todo» y la última «Eliminar» desaparecen al usarse: el foco pasa al selector.
+function clearSelection() {
+    clearAllImages();
+    imagesInput.focus();
 }
 
 function clearAllImages() {
@@ -632,7 +628,7 @@ function clearAllImages() {
     imagesInput.value = '';
     imagesPreview.classList.add('hidden');
     individualData.classList.add('hidden');
-    document.getElementById('drop-zone-content').classList.remove('hidden');
+    toggleDropZone(false);
     imagesGrid.innerHTML = '';
     individualFields.innerHTML = '';
     submitBtn.disabled = true;
@@ -801,11 +797,6 @@ window.addEventListener('beforeunload', () => {
     /* Optimizar transiciones */
     .transition-all {
         transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    
-    /* Mejorar rendimiento de hover en móvil */
-    .group:hover .group-hover\:opacity-100 {
-        opacity: 1;
     }
     
     /* Reducir tamaño de texto en móvil */

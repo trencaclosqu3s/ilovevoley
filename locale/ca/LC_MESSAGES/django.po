@@ -4694,6 +4694,14 @@ msgstr "%(album_name)s • %(count)s imatge(s) actual(s)"
 msgid "Arrastra tus imágenes aquí o haz clic para seleccionar"
 msgstr "Arrossega les teves imatges aquí o fes clic per seleccionar"
 
+#: ilovevoley/content/templates/content/image_bulk_upload.html
+msgid "Elegir otras imágenes"
+msgstr "Triar altres imatges"
+
+#: ilovevoley/content/templates/content/image_bulk_upload.html
+msgid "Sin vista previa"
+msgstr "Sense vista prèvia"
+
 #: ilovevoley/content/templates/content/image_bulk_upload.html:69
 msgid ""
 "Formatos: JPG, PNG, WebP, HEIC • Compresión automática (máx. 10MB por imagen)"
