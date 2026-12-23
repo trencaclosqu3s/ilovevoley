@@ -21,29 +21,7 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
-    <style nonce="{{ csp_nonce }}">
-      :root {
-        --brand: {{ tenant_color }};
-        --brand-rgb: {{ tenant_color_rgb }};
-        --brand-dark: {{ tenant_color_dark }};
-        --brand-dark-rgb: {{ tenant_color_dark_rgb }};
-        --brand-gradient-from: {{ tenant_gradient_from }};
-        --brand-gradient-from-rgb: {{ tenant_gradient_from_rgb }};
-        --brand-gradient-to: {{ tenant_gradient_to }};
-        --brand-gradient-to-rgb: {{ tenant_gradient_to_rgb }};
-        --brand-solid: color-mix(in oklab, var(--brand) 78%, black);
-        --accent: var(--brand-dark);
-        /* Mismos tokens que base.html (esta plantilla no la extiende y solo existe en claro). */
-        --bg: color-mix(in oklab, var(--brand) 5%, #fbfaf9);
-        --surface: #ffffff;
-        --line: color-mix(in oklab, var(--brand) 14%, #e7e5e4);
-        --tint: color-mix(in oklab, var(--brand) 14%, white);
-        --brand-text: var(--brand-solid);
-        --logo: var(--brand);
-        --ink: #1c1917;
-        --muted: #57534e;
-      }
-    </style>
+    {% include "includes/theme_tokens.html" %}
     
     <style nonce="{{ csp_nonce }}">
         body.auth-bg {
@@ -53,6 +31,10 @@
                 #fafafa 48%,
                 color-mix(in srgb, var(--brand) 12%, #f3f4f6) 100%
             );
+        }
+
+        .dark body.auth-bg {
+            background: linear-gradient(135deg, var(--tint) 0%, var(--bg) 48%, var(--surface) 100%);
         }
 
         /* Optimización de formularios para móviles */
@@ -65,7 +47,9 @@
             min-height: 44px !important;
             font-size: 16px !important; /* Previene zoom en iOS */
             padding: 12px 16px !important;
-            border: 2px solid #e5e7eb !important;
+            border: 2px solid var(--line) !important;
+            background-color: var(--surface) !important;
+            color: var(--ink) !important;
             border-radius: 8px !important;
             width: 100% !important;
             transition: all 0.2s ease !important;
@@ -93,7 +77,7 @@
     
     {% block extra_head %}{% endblock %}
 </head>
-<body class="auth-bg min-h-screen flex flex-col">
+<body class="auth-bg text-ink min-h-screen flex flex-col">
     
     <!-- Header minimalista -->
     <div class="absolute top-4 left-4 sm:top-6 sm:left-6 z-10">
@@ -110,16 +94,16 @@
 
     <!-- Footer simplificado para páginas de autenticación -->
     <footer class="py-4 text-center">
-        <div class="text-xs text-gray-600 space-y-1">
+        <div class="text-xs text-muted space-y-1">
             <p>
-                <a href="{% url 'core:about' %}" class="text-csj-purple hover:text-csj-purple-dark font-medium transition-colors">
+                <a href="{% url 'core:about' %}" class="text-brand-text hover:underline font-medium transition-colors">
                     {% trans "Quiénes Somos" %}
                 </a>
             </p>
-            <p class="text-gray-500">
-                {% now "Y" as current_year %}{% blocktrans with year=current_year %}© {{ year }} Desarrollado con 💜 por <a href="https://www.instagram.com/trencaclosques/" target="_blank" rel="noopener" class="font-semibold text-csj-purple hover:text-csj-purple-dark transition-colors">trencaclosques</a>{% endblocktrans %}
+            <p>
+                {% now "Y" as current_year %}{% blocktrans with year=current_year %}© {{ year }} Desarrollado con 💜 por <a href="https://www.instagram.com/trencaclosques/" target="_blank" rel="noopener" class="font-semibold text-brand-text hover:underline transition-colors">trencaclosques</a>{% endblocktrans %}
             </p>
-            <p class="text-gray-400">
+            <p>
                 {% trans "Proyecto sin ánimo de lucro · Para la comunidad del voley balear" %}
             </p>
         </div>
@@ -129,8 +113,6 @@
     <script nonce="{{ csp_nonce }}">
         // notyf.min.js va con `defer`: solo está disponible a partir de DOMContentLoaded.
         document.addEventListener('DOMContentLoaded', function () {
-            const brandColor = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#9B7FBF';
-
             // Inicializar Notyf con colores del tenant
             const notyf = new Notyf({
                 duration: 4000,
@@ -138,10 +120,13 @@
                     x: 'right',
                     y: 'top'
                 },
+                // Familias green/red/yellow oscuras: el texto del toast es blanco y necesita 4,5:1.
                 types: [
+                    { type: 'success', background: '#15803d' },
+                    { type: 'error', background: '#b91c1c' },
                     {
                         type: 'warning',
-                        background: '#F4D47C',
+                        background: '#854d0e',
                         icon: {
                             className: 'notyf__icon--warning',
                             tagName: 'span',
@@ -151,7 +136,7 @@
                     },
                     {
                         type: 'info',
-                        background: brandColor,
+                        background: getComputedStyle(document.documentElement).getPropertyValue('--brand-solid').trim(),
                         icon: {
                             className: 'notyf__icon--info',
                             tagName: 'span',

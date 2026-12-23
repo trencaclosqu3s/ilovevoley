@@ -13,14 +13,14 @@
                     </h1>
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                         {% for category in league.categories.all %}
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/20 text-white">
                                 {{ category.name }}
                             </span>
                         {% endfor %}
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/20 text-white">
                             {{ league.season }}
                         </span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white capitalize">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/20 text-white capitalize">
                             {{ league.get_competition_type_display }}
                         </span>
                     </div>

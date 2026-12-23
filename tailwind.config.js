@@ -17,7 +17,7 @@ module.exports = {
         'csj-yellow-dark': '#E5C05A',
         'brand-gradient-from': 'rgb(var(--brand-gradient-from-rgb, 1 105 111) / <alpha-value>)',
         'brand-gradient-to': 'rgb(var(--brand-gradient-to-rgb, 0 77 82) / <alpha-value>)',
-        // Tokens del rediseño: derivados en base.html a partir de --brand / --brand-dark.
+        // Tokens del rediseño: derivados en includes/theme_tokens.html a partir de --brand / --brand-dark.
         surface: 'var(--surface)',
         line: 'var(--line)',
         tint: 'var(--tint)',

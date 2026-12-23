@@ -23,7 +23,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                 </svg>
                 {% trans "Filtros" %}
-                <span id="activeFiltersCount" class="ml-1 hidden px-1.5 py-0.5 bg-surface text-csj-purple rounded-full text-xs font-bold"></span>
+                <span id="activeFiltersCount" class="ml-1 hidden px-1.5 py-0.5 bg-surface text-brand-text rounded-full text-xs font-bold"></span>
             </button>
             
             {% if can_add %}
@@ -46,14 +46,14 @@
                         <div class="py-1">
                             <a href="{% url 'content:video_create' %}"
                                 class="block px-4 py-2 text-sm text-ink hover:bg-tint whitespace-nowrap">
-                                <svg class="w-4 h-4 mr-2 text-csj-purple inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 mr-2 text-brand-text inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                                 </svg>
                                 {% trans "Subir un vídeo" %}
                             </a>
                             <a href="{% url 'content:video_bulk_create' %}"
                                 class="block px-4 py-2 text-sm text-ink hover:bg-tint whitespace-nowrap">
-                                <svg class="w-4 h-4 mr-2 text-csj-purple inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 mr-2 text-brand-text inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
                                 </svg>
                                 {% trans "Subir múltiples vídeos" %}

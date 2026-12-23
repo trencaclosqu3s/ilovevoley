@@ -34,25 +34,25 @@
     <div class="bg-csj-purple-dark dark:from-gray-700 dark:to-gray-800 rounded-lg p-4 sm:p-6 mb-6 text-white">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="text-center">
-                <div class="bg-white/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
+                <div class="bg-black/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
                     <div class="text-2xl sm:text-3xl font-bold">{{ total_stats.total_teams }}</div>
                     <div class="text-xs sm:text-sm opacity-90">{% trans "Equipos Activos" %}</div>
                 </div>
             </div>
             <div class="text-center">
-                <div class="bg-white/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
+                <div class="bg-black/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
                     <div class="text-2xl sm:text-3xl font-bold">{{ total_stats.total_players }}</div>
                     <div class="text-xs sm:text-sm opacity-90">{% trans "Jugadores Totales" %}</div>
                 </div>
             </div>
             <div class="text-center">
-                <div class="bg-white/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
+                <div class="bg-black/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
                     <div class="text-2xl sm:text-3xl font-bold">{{ total_stats.total_staff }}</div>
                     <div class="text-xs sm:text-sm opacity-90">{% trans "Miembros del Staff" %}</div>
                 </div>
             </div>
             <div class="text-center">
-                <div class="bg-white/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
+                <div class="bg-black/20 rounded-lg p-3 sm:p-4 backdrop-blur-sm">
                     <div class="text-2xl sm:text-3xl font-bold">{{ total_stats.categories_summary|length }}</div>
                     <div class="text-xs sm:text-sm opacity-90">{% trans "Categorías" %}</div>
                 </div>
@@ -145,7 +145,7 @@
                                 <div class="text-xs text-muted">{% trans "Jugadores" %}</div>
                             </div>
                             <div>
-                                <div class="text-lg font-bold text-orange-600 dark:text-orange-400">{{ data.staff }}</div>
+                                <div class="text-lg font-bold text-orange-800 dark:text-orange-400">{{ data.staff }}</div>
                                 <div class="text-xs text-muted">{% trans "Staff" %}</div>
                             </div>
                         </div>
@@ -203,7 +203,7 @@
                                     <div class="text-xs text-muted">{% trans "Jugadores" %}</div>
                                 </div>
                                 <div>
-                                    <div class="text-xl font-bold text-orange-600 dark:text-orange-400">{{ team.active_staff_count }}</div>
+                                    <div class="text-xl font-bold text-orange-800 dark:text-orange-400">{{ team.active_staff_count }}</div>
                                     <div class="text-xs text-muted">{% trans "Staff" %}</div>
                                 </div>
                             </div>

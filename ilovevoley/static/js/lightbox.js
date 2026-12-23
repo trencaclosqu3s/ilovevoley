@@ -70,10 +70,10 @@ class ImageLightbox {
                             
                             <!-- Acciones de moderación (solo si está habilitado) -->
                             <div id="lightbox-actions" class="flex gap-3 hidden">
-                                <button id="lightbox-approve" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                                <button id="lightbox-approve" class="bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
                                     ✅ Aprobar
                                 </button>
-                                <button id="lightbox-reject" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                                <button id="lightbox-reject" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
                                     ❌ Rechazar
                                 </button>
                             </div>

@@ -26,70 +26,70 @@
 
     <!-- Resumen de estadísticas -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6 border-l-4 border-blue-500">
+        <div class="bg-surface rounded-[20px] border border-line p-6">
             <div class="flex items-center">
-                <div class="text-3xl mr-4">{% icon 'users' %}</div>
+                <div class="text-3xl mr-4 text-brand-text">{% icon 'users' %}</div>
                 <div>
                     <h3 class="text-lg font-semibold text-ink">{% trans "Usuarios Pendientes" %}</h3>
-                    <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ pending_users_count }}</p>
+                    <p class="text-2xl font-bold text-brand-text">{{ pending_users_count }}</p>
                     <p class="text-sm text-muted">{% trans "Esperando aprobación" %}</p>
                 </div>
             </div>
         </div>
 
         {% if can_moderate_images %}
-        <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-6 border-l-4 border-purple-500">
+        <div class="bg-surface rounded-[20px] border border-line p-6">
             <div class="flex items-center">
-                <div class="text-3xl mr-4">{% icon 'camera' %}</div>
+                <div class="text-3xl mr-4 text-brand-text">{% icon 'camera' %}</div>
                 <div>
                     <h3 class="text-lg font-semibold text-ink">{% trans "Imágenes Pendientes" %}</h3>
-                    <p class="text-2xl font-bold text-purple-600 dark:text-purple-400">{{ pending_images_count }}</p>
+                    <p class="text-2xl font-bold text-brand-text">{{ pending_images_count }}</p>
                     <p class="text-sm text-muted">{% trans "Esperando moderación" %}</p>
                 </div>
             </div>
         </div>
         {% endif %}
 
-        <div class="bg-gradient-to-r from-amber-50 to-amber-100 rounded-lg p-6 border-l-4 border-amber-500">
+        <div class="bg-surface rounded-[20px] border border-line p-6">
             <div class="flex items-center">
-                <div class="text-3xl mr-4">{% icon 'ball' %}</div>
+                <div class="text-3xl mr-4 text-brand-text">{% icon 'ball' %}</div>
                 <div>
                     <h3 class="text-lg font-semibold text-ink">{% trans "Convocatorias" %}</h3>
-                    <p class="text-2xl font-bold text-amber-600">{{ pending_callups_count }}</p>
+                    <p class="text-2xl font-bold text-brand-text">{{ pending_callups_count }}</p>
                     <p class="text-sm text-muted">{% trans "Por confirmar o descartar" %}</p>
                 </div>
             </div>
         </div>
 
-        <div class="bg-gradient-to-r from-teal-50 to-teal-100 rounded-lg p-6 border-l-4 border-teal-500">
+        <div class="bg-surface rounded-[20px] border border-line p-6">
             <div class="flex items-center">
-                <div class="text-3xl mr-4">{% icon 'refresh' %}</div>
+                <div class="text-3xl mr-4 text-brand-text">{% icon 'refresh' %}</div>
                 <div>
                     <h3 class="text-lg font-semibold text-ink">{% trans "Reactivaciones" %}</h3>
-                    <p class="text-2xl font-bold text-teal-600 dark:text-teal-400">{{ pending_reactivations_count }}</p>
+                    <p class="text-2xl font-bold text-brand-text">{{ pending_reactivations_count }}</p>
                     <p class="text-sm text-muted">{% trans "Piden volver" %}</p>
                 </div>
             </div>
         </div>
 
-        <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-lg p-6 border-l-4 border-indigo-500">
+        <div class="bg-surface rounded-[20px] border border-line p-6">
             <div class="flex items-center">
-                <div class="text-3xl mr-4">{% icon 'link' %}</div>
+                <div class="text-3xl mr-4 text-brand-text">{% icon 'link' %}</div>
                 <div>
                     <h3 class="text-lg font-semibold text-ink">{% trans "Vínculos de ficha" %}</h3>
-                    <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ pending_links_count }}</p>
+                    <p class="text-2xl font-bold text-brand-text">{{ pending_links_count }}</p>
                     <p class="text-sm text-muted">{% trans "Familias por confirmar" %}</p>
                 </div>
             </div>
         </div>
 
         {% if can_moderate_images %}
-        <div class="bg-gradient-to-r from-red-50 to-red-100 rounded-lg p-6 border-l-4 border-red-500">
+        <div class="bg-surface rounded-[20px] border border-line p-6">
             <div class="flex items-center">
-                <div class="text-3xl mr-4">{% icon 'camera' %}</div>
+                <div class="text-3xl mr-4 text-brand-text">{% icon 'camera' %}</div>
                 <div>
                     <h3 class="text-lg font-semibold text-ink">{% trans "Retiradas de fotos" %}</h3>
-                    <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ pending_removals_count }}</p>
+                    <p class="text-2xl font-bold text-brand-text">{{ pending_removals_count }}</p>
                     <p class="text-sm text-muted">{% trans "Peticiones de las familias" %}</p>
                 </div>
             </div>
@@ -105,19 +105,19 @@
     <div class="mb-12">
         <div class="flex items-center mb-6">
             <h2 class="text-xl lg:text-2xl font-bold text-ink mr-3">{% icon 'users' %} {% trans "Usuarios Pendientes" %}</h2>
-            <span class="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">{{ pending_users_count }}</span>
+            <span class="bg-tint text-brand-text px-3 py-1 rounded-full text-sm font-semibold">{{ pending_users_count }}</span>
         </div>
         
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {% for user in pending_users %}
-            <div class="user-card bg-surface rounded-3xl border border-line border border-line transition-shadow">
+            <div class="user-card bg-surface rounded-3xl border border-line transition-shadow">
                 <div class="p-6">
                     <!-- Avatar y nombre -->
                     <div class="flex items-center mb-4">
                         {% if user.avatar %}
                             <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="w-12 h-12 rounded-full object-cover mr-4">
                         {% else %}
-                            <div class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center mr-4">
+                            <div class="w-12 h-12 rounded-full bg-tint text-brand-text flex items-center justify-center mr-4">
                                 <span class="text-xl">{% icon 'user' %}</span>
                             </div>
                         {% endif %}
@@ -131,7 +131,7 @@
                     
                     <!-- Información familiar (destacada) -->
                     {% if user.parent_info %}
-                    <div class="mb-4 p-3 bg-csj-purple bg-opacity-20 rounded-full border-l-4 border-csj-purple">
+                    <div class="mb-4 p-3 bg-tint rounded-xl border border-line">
                         <div class="flex items-center mb-1">
                             <span class="text-sm font-semibold text-ink mr-2">{% trans "👨‍👩‍👧‍👦 Información Familiar:" %}</span>
                         </div>
@@ -155,7 +155,7 @@
                                 {% if user.socialaccount_set.exists %}
                                     <span class="text-blue-600 dark:text-blue-400">Google OAuth</span>
                                 {% else %}
-                                    <span class="text-green-600 dark:text-green-400">{% trans "Registro tradicional" %}</span>
+                                    <span class="text-green-800 dark:text-green-400">{% trans "Registro tradicional" %}</span>
                                 {% endif %}
                             </span>
                         </div>
@@ -165,12 +165,12 @@
                     <div class="flex space-x-3">
                         <button 
                             data-call="approveUser" data-call-args='[{{ user.id }}]' data-call-this
-                            class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'check-circle' %} {% trans "Aprobar" %}
                         </button>
                         <button 
                             data-call="rejectUser" data-call-args='[{{ user.id }}]' data-call-this
-                            class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'x-circle' %} {% trans "Rechazar" %}
                         </button>
                     </div>
@@ -186,7 +186,7 @@
     <div class="mb-12">
         <div class="flex items-center mb-6">
             <h2 class="text-xl lg:text-2xl font-bold text-ink mr-3">{% icon 'link' %} {% trans "Solicitudes de vínculo" %}</h2>
-            <span class="bg-indigo-500 text-white px-3 py-1 rounded-full text-sm font-semibold">{{ pending_links_count }}</span>
+            <span class="bg-tint text-brand-text px-3 py-1 rounded-full text-sm font-semibold">{{ pending_links_count }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -194,7 +194,7 @@
             <div id="link-request-card-{{ req.id }}" class="bg-surface rounded-3xl border border-line transition-shadow">
                 <div class="p-6">
                     <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center mr-4">
+                        <div class="w-12 h-12 rounded-full bg-tint text-brand-text flex items-center justify-center mr-4">
                             <span class="text-xl">{% icon 'link' %}</span>
                         </div>
                         <div class="flex-1">
@@ -225,12 +225,12 @@
                     <div class="flex space-x-3">
                         <button
                             data-call="approveLinkRequest" data-call-args='[{{ req.id }}]' data-call-this
-                            class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'check-circle' %} {% trans "Aprobar" %}
                         </button>
                         <button
                             data-call="rejectLinkRequest" data-call-args='[{{ req.id }}]' data-call-this
-                            class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'x-circle' %} {% trans "Rechazar" %}
                         </button>
                     </div>
@@ -246,18 +246,18 @@
     <div class="mb-12">
         <div class="flex items-center mb-6">
             <h2 class="text-xl lg:text-2xl font-bold text-ink mr-3">{% icon 'refresh' %} {% trans "Cuentas que piden reactivación" %}</h2>
-            <span class="bg-teal-500 text-white px-3 py-1 rounded-full text-sm font-semibold">{{ pending_reactivations_count }}</span>
+            <span class="bg-tint text-brand-text px-3 py-1 rounded-full text-sm font-semibold">{{ pending_reactivations_count }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {% for ruser in reactivation_users %}
-            <div class="reactivation-card bg-surface rounded-3xl border border-line border border-line transition-shadow">
+            <div class="reactivation-card bg-surface rounded-3xl border border-line transition-shadow">
                 <div class="p-6">
                     <div class="flex items-center mb-4">
                         {% if ruser.avatar %}
                             <img src="{{ ruser.avatar.url }}" alt="{{ ruser.username }}" class="w-12 h-12 rounded-full object-cover mr-4">
                         {% else %}
-                            <div class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center mr-4">
+                            <div class="w-12 h-12 rounded-full bg-tint text-brand-text flex items-center justify-center mr-4">
                                 <span class="text-xl">{% icon 'user' %}</span>
                             </div>
                         {% endif %}
@@ -287,7 +287,7 @@
                     <div class="flex space-x-3">
                         <button
                             data-call="reactivateUser" data-call-args='[{{ ruser.id }}]' data-call-this
-                            class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'check-circle' %} {% trans "Reactivar" %}
                         </button>
                         <button
@@ -308,7 +308,7 @@
     <div id="convocatorias" class="mb-12">
         <div class="flex items-center mb-6">
             <h2 class="text-xl lg:text-2xl font-bold text-ink mr-3">{% icon 'ball' %} {% trans "Convocatorias federativas por confirmar" %}</h2>
-            <span class="bg-amber-500 text-white px-3 py-1 rounded-full text-sm font-semibold">{{ pending_callups_count }}</span>
+            <span class="bg-tint text-brand-text px-3 py-1 rounded-full text-sm font-semibold">{{ pending_callups_count }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -316,7 +316,7 @@
             <div class="callup-card bg-surface rounded-lg shadow-lg border border-line transition-shadow p-6" id="callup-card-{{ player.id }}">
                 <div class="flex items-start justify-between mb-4">
                     <div>
-                        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded mb-2">
+                        <span class="inline-block bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-semibold px-2.5 py-0.5 rounded mb-2">
                             {% blocktrans with score=player.match_score|floatformat:2 %}Coincidencia: {{ score }}{% endblocktrans %}
                         </span>
                         <h3 class="text-lg font-bold text-ink">{{ player.raw_full_name }}</h3>
@@ -326,7 +326,7 @@
                         {% endif %}
                     </div>
                     {% if player.callup.source_url %}
-                    <a href="https://voleibolib.federatio.com/upload/descargas/{{ player.callup.source_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline flex items-center gap-1">
+                    <a href="https://voleibolib.federatio.com/upload/descargas/{{ player.callup.source_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-700 dark:text-blue-300 hover:underline flex items-center gap-1">
                         {% icon 'document' %} {% trans "Ver PDF" %}
                     </a>
                     {% endif %}
@@ -347,27 +347,27 @@
                 </div>
 
                 {% if player.person %}
-                <div class="p-3 bg-blue-50 rounded-lg border border-blue-200 mb-4 text-sm">
-                    <div class="font-semibold text-blue-900 mb-1">{% trans "Ficha sugerida del club:" %}</div>
-                    <div class="text-blue-800 font-medium">{{ player.person.full_name }}</div>
+                <div class="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-800 mb-4 text-sm">
+                    <div class="font-semibold text-blue-900 dark:text-blue-200 mb-1">{% trans "Ficha sugerida del club:" %}</div>
+                    <div class="text-blue-800 dark:text-blue-200 font-medium">{{ player.person.full_name }}</div>
                     {% if player.person.birth_date %}
-                    <div class="text-xs text-blue-600">{% blocktrans with birth=player.person.birth_date|date:"d/m/Y" %}Nacimiento: {{ birth }}{% endblocktrans %}</div>
+                    <div class="text-xs text-blue-700 dark:text-blue-300">{% blocktrans with birth=player.person.birth_date|date:"d/m/Y" %}Nacimiento: {{ birth }}{% endblocktrans %}</div>
                     {% endif %}
                     {% if player.match_notes %}
                     <div class="text-xs text-muted mt-1 italic">{{ player.match_notes }}</div>
                     {% endif %}
                 </div>
                 {% else %}
-                <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 mb-4 text-sm">
-                    <div class="font-semibold text-amber-900 mb-1">{% trans "Jugador del club sin ficha vinculada:" %}</div>
-                    <div class="text-xs text-amber-800">{% trans "El club coincide con la circular pero no se encontró la ficha en la plantilla actual." as sin_ficha %}{{ player.match_notes|default:sin_ficha }}</div>
+                <div class="p-3 bg-amber-50 dark:bg-amber-900/30 rounded-lg border border-amber-200 dark:border-amber-800 mb-4 text-sm">
+                    <div class="font-semibold text-amber-900 dark:text-amber-200 mb-1">{% trans "Jugador del club sin ficha vinculada:" %}</div>
+                    <div class="text-xs text-amber-800 dark:text-amber-300">{% trans "El club coincide con la circular pero no se encontró la ficha en la plantilla actual." as sin_ficha %}{{ player.match_notes|default:sin_ficha }}</div>
                 </div>
                 {% endif %}
 
                 <div class="flex space-x-3">
                     <button
                         data-call="confirmCallup" data-call-args='[{{ player.id }}]' data-call-this
-                        class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors text-sm touch-manipulation">
+                        class="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors text-sm touch-manipulation">
                         {% icon 'check-circle' %} {% trans "Confirmar convocatoria" %}
                     </button>
                     <button
@@ -387,7 +387,7 @@
     <div id="retiradas" class="mb-8">
         <div class="flex items-center mb-6">
             <h2 class="text-xl lg:text-2xl font-bold text-ink mr-3">{% icon 'camera' %} {% trans "Solicitudes de retirada de fotos" %}</h2>
-            <span class="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-semibold">{{ pending_removals_count }}</span>
+            <span class="bg-tint text-brand-text px-3 py-1 rounded-full text-sm font-semibold">{{ pending_removals_count }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -442,16 +442,16 @@
     <div class="mb-8">
         <div class="flex items-center mb-6">
             <h2 class="text-xl lg:text-2xl font-bold text-ink mr-3">{% icon 'camera' %} {% trans "Imágenes Pendientes" %}</h2>
-            <span class="bg-purple-500 text-white px-3 py-1 rounded-full text-sm font-semibold">{{ pending_images_count }}</span>
+            <span class="bg-tint text-brand-text px-3 py-1 rounded-full text-sm font-semibold">{{ pending_images_count }}</span>
         </div>
         
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {% for image in pending_images %}
-            <div class="image-card bg-surface rounded-3xl border border-line border border-line transition-shadow">
+            <div class="image-card bg-surface rounded-3xl border border-line transition-shadow">
                 <!-- Imagen clicable -->
                 <div class="aspect-w-16 aspect-h-12 cursor-pointer" data-call="openModerationLightbox" data-call-args='[{{ image.id }}]'>
                     {% include 'content/_thumbnail.html' with image=image css_class="w-full h-48 object-cover rounded-t-lg hover:opacity-90 transition-opacity" sizes="(min-width: 1024px) 50vw, 100vw" %}
-                    <div class="absolute top-2 right-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+                    <div class="absolute top-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                         {% icon 'search' %} {% trans "Click para ampliar" %}
                     </div>
                 </div>
@@ -569,12 +569,12 @@
                     <div class="flex space-x-3">
                         <button 
                             data-call="moderateImage" data-call-args='[{{ image.id }}, "approve"]' data-call-this
-                            class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'check-circle' %} {% trans "Aprobar" %}
                         </button>
                         <button 
                             data-call="moderateImage" data-call-args='[{{ image.id }}, "reject"]' data-call-this
-                            class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
+                            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors touch-manipulation">
                             {% icon 'x-circle' %} {% trans "Rechazar" %}
                         </button>
                     </div>

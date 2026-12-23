@@ -14,7 +14,7 @@
                         </svg>
                         <span class="font-medium">{{ match.match_date|date:"d/m/Y" }}</span>
                         {% if match.match_date|date:"H:i" == "00:00" %}
-                            <span class="text-orange-600 dark:text-orange-400 font-medium text-xs">{% trans "Sin horario confirmado" %}</span>
+                            <span class="text-orange-800 dark:text-orange-400 font-medium text-xs">{% trans "Sin horario confirmado" %}</span>
                         {% else %}
                             <span>{{ match.match_date|date:"H:i" }}</span>
                         {% endif %}
@@ -113,7 +113,7 @@
             <!-- Acciones -->
             <div class="flex items-center self-end sm:self-center mt-2 lg:mt-0 flex-shrink-0">
                 <a href="{% url 'portal:match_detail' match.pk %}"
-                   class="inline-flex items-center px-4 py-2 border border-csj-purple dark:border-csj-purple-dark text-sm font-medium rounded-lg text-brand-text hover:bg-csj-purple hover:text-white transition">
+                   class="inline-flex items-center px-4 py-2 border border-csj-purple dark:border-csj-purple-dark text-sm font-medium rounded-lg text-brand-text hover:bg-csj-purple-dark hover:text-white transition">
                     {% trans "Ver detalles" %}
                 </a>
             </div>
