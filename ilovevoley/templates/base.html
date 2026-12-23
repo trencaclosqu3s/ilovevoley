@@ -27,6 +27,7 @@
     {% block extra_head %}{% endblock %}
     <script src="{% static 'js/lightbox.js' %}"></script>
     <script src="{% static 'js/csp_actions.js' %}"></script>
+    <script src="{% static 'js/vendor/notyf.min.js' %}" defer></script>
     <script src="{% static 'js/nav_progress.js' %}" defer></script>
     <script src="{% static 'js/pwa_nav.js' %}" defer></script>
     <script src="{% static 'js/pwa_install.js' %}" defer></script>
@@ -165,12 +166,6 @@
             backdrop-filter: blur(4px);
         }
     </style>
-
-    <!-- Notyf CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
-
-    <!-- Notyf JS -->
-    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
 
     <!-- Cookie Consent JS -->
     {% load static %}
@@ -392,57 +387,61 @@
 
     <!-- Toast Notifications Script -->
     <script nonce="{{ csp_nonce }}">
-        // Inicializar Notyf con colores personalizados del club
-        const notyf = new Notyf({
-            duration: 4000,
-            position: {
-                x: 'right',
-                y: 'top'
-            },
-            types: [
-                {
-                    type: 'warning',
-                    background: '#F4D47C', // csj-yellow
-                    icon: {
-                        className: 'notyf__icon--warning',
-                        tagName: 'span',
-                        text: '⚠',
-                        color: '#FFFFFF' // blanco para contrastar
-                    }
+        // Toasts con los colores del club. Se crea al primer uso: notyf.min.js va con `defer`
+        // y aún no está cargado cuando se ejecuta este script.
+        let notyf;
+        function getNotyf() {
+            return notyf ??= new Notyf({
+                duration: 4000,
+                position: {
+                    x: 'right',
+                    y: 'top'
                 },
-                {
-                    type: 'info',
-                    background: getComputedStyle(document.documentElement).getPropertyValue('--brand-solid').trim(),
-                    icon: {
-                        className: 'notyf__icon--info',
-                        tagName: 'span',
-                        text: 'ℹ',
-                        color: '#FFFFFF' // blanco para contrastar
+                types: [
+                    {
+                        type: 'warning',
+                        background: '#F4D47C', // csj-yellow
+                        icon: {
+                            className: 'notyf__icon--warning',
+                            tagName: 'span',
+                            text: '⚠',
+                            color: '#FFFFFF' // blanco para contrastar
+                        }
+                    },
+                    {
+                        type: 'info',
+                        background: getComputedStyle(document.documentElement).getPropertyValue('--brand-solid').trim(),
+                        icon: {
+                            className: 'notyf__icon--info',
+                            tagName: 'span',
+                            text: 'ℹ',
+                            color: '#FFFFFF' // blanco para contrastar
+                        }
                     }
-                }
-            ]
-        });
+                ]
+            });
+        }
 
         // Función para mostrar mensajes de Django como toast
         function showDjangoMessages() {
             {% if messages %}
             {% for message in messages %}
             {% if message.tags == 'success' %}
-            notyf.success('{{ message|escapejs }}');
+            getNotyf().success('{{ message|escapejs }}');
             {% elif message.tags == 'error' %}
-            notyf.error('{{ message|escapejs }}');
+            getNotyf().error('{{ message|escapejs }}');
             {% elif message.tags == 'warning' %}
-            notyf.open({
+            getNotyf().open({
                 type: 'warning',
                 message: '{{ message|escapejs }}'
             });
             {% elif message.tags == 'info' %}
-            notyf.open({
+            getNotyf().open({
                 type: 'info',
                 message: '{{ message|escapejs }}'
             });
             {% else %}
-            notyf.open({
+            getNotyf().open({
                 type: 'info',
                 message: '{{ message|escapejs }}'
             });
@@ -453,8 +452,8 @@
 
         // Ejecutar cuando el DOM esté listo
         document.addEventListener('DOMContentLoaded', function () {
-            showDjangoMessages();
             setupMobileMenu();
+            showDjangoMessages();
         });
 
         // Configurar menú móvil
@@ -493,13 +492,13 @@
         // Función global para mostrar toast desde JavaScript
         window.showToast = function (type, message) {
             if (type === 'success') {
-                notyf.success(message);
+                getNotyf().success(message);
             } else if (type === 'error') {
-                notyf.error(message);
+                getNotyf().error(message);
             } else if (type === 'warning') {
-                notyf.open({ type: 'warning', message: message });
+                getNotyf().open({ type: 'warning', message: message });
             } else {
-                notyf.open({ type: 'info', message: message });
+                getNotyf().open({ type: 'info', message: message });
             }
         };
 
@@ -518,6 +517,9 @@
 
     <!-- Scripts adicionales de páginas específicas -->
     {% block extra_js %}{% endblock %}
+
+    {# Al final del body: en el head bloquearía el render. #}
+    <link rel="stylesheet" href="{% static 'js/vendor/notyf.min.css' %}">
 
     <!-- PWA Service Worker Registration -->
     <script nonce="{{ csp_nonce }}">

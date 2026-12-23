@@ -92,6 +92,13 @@ class ContentSeasonFilterTests(TestCase):
         response = self.client.get(reverse('content:video_list'), HTTP_HOST='testclub.ilovevoley.es')
         self.assertEqual(self._titles(response), {'Actual'})
 
+    def test_video_list_no_incrusta_el_reproductor_hasta_pulsar(self):
+        """Cada iframe de YouTube descarga ~5 MB al abrir la lista (#713)."""
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('content:video_list'), HTTP_HOST='testclub.ilovevoley.es')
+        self.assertContains(response, 'data-embed="https://www.youtube-nocookie.com/embed/a?')
+        self.assertNotContains(response, '<iframe')
+
     def test_video_list_filtra_temporada_pasada(self):
         self.client.force_login(self.user)
         response = self.client.get(

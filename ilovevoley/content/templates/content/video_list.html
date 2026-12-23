@@ -5,6 +5,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/auto_filters.js' %}"></script>
+<script src="{% static 'js/video_launch.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -231,17 +232,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         {% for video in page_obj %}
             <div class="bg-surface rounded-[20px] border border-line overflow-hidden transition hover:-translate-y-0.5 hover:border-accent">
-                <div class="aspect-video">
-                    <iframe
-                        title="{{ video.title }}"
-                        class="w-full h-full"
-                        src="{{ video.get_embed_url }}" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                        allowfullscreen
-                        referrerpolicy="strict-origin-when-cross-origin">
-                    </iframe>
-                </div>
+                {% include 'content/_video_launch.html' %}
                 <div class="p-5">
                     <a href="{% url 'content:video_detail' video.id %}" class="block hover:bg-tint transition -m-5 lg:-m-6 p-5 rounded-lg touch-manipulation">
                         <h2 class="font-display font-bold text-xl text-ink mb-3 hover:text-brand-text transition leading-tight">{{ video.title }}</h2>
