@@ -3,6 +3,9 @@
  * Maneja notificaciones, contadores y acciones de moderación para superusers
  */
 
+// Textos traducidos desde la plantilla (includes/moderation_script.html)
+const moderationTexts = document.currentScript.dataset;
+
 class ModerationSystem {
     constructor() {
         this.updateInterval = null;
@@ -110,21 +113,21 @@ class ModerationSystem {
     }
     
     async approveUser(userId, buttonElement) {
-        if (!confirm('¿Estás segura de que quieres aprobar este usuario?')) {
+        if (!confirm(moderationTexts.confirmApproveUser)) {
             return;
         }
         
         // Deshabilitar todos los botones del card
         const userCard = buttonElement.closest('.user-card');
         const allButtons = userCard?.querySelectorAll('button') || [buttonElement];
-        const originalTexts = new Map();
+        const originalContents = new Map();
         
         allButtons.forEach(btn => {
-            originalTexts.set(btn, btn.textContent);
+            originalContents.set(btn, btn.innerHTML);
             btn.disabled = true;
         });
         
-        buttonElement.textContent = 'Aprobando...';
+        buttonElement.textContent = moderationTexts.approving;
         
         try {
             // Crear FormData para enviar como POST
@@ -155,36 +158,36 @@ class ModerationSystem {
                     }, 500);
                 }
             } else {
-                throw new Error(data.error || 'Error al aprobar usuario');
+                throw new Error(data.error || moderationTexts.errorApproveUser);
             }
         } catch (error) {
             console.error('Error aprobando usuario:', error);
-            this.showToast('error', error.message || 'Error de conexión');
+            this.showToast('error', this.errorMessage(error));
             
             // Restaurar botones
             allButtons.forEach(btn => {
                 btn.disabled = false;
-                btn.textContent = originalTexts.get(btn);
+                btn.innerHTML = originalContents.get(btn);
             });
         }
     }
     
     async rejectUser(userId, buttonElement) {
-        if (!confirm('¿Estás segura de que quieres RECHAZAR este usuario?\n\nEsta acción desactivará la cuenta del usuario.')) {
+        if (!confirm(moderationTexts.confirmRejectUser)) {
             return;
         }
         
         // Deshabilitar todos los botones del card
         const userCard = buttonElement.closest('.user-card');
         const allButtons = userCard?.querySelectorAll('button') || [buttonElement];
-        const originalTexts = new Map();
+        const originalContents = new Map();
         
         allButtons.forEach(btn => {
-            originalTexts.set(btn, btn.textContent);
+            originalContents.set(btn, btn.innerHTML);
             btn.disabled = true;
         });
         
-        buttonElement.textContent = 'Rechazando...';
+        buttonElement.textContent = moderationTexts.rejecting;
         
         try {
             // Crear FormData para enviar como POST
@@ -215,16 +218,16 @@ class ModerationSystem {
                     }, 500);
                 }
             } else {
-                throw new Error(data.error || 'Error al rechazar usuario');
+                throw new Error(data.error || moderationTexts.errorRejectUser);
             }
         } catch (error) {
             console.error('Error rechazando usuario:', error);
-            this.showToast('error', error.message || 'Error de conexión');
+            this.showToast('error', this.errorMessage(error));
             
             // Restaurar botones
             allButtons.forEach(btn => {
                 btn.disabled = false;
-                btn.textContent = originalTexts.get(btn);
+                btn.innerHTML = originalContents.get(btn);
             });
         }
     }
@@ -236,9 +239,9 @@ class ModerationSystem {
 
         const card = buttonElement.closest('.reactivation-card');
         const allButtons = card?.querySelectorAll('button') || [buttonElement];
-        const originalTexts = new Map();
+        const originalContents = new Map();
         allButtons.forEach(btn => {
-            originalTexts.set(btn, btn.textContent);
+            originalContents.set(btn, btn.innerHTML);
             btn.disabled = true;
         });
         buttonElement.textContent = opts.pendingText;
@@ -272,10 +275,10 @@ class ModerationSystem {
             }
         } catch (error) {
             console.error(opts.errorText, error);
-            this.showToast('error', error.message || 'Error de conexión');
+            this.showToast('error', this.errorMessage(error));
             allButtons.forEach(btn => {
                 btn.disabled = false;
-                btn.textContent = originalTexts.get(btn);
+                btn.innerHTML = originalContents.get(btn);
             });
         }
     }
@@ -283,38 +286,37 @@ class ModerationSystem {
     async reactivateUser(userId, buttonElement) {
         return this._resolveReactivation(userId, buttonElement, {
             url: this.apiUrls.reactivateUser,
-            confirmText: '¿Reactivar esta cuenta y devolverle el acceso?',
-            pendingText: 'Reactivando...',
-            errorText: 'Error al reactivar usuario',
+            confirmText: moderationTexts.confirmReactivateUser,
+            pendingText: moderationTexts.reactivating,
+            errorText: moderationTexts.errorReactivateUser,
         });
     }
 
     async dismissReactivation(userId, buttonElement) {
         return this._resolveReactivation(userId, buttonElement, {
             url: this.apiUrls.dismissReactivation,
-            confirmText: '¿Descartar esta solicitud? La cuenta seguirá desactivada.',
-            pendingText: 'Descartando...',
-            errorText: 'Error al descartar la solicitud',
+            confirmText: moderationTexts.confirmDismissReactivation,
+            pendingText: moderationTexts.dismissing,
+            errorText: moderationTexts.errorDismissReactivation,
         });
     }
 
     async moderateImage(imageId, action, buttonElement) {
-        const actionText = action === 'approve' ? 'aprobar' : 'rechazar';
-        if (!confirm(`¿Estás segura de que quieres ${actionText} esta imagen?`)) {
+        if (!confirm(action === 'approve' ? moderationTexts.confirmApproveImage : moderationTexts.confirmRejectImage)) {
             return;
         }
         
         // Deshabilitar todos los botones del card
         const imageCard = buttonElement.closest('.image-card');
         const allButtons = imageCard?.querySelectorAll('button') || [buttonElement];
-        const originalTexts = new Map();
+        const originalContents = new Map();
         
         allButtons.forEach(btn => {
-            originalTexts.set(btn, btn.textContent);
+            originalContents.set(btn, btn.innerHTML);
             btn.disabled = true;
         });
         
-        buttonElement.textContent = action === 'approve' ? 'Aprobando...' : 'Rechazando...';
+        buttonElement.textContent = action === 'approve' ? moderationTexts.approving : moderationTexts.rejecting;
         
         try {
             // Crear FormData para enviar como POST
@@ -346,18 +348,24 @@ class ModerationSystem {
                     }, 500);
                 }
             } else {
-                throw new Error(data.error || 'Error al moderar imagen');
+                throw new Error(data.error || moderationTexts.errorModerateImage);
             }
         } catch (error) {
             console.error('Error moderando imagen:', error);
-            this.showToast('error', error.message || 'Error de conexión');
+            this.showToast('error', this.errorMessage(error));
             
             // Restaurar botones
             allButtons.forEach(btn => {
                 btn.disabled = false;
-                btn.textContent = originalTexts.get(btn);
+                btn.innerHTML = originalContents.get(btn);
             });
         }
+    }
+    
+    // Los fallos de red o de JSON traen un mensaje técnico del navegador, sin traducir;
+    // solo los `Error` lanzados aquí llevan el texto del servidor.
+    errorMessage(error) {
+        return error.name === 'Error' ? error.message : moderationTexts.errorConnection;
     }
     
     showToast(type, message) {

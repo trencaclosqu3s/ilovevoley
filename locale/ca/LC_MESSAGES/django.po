@@ -14571,3 +14571,87 @@ msgstr "Mes anterior"
 #: ilovevoley/competitions/templates/competitions/calendar.html
 msgid "Mes siguiente"
 msgstr "Mes següent"
+
+#: ilovevoley/templates/base.html
+msgid "Claro"
+msgstr "Clar"
+
+#: ilovevoley/templates/base.html
+msgid "Modo claro activado"
+msgstr "Mode clar activat"
+
+#: ilovevoley/templates/base.html
+msgid "Modo oscuro activado"
+msgstr "Mode fosc activat"
+
+#: ilovevoley/templates/includes/lightbox.html
+msgid "Análisis automático:"
+msgstr "Anàlisi automàtica:"
+
+#: ilovevoley/templates/includes/lightbox.html
+msgid "Posible contenido falso/spam"
+msgstr "Possible contingut fals/brossa"
+
+#: ilovevoley/templates/includes/lightbox.html
+msgid "{current} de {total}"
+msgstr "{current} de {total}"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "¿Quieres aprobar este usuario?"
+msgstr "Vols aprovar aquest usuari?"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "¿Quieres rechazar este usuario? Se desactivará su cuenta."
+msgstr "Vols rebutjar aquest usuari? Se'n desactivarà el compte."
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "¿Reactivar esta cuenta y devolverle el acceso?"
+msgstr "Vols reactivar aquest compte i tornar-li l'accés?"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "¿Descartar esta solicitud? La cuenta seguirá desactivada."
+msgstr "Vols descartar aquesta sol·licitud? El compte continuarà desactivat."
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "¿Quieres aprobar esta imagen?"
+msgstr "Vols aprovar aquesta imatge?"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "¿Quieres rechazar esta imagen?"
+msgstr "Vols rebutjar aquesta imatge?"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Aprobando…"
+msgstr "Aprovant…"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Rechazando…"
+msgstr "Rebutjant…"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Reactivando…"
+msgstr "Reactivant…"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Descartando…"
+msgstr "Descartant…"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Error al aprobar usuario"
+msgstr "Error en aprovar l'usuari"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Error al rechazar usuario"
+msgstr "Error en rebutjar l'usuari"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Error al reactivar usuario"
+msgstr "Error en reactivar l'usuari"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Error al descartar la solicitud"
+msgstr "Error en descartar la sol·licitud"
+
+#: ilovevoley/templates/includes/moderation_script.html
+msgid "Error al moderar imagen"
+msgstr "Error en moderar la imatge"

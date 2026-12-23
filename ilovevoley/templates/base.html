@@ -340,6 +340,8 @@
         </div>
     </footer>
 
+    {% include "includes/lightbox.html" %}
+
     <!-- Toast Notifications Script -->
     <script nonce="{{ csp_nonce }}">
         // Toasts con los colores del club. Se crea al primer uso: notyf.min.js va con `defer`
@@ -463,11 +465,15 @@
     </script>
 
     <!-- Dark Mode Script -->
-    <script src="{% static 'js/dark_mode.js' %}" defer></script>
+    <script src="{% static 'js/dark_mode.js' %}" defer
+            data-light="{% trans "Claro" %}"
+            data-dark="{% trans "Oscuro" %}"
+            data-light-on="{% trans "Modo claro activado" %}"
+            data-dark-on="{% trans "Modo oscuro activado" %}"></script>
 
     <!-- Cargar scripts de moderación solo para superusers -->
     {% if user.is_superuser %}
-    <script src="{% static 'js/moderation.js' %}"></script>
+    {% include "includes/moderation_script.html" %}
     {% endif %}
 
     <!-- Favoritas de fotos -->

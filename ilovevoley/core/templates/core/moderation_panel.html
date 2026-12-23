@@ -603,7 +603,7 @@
 <!-- Cargar archivos JavaScript específicos -->
 {% load static %}
 {% if not user.is_superuser %}
-<script src="{% static 'js/moderation.js' %}"></script>
+{% include "includes/moderation_script.html" %}
 {% endif %}
 
 <script nonce="{{ csp_nonce }}">
