@@ -22,11 +22,11 @@ dependencies = [
     "django-celery-beat==2.9.0",
     "google-cloud-vision==3.16.0",
     # Lo usa directamente el cache de Django (RedisCache), no solo Celery.
-    "redis==8.2.0",
+    "redis==8.2.1",
     "gunicorn==27.0.1",
     "django-ical==1.10.0",
     "pypdf>=6.21.4",
-    "sentry-sdk==3.0.2",
+    "sentry-sdk==3.1.0",
     "django-ratelimit==4.1.0",
     "pywebpush==2.5.0",
 ]
@@ -35,7 +35,7 @@ dependencies = [
 dev = [
     "pytest==9.2.0",
     "pytest-django==4.14.0",
-    "pytest-xdist==3.8.0",
+    "pytest-xdist==3.9.0",
     "bandit==1.9.4",
     "pip-audit==2.10.1",
 ]
