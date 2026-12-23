@@ -52,7 +52,7 @@
     function addChip(team) {
         if (selectedIds().indexOf(String(team.id)) !== -1) return;
         const chip = document.createElement('span');
-        chip.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-csj-purple text-white text-xs';
+        chip.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-csj-purple-dark text-white text-xs';
         chip.textContent = team.name;
         const hidden = document.createElement('input');
         hidden.type = 'hidden';

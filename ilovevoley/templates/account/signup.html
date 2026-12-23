@@ -9,14 +9,14 @@
         <!-- Logo del club -->
         <div class="text-center mb-6">
             {% include 'includes/tenant_logo.html' %}
-            <h2 class="text-2xl sm:text-3xl font-bold text-ink">{% trans "Crear Cuenta" %}</h2>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink">{% trans "Crear Cuenta" %}</h1>
         </div>
         
         <form method="post" class="space-y-6">
             {% csrf_token %}
             
             {% if form.non_field_errors %}
-                <div class="p-4 bg-red-100 text-red-800 rounded-lg">
+                <div class="p-4 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 rounded-lg">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
@@ -29,7 +29,7 @@
                        class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                        placeholder="{% trans 'Tu nombre de usuario' %}" required>
                 {% if form.username.errors %}
-                    <p class="mt-1 text-sm text-red-600">{{ form.username.errors.0 }}</p>
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.username.errors.0 }}</p>
                 {% endif %}
             </div>
             
@@ -41,7 +41,7 @@
                        class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                        placeholder="{% trans 'tu@email.com' %}" required>
                 {% if form.email.errors %}
-                    <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.email.errors.0 }}</p>
                 {% endif %}
             </div>
             
@@ -53,7 +53,7 @@
                        class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                        placeholder="{% trans 'Mínimo 8 caracteres' %}" required>
                 {% if form.password1.errors %}
-                    <p class="mt-1 text-sm text-red-600">{{ form.password1.errors.0 }}</p>
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.password1.errors.0 }}</p>
                 {% endif %}
             </div>
             
@@ -65,25 +65,25 @@
                        class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                        placeholder="{% trans 'Repite la contraseña' %}" required>
                 {% if form.password2.errors %}
-                    <p class="mt-1 text-sm text-red-600">{{ form.password2.errors.0 }}</p>
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.password2.errors.0 }}</p>
                 {% endif %}
             </div>
             
             <div>
                 <label for="{{ form.parent_info.id_for_label }}" class="block text-sm font-medium text-muted mb-2">
-                    {% blocktrans %}Información Familiar <span class="text-red-500">*</span>{% endblocktrans %}
+                    {% blocktrans %}Información Familiar <span class="text-red-600 dark:text-red-400">*</span>{% endblocktrans %}
                 </label>
                 <textarea name="{{ form.parent_info.name }}" id="{{ form.parent_info.id_for_label }}"
                        class="w-full px-4 py-2 border border-line bg-surface text-ink rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent"
                        rows="3"
                        placeholder="{% trans 'Ejemplo: Madre/Padre/etc de Pepito Pérez del equipo Infantil' %}" required>{{ form.parent_info.value|default:'' }}</textarea>
                 {% if form.parent_info.errors %}
-                    <p class="mt-1 text-sm text-red-600">{{ form.parent_info.errors.0 }}</p>
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.parent_info.errors.0 }}</p>
                 {% endif %}
                 <p class="mt-1 text-xs text-muted">{% trans "Indica de qué niño/a eres padre/familiar para verificar tu acceso" %}</p>
             </div>
             
-            <div class="bg-yellow-50 border-l-4 border-csj-purple p-4 rounded">
+            <div class="bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-csj-purple p-4 rounded">
                 <p class="text-sm text-muted">
                     {% icon 'info' %} {% trans "Tu cuenta debe ser aprobada por un administrador antes de poder acceder al contenido." %}
                 </p>
@@ -110,7 +110,7 @@
             </div>
             
             <div class="mt-6">
-                <a href="{% url 'google_login' %}" class="w-full flex items-center justify-center px-4 py-3 sm:py-2 border border-csj-purple rounded-lg shadow-sm text-sm font-medium text-csj-purple bg-surface hover:bg-csj-purple hover:text-white transition touch-manipulation">
+                <a href="{% url 'google_login' %}" class="w-full flex items-center justify-center px-4 py-3 sm:py-2 border border-csj-purple rounded-lg shadow-sm text-sm font-medium text-brand-text bg-surface hover:bg-csj-purple-dark hover:text-white transition touch-manipulation">
                     <svg class="h-5 w-5 mr-2 flex-shrink-0" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -124,7 +124,7 @@
         
         <p class="mt-6 text-center text-sm text-muted">
             {% trans "¿Ya tienes cuenta?" %} 
-            <a href="{% url 'account_login' %}" class="text-csj-purple hover:text-csj-purple-dark font-semibold">{% trans "Inicia sesión" %}</a>
+            <a href="{% url 'account_login' %}" class="text-brand-text hover:underline font-semibold">{% trans "Inicia sesión" %}</a>
         </p>
     </div>
 </div>

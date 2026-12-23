@@ -1,0 +1,65 @@
+{% load i18n %}
+{# Visor de imágenes: el marcado vive aquí para poder traducirse; lo maneja js/lightbox.js. #}
+<dialog id="image-lightbox" aria-labelledby="lightbox-title" class="m-0 h-full w-full max-h-none max-w-none bg-transparent p-4 backdrop:bg-black/75">
+    <div class="lightbox-container relative w-full h-full flex items-center justify-center">
+        <button type="button" id="lightbox-close" aria-label="{% trans "Cerrar" %}" class="absolute top-4 right-4 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center z-20 transition-all duration-200 hover:scale-110 shadow-lg font-bold text-2xl leading-none">
+            {% icon 'x' %}
+        </button>
+
+        <button type="button" id="lightbox-prev" aria-label="{% trans "Anterior" %}" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-80 hover:bg-opacity-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center z-20 transition-all duration-200 hover:scale-110 shadow-lg hidden">
+            <span aria-hidden="true">←</span>
+        </button>
+
+        <button type="button" id="lightbox-next" aria-label="{% trans "Siguiente" %}" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-80 hover:bg-opacity-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center z-20 transition-all duration-200 hover:scale-110 shadow-lg hidden">
+            <span aria-hidden="true">→</span>
+        </button>
+
+        <img id="lightbox-image" alt="" class="max-w-full max-h-[90vh] object-contain">
+
+        <div id="lightbox-info" class="absolute bottom-4 left-4 right-4 text-white bg-black bg-opacity-70 rounded-lg p-4 max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex-1">
+                    <h3 id="lightbox-title" class="font-semibold text-lg mb-2"></h3>
+                    <div id="lightbox-description" class="text-sm text-gray-300 mb-2"></div>
+                    <div class="flex flex-wrap gap-2 text-sm">
+                        <span id="lightbox-user-row" class="text-blue-300 hidden">{% icon 'user' %} <span id="lightbox-user"></span></span>
+                        <span id="lightbox-date" class="text-gray-400"></span>
+                    </div>
+                </div>
+
+                {# Acciones de moderación: solo se muestran con `showActions` #}
+                <div id="lightbox-actions" class="flex gap-3 hidden">
+                    <button type="button" id="lightbox-approve" class="bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                        {% icon 'check-circle' %} {% trans "Aprobar" %}
+                    </button>
+                    <button type="button" id="lightbox-reject" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                        {% icon 'x-circle' %} {% trans "Rechazar" %}
+                    </button>
+                </div>
+
+                <div class="flex gap-3">
+                    <a id="lightbox-detail-link" href="#" class="text-blue-300 hover:text-blue-100 underline">{% trans "Ver detalles" %}</a>
+                </div>
+            </div>
+
+            {# Análisis de Vision API #}
+            <div id="lightbox-extra-info" class="mt-4 hidden">
+                <div id="lightbox-vision-info" class="bg-red-900 bg-opacity-50 rounded p-3 mb-3 hidden">
+                    <div class="font-medium text-red-200 mb-2">{% icon 'warning' %} {% trans "Análisis automático:" %}</div>
+                    <div id="lightbox-vision-reasons" class="text-sm text-red-300"
+                         data-violence="{% trans "Posible contenido violento" %}"
+                         data-racy="{% trans "Contenido sugerente detectado" %}"
+                         data-spoof="{% trans "Posible contenido falso/spam" %}"
+                         data-medical="{% trans "Contenido médico detectado" %}"></div>
+                </div>
+
+                <div id="lightbox-text-detected" class="bg-gray-800 bg-opacity-50 rounded p-3 hidden">
+                    <div class="font-medium text-gray-200 mb-2">{% icon 'pencil' %} {% trans "Texto detectado:" %}</div>
+                    <div class="text-sm text-gray-300 max-h-20 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <div id="lightbox-counter" data-label="{% trans "{current} de {total}" %}" class="text-center text-sm text-gray-400 mt-2 hidden"></div>
+        </div>
+    </div>
+</dialog>

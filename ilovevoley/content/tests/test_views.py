@@ -92,6 +92,13 @@ class ContentSeasonFilterTests(TestCase):
         response = self.client.get(reverse('content:video_list'), HTTP_HOST='testclub.ilovevoley.es')
         self.assertEqual(self._titles(response), {'Actual'})
 
+    def test_video_list_no_incrusta_el_reproductor_hasta_pulsar(self):
+        """Cada iframe de YouTube descarga ~5 MB al abrir la lista (#713)."""
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('content:video_list'), HTTP_HOST='testclub.ilovevoley.es')
+        self.assertContains(response, 'data-embed="https://www.youtube-nocookie.com/embed/a?')
+        self.assertNotContains(response, '<iframe')
+
     def test_video_list_filtra_temporada_pasada(self):
         self.client.force_login(self.user)
         response = self.client.get(
@@ -542,6 +549,18 @@ class GalleryQueryOptimizationTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(_count_script(response.content, 'js/lightbox'), 1)
+
+    def test_lightbox_dialog_precedes_the_script_that_binds_it(self):
+        """Con el <dialog> después, cerrar y navegar se quedan sin enlazar y sin dar error (#714)."""
+        import uuid
+        group_id = uuid.uuid4()
+        self._img(self.org, title='ag-1', album_group_id=group_id, album_name='Entreno')
+        self.client.force_login(self.user)
+        html = self.client.get(
+            reverse('content:album_group_images', args=[group_id]),
+            HTTP_HOST='testclub.ilovevoley.es',
+        ).content.decode()
+        self.assertLess(html.index('<dialog id="image-lightbox"'), html.index('new ImageLightbox('))
 
 
 class CoerceSetNumberTest(TestCase):

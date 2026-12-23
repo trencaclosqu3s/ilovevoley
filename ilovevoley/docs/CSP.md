@@ -10,8 +10,8 @@ La CSP se emite en modo **enforce** (`Content-Security-Policy`), no en
 ```python
 SECURE_CSP = {
     'default-src': [CSP.SELF],
-    'script-src': [CSP.SELF, CSP.NONCE, 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com'],
-    'style-src':  [CSP.SELF, CSP.NONCE, 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com'],
+    'script-src': [CSP.SELF, CSP.NONCE, 'https://cdnjs.cloudflare.com'],
+    'style-src':  [CSP.SELF, CSP.NONCE, 'https://cdnjs.cloudflare.com'],
     'img-src':    [CSP.SELF, 'data:', 'blob:', 'https://*.googleusercontent.com', 'https://img.youtube.com', 'https://i.ytimg.com'],
     'font-src':   [CSP.SELF, 'data:'],
     'frame-src':  [CSP.SELF, 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
@@ -77,9 +77,9 @@ declaradas se exponen en `window`), por lo que `data-call` las encuentra.
    rutas que empiezan por `settings.ADMIN_URL`. Está acotada a usuarios de staff.
 2. **Emails**: las plantillas de `*/templates/emails/` no se sirven como
    página; su HTML no pasa por esta CSP.
-3. **CDNs** `cdn.jsdelivr.net` (Notyf) y `cdnjs.cloudflare.com` (Cropper.js)
-   siguen permitidos en `script-src`/`style-src`. Pendiente valorar
-   self-hosting para poder retirarlos.
+3. **CDN** `cdnjs.cloudflare.com` (Cropper.js) sigue permitido en
+   `script-src`/`style-src`. Pendiente valorar self-hosting para poder
+   retirarlo.
 4. **Panel del admin de `django_celery_beat`** comparte la política relajada
    del admin por estar bajo la misma URL.
 5. **Login Social (`form-action`)**: `https://accounts.google.com` está
@@ -90,8 +90,8 @@ declaradas se exponen en `window`), por lo que `data-call` las encuentra.
 
 - [ ] Endpoint de reportes CSP (`report-to`/`report-uri`) + colector para
       detectar violaciones en producción antes de futuros endurecimientos.
-- [ ] Self-hosting de Notyf y Cropper.js para eliminar orígenes CDN.
-- [ ] Evaluar `'strict-dynamic'` una vez eliminados los CDN.
+- [ ] Self-hosting de Cropper.js para eliminar el último origen CDN.
+- [ ] Evaluar `'strict-dynamic'` una vez eliminado el CDN.
 
 ## Verificación
 

@@ -95,7 +95,7 @@
                         <!-- Partido / Liga -->
                         <td class="px-4 py-3 whitespace-nowrap">
                             <div class="text-sm font-semibold text-ink">
-                                <a href="{% url 'competitions:match_detail' log.match_id %}" class="hover:underline text-csj-purple dark:text-purple-400">
+                                <a href="{% url 'competitions:match_detail' log.match_id %}" class="hover:underline text-brand-text">
                                     {{ log.match.home_team_display }} vs {{ log.match.away_team_display }}
                                 </a>
                             </div>
@@ -145,7 +145,7 @@
                                 <div class="text-xs text-red-600 dark:text-red-400 line-through">
                                     {{ log.old_value|default:empty_label }}
                                 </div>
-                                <div class="text-xs text-green-600 dark:text-green-400 font-medium">
+                                <div class="text-xs text-green-800 dark:text-green-400 font-medium">
                                     {{ log.new_value|default:empty_label }}
                                 </div>
                             </div>
@@ -155,7 +155,7 @@
                         <td class="px-4 py-3 whitespace-nowrap text-xs text-muted">
                             <div>{% blocktrans with detected=log.detected_at|date:"d/m/Y H:i" %}Detectado: {{ detected }}{% endblocktrans %}</div>
                             {% if log.notified %}
-                            <div class="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+                            <div class="text-emerald-800 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
                                 <span>{% icon 'check' %} {% trans "Alerta enviada" %}</span>
                                 <span>({{ log.notified_at|date:"d/m H:i" }})</span>
                             </div>
@@ -173,7 +173,7 @@
                                 <button data-call="markAsReviewed" data-call-this
                                         data-log-id="{{ log.id }}"
                                         data-url="{% url 'competitions:ajax_mark_change_reviewed' log.id %}"
-                                        class="px-2.5 py-1.5 bg-tint hover:bg-csj-purple hover:text-white dark:hover:bg-csj-purple text-ink rounded font-medium transition cursor-pointer shadow-sm">
+                                        class="px-2.5 py-1.5 bg-tint hover:bg-csj-purple-dark hover:text-white dark:hover:bg-csj-purple text-ink rounded font-medium transition cursor-pointer shadow-sm">
                                     {% trans "Marcar revisado" %}
                                 </button>
                                 {% endif %}

@@ -23,7 +23,7 @@
     function venueLink(url) {
         if (!url) return '';
         return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" ' +
-            'class="inline-flex items-center text-sm font-semibold text-csj-purple dark:text-csj-yellow hover:underline">' +
+            'class="inline-flex items-center text-sm font-semibold text-brand-text hover:underline">' +
             'Cómo llegar</a>';
     }
 
@@ -34,7 +34,7 @@
                 '<span class="text-xs text-gray-500 dark:text-gray-400">' + (match.is_home ? 'Local' : 'Visitante') + '</span>' : '';
             return '<li class="border-t border-gray-200 dark:border-gray-700 pt-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                    '<span class="text-sm font-semibold text-csj-purple dark:text-csj-yellow">' + when + '</span>' +
+                    '<span class="text-sm font-semibold text-brand-text">' + when + '</span>' +
                     side +
                 '</div>' +
                 '<p class="text-gray-800 dark:text-gray-200">' + escapeHtml(match.home_name) + ' vs ' + escapeHtml(match.away_name) + '</p>' +

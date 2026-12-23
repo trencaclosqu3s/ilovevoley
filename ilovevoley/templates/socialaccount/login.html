@@ -9,7 +9,7 @@
         <!-- Logo del club -->
         <div class="text-center mb-6">
             {% include 'includes/tenant_logo.html' %}
-            <h2 class="text-2xl sm:text-3xl font-bold text-ink">{% trans "Iniciar Sesión con Google" %}</h2>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink">{% trans "Iniciar Sesión con Google" %}</h1>
             <p class="mt-2 text-sm text-muted">
                 {% trans "Vas a acceder usando tu cuenta de Google para ver los vídeos del equipo." %}
             </p>
@@ -36,7 +36,7 @@
         </div>
 
         <div class="mt-6 pt-4 border-t border-line text-center">
-            <a href="{% url 'account_login' %}" class="text-csj-purple hover:text-csj-purple-dark text-sm font-medium transition">
+            <a href="{% url 'account_login' %}" class="text-brand-text hover:underline text-sm font-medium transition">
                 {% trans "← Volver a opciones de login" %}
             </a>
         </div>

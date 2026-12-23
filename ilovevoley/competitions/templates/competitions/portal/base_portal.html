@@ -18,7 +18,7 @@
 {% block content %}
 <div class="space-y-6">
     <!-- Navegación del portal -->
-    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 -mx-1 px-1" role="tablist" aria-label="{% trans 'Secciones de competición' %}">
+    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 -mx-1 px-1" aria-label="{% trans 'Secciones de competición' %}">
         <a href="{% url 'portal:index' %}"
            class="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold touch-manipulation transition {% if request.resolver_match.url_name == 'index' %}bg-csj-purple-dark text-white{% else %}bg-surface text-ink hover:bg-tint border border-line{% endif %}">
             {% icon 'trophy' %} {% trans "Competición" %}

@@ -146,7 +146,7 @@ Rechaza tres mundos de forma explícita: la web federativa (tablas grises densas
 
 Un solo color, el del club, desplegado en tinta, velo, línea y papel sobre neutros stone cálidos.
 
-Los tokens se declaran en `:root` de `ilovevoley/templates/base.html` a partir de `--brand` (= `Organization.primary_color`) y `--brand-dark` (= `Organization.secondary_color`); Tailwind los expone en `tailwind.config.js` (`bg-page`, `bg-surface`, `bg-tint`, `border-line`, `text-ink`, `text-muted`, `text-brand-text`, `bg-csj-purple-dark`, `accent`). Los valores de abajo son los del club por defecto.
+Los tokens se declaran en `:root` de `ilovevoley/templates/includes/theme_tokens.html` (lo incluyen `base.html` y `base_auth.html`) a partir de `--brand` (= `Organization.primary_color`) y `--brand-dark` (= `Organization.secondary_color`); Tailwind los expone en `tailwind.config.js` (`bg-page`, `bg-surface`, `bg-tint`, `border-line`, `text-ink`, `text-muted`, `text-brand-text`, `bg-csj-purple-dark`, `accent`). Los valores de abajo son los del club por defecto.
 
 ### Primary
 - **Color del club** (`--brand`, por defecto `#01696f`): el primario del tenant tal cual. Logo (`--logo`), `theme-color` del manifest, gradientes de cabecera (`brand-gradient-from`). Rara vez como relleno de texto: su contraste sobre blanco depende del club.
@@ -169,7 +169,7 @@ Los tokens se declaran en `:root` de `ilovevoley/templates/base.html` a partir d
 
 **La Regla de la Tinta.** Texto blanco va siempre sobre `--brand-solid`, nunca sobre `--brand` crudo: el club puede ser amarillo.
 
-**La Regla del Semáforo Aparte.** Éxito, error y aviso usan las familias green/red/yellow de Tailwind (`bg-green-100 text-green-800 border-green-300`…), nunca el color del club, para que un club rojo no convierta todo en error.
+**La Regla del Semáforo Aparte.** Éxito, error y aviso usan las familias green/red/yellow de Tailwind (`bg-green-100 text-green-800 border-green-300`…), nunca el color del club, para que un club rojo no convierta todo en error. Con texto blanco encima, tono 700 o más oscuro en verde, naranja y amarillo, y 600 en rojo; como texto en claro, 800 (700 en rojo).
 
 ## Typography
 
@@ -193,7 +193,7 @@ Los tokens se declaran en `:root` de `ilovevoley/templates/base.html` a partir d
 
 Móvil primero. Contenedor `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`, con `py-4 sm:py-6 lg:py-8`. En `lg` aparece una barra lateral de 320 px (`lg:w-80`, `sticky top-24`) con «Este finde» y la galería del club; en móvil desaparece. Formularios y páginas de lectura se estrechan con `max-w-2xl` / `max-w-md`.
 
-Cabecera `sticky top-0 h-16` con fondo papel al 85 % y `backdrop-blur-md`. En móvil, con sesión iniciada, la navegación principal pasa a una barra inferior flotante y el `body` reserva `pb-24`.
+Cabecera `sticky top-0 h-16` con fondo papel al 85 % y `backdrop-blur-md`. Con sesión iniciada, por debajo de `lg` (de `xl` si la cuenta ve más iconos: gestión, administración o varios clubes) la navegación principal pasa a una barra inferior flotante y el `body` reserva `pb-24`. Lo que dependa de ese corte usa la variante `nav:` de `tailwind.config.js`, no `md:`.
 
 Ritmo de 4 px de Tailwind: `gap-2`/`gap-3`/`gap-4` dentro de componentes, `p-4 sm:p-6` dentro de tarjetas, `gap-6`/`mb-6` entre bloques. Breakpoints de Tailwind por defecto (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
 
@@ -227,7 +227,7 @@ Blandos y táctiles, siempre con objetivo cómodo para el pulgar.
 - `touch-manipulation` en todo lo pulsable.
 
 ### Chips
-- **Style:** píldora `inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium`; sobre cabeceras de marca, `bg-white/20 text-white`; sobre superficie, `bg-tint text-brand-text`. Contadores: `bg-surface text-brand-text font-bold px-1.5`.
+- **Style:** píldora `inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium`; sobre cabeceras de marca, `bg-black/20 text-white` (aclarar el fondo con blanco baja de 4,5:1 en clubes claros); sobre superficie, `bg-tint text-brand-text`. Contadores: `bg-surface text-brand-text font-bold px-1.5`.
 - **Segmentado:** contenedor `rounded-full bg-tint p-1` con opciones píldora dentro.
 - **State:** el estado activo de filtros y pestañas es velo + texto de marca en negrita; el inactivo, `text-muted` sin fondo.
 
@@ -257,7 +257,7 @@ Línea de 3 px fija arriba en `--brand-solid` que avanza de 5 % a 92 % en 8 s si
 ## Do's and Don'ts
 
 ### Do:
-- **Do** derivar cualquier color nuevo de `--brand` / `--brand-dark` con `color-mix(in oklab, …)` y exponerlo como token en `base.html` + `tailwind.config.js`, con su par en `.dark`.
+- **Do** derivar cualquier color nuevo de `--brand` / `--brand-dark` con `color-mix(in oklab, …)` y exponerlo como token en `includes/theme_tokens.html` + `tailwind.config.js`, con su par en `.dark`.
 - **Do** poner texto blanco solo sobre `bg-csj-purple-dark` (`--brand-solid`).
 - **Do** usar `bg-surface border border-line rounded-[20px]` o `rounded-3xl` para cualquier contenedor nuevo.
 - **Do** usar botones píldora con objetivos ≥ 44 px y `touch-manipulation`.
