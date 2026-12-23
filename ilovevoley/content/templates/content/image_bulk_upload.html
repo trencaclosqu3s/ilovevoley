@@ -19,8 +19,8 @@
                         {% endif %}
                     </p>
                 </div>
-                <a href="{% url 'content:image_upload' %}" class="text-brand-text hover:opacity-80">
-                    <i class="fas fa-image mr-2"></i>{% trans "Subida Individual" %}
+                <a href="{% url 'content:image_upload' %}" class="inline-flex items-center text-brand-text hover:opacity-80">
+                    {% icon 'image' 'mr-2' %}{% trans "Subida Individual" %}
                 </a>
             </div>
 
@@ -28,7 +28,7 @@
             {% if existing_album %}
             <div class="mt-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
                 <div class="flex items-center">
-                    <i class="fas fa-info-circle text-blue-600 dark:text-blue-400 mr-3"></i>
+                    {% icon 'info' 'text-blue-600 dark:text-blue-400 mr-3' %}
                     <div>
                         <p class="text-sm font-medium text-blue-900 dark:text-blue-200">
                             {% trans "Agregando imágenes a álbum existente" %}
@@ -64,7 +64,7 @@
                 {% else %}
                 <div id="drop-zone" class="border-2 border-dashed border-line rounded-3xl p-8 text-center hover:border-accent transition-colors duration-200 cursor-pointer">
                     <div id="drop-zone-content">
-                        <i class="fas fa-cloud-upload-alt text-muted text-4xl mb-4"></i>
+                        {% icon 'upload' 'text-muted text-4xl mb-4' %}
                         <p class="text-muted mb-2">{% trans "Arrastra tus imágenes aquí o haz clic para seleccionar" %}</p>
                         <p class="text-sm text-muted">{% trans "Formatos: JPG, PNG, WebP, HEIC • Compresión automática (máx. 10MB por imagen)" %}</p>
                         <p class="text-sm text-muted mt-1">{% trans "Puedes seleccionar hasta 20 imágenes a la vez" %}</p>
@@ -85,14 +85,14 @@
                             <span id="images-count">0</span> {% trans "imagen(es) seleccionada(s)" %}
                         </h3>
                         <button type="button" data-call="clearAllImages" class="text-red-500 dark:text-red-400 hover:text-red-700 text-sm">
-                            <i class="fas fa-times mr-1"></i>{% trans "Limpiar todo" %}
+                            {% icon 'x' 'mr-1' %}{% trans "Limpiar todo" %}
                         </button>
                     </div>
                     <div id="images-grid" class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
                         <!-- Las previews se insertarán aquí dinámicamente -->
                     </div>
                     <div id="processing-indicator" class="hidden mt-2 text-center text-sm text-muted">
-                        <i class="fas fa-spinner fa-spin mr-2"></i>{% trans "Procesando imágenes..." %}
+                        {% icon 'spinner' 'animate-spin mr-2' %}{% trans "Procesando imágenes..." %}
                     </div>
                 </div>
                 {% endif %}
@@ -101,7 +101,7 @@
             <!-- Datos Compartidos -->
             <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
                 <h3 class="text-sm font-semibold text-blue-900 dark:text-blue-200 mb-3">
-                    <i class="fas fa-share-alt mr-2"></i>{% trans "Datos Compartidos (aplicados a todas las imágenes)" %}
+                    {% trans "Datos Compartidos (aplicados a todas las imágenes)" %}
                 </h3>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -243,7 +243,7 @@
             <div id="individual-data" class="hidden">
                 <div class="bg-tint border border-line rounded-lg p-4 mb-6">
                     <h3 class="text-sm font-semibold text-ink mb-3">
-                        <i class="fas fa-edit mr-2"></i>{% trans "Datos Individuales (opcional)" %}
+                        {% trans "Datos Individuales (opcional)" %}
                     </h3>
                     <p class="text-xs text-muted mb-4">
                         {% blocktrans trimmed %}Puedes personalizar el título y descripción de cada imagen. Si no lo haces, se usará el nombre del archivo.{% endblocktrans %}
@@ -399,7 +399,7 @@ function handleFiles(files) {
 }
 
 function createOptimizedPreview(file, maxSize = isMobile ? 200 : 300) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         const img = new Image();
@@ -430,6 +430,8 @@ function createOptimizedPreview(file, maxSize = isMobile ? 200 : 300) {
             resolve(dataUrl);
         };
         
+        // HEIC es válido para subir, pero la mayoría de navegadores no lo decodifican.
+        img.onerror = () => reject(new Error('Sin vista previa'));
         img.src = URL.createObjectURL(file);
     });
 }
@@ -450,7 +452,7 @@ async function displayPreviewsOptimized() {
         remainingDiv.className = 'relative group flex items-center justify-center bg-tint rounded-lg';
         remainingDiv.innerHTML = `
             <div class="text-center">
-                <i class="fas fa-images text-muted text-2xl mb-2"></i>
+                {% icon 'image' 'text-muted text-2xl mb-2' %}
                 <p class="text-xs text-muted">+${selectedFiles.length - maxPreviews} {% trans "más" as js_msg %}{{ js_msg|escapejs }}</p>
             </div>
         `;
@@ -467,7 +469,7 @@ async function displayPreviewsOptimized() {
         previewDiv.className = 'relative group';
         previewDiv.innerHTML = `
             <div class="aspect-square rounded-lg overflow-hidden bg-tint flex items-center justify-center">
-                <i class="fas fa-spinner fa-spin text-muted"></i>
+                {% icon 'spinner' 'animate-spin text-muted' %}
             </div>
             <p class="text-xs text-muted mt-1 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
         `;
@@ -490,18 +492,17 @@ async function displayPreviewsOptimized() {
                         <button type="button" 
                                 data-call="removeImage" data-call-args="[${index}]"
                                 class="opacity-0 group-hover:opacity-100 bg-red-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-red-700 transition-all">
-                            <i class="fas fa-trash mr-1"></i>{% trans "Eliminar" as js_msg %}{{ js_msg|escapejs }}
+                            {% icon 'x' 'mr-1' %}{% trans "Eliminar" as js_msg %}{{ js_msg|escapejs }}
                         </button>
                     </div>
                     <p class="text-xs text-muted mt-1 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
                 `;
-            } catch (error) {
-                console.error('Error procesando preview:', error);
+            } catch {
                 previewDiv.innerHTML = `
                     <div class="aspect-square rounded-lg overflow-hidden bg-tint flex items-center justify-center">
-                        <i class="fas fa-exclamation-triangle text-red-400"></i>
+                        {% icon 'image' 'text-muted text-2xl' %}
                     </div>
-                    <p class="text-xs text-red-600 dark:text-red-400 mt-1 truncate" title="${escapeHtml(file.name)}">{% trans "Error" as js_msg %}{{ js_msg|escapejs }}</p>
+                    <p class="text-xs text-muted mt-1 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
                 `;
             }
         }, i * 50); // Delay de 50ms entre cada imagen para no bloquear la UI
@@ -604,7 +605,7 @@ function createIndividualFieldsOptimized() {
         const infoDiv = document.createElement('div');
         infoDiv.className = 'text-center text-sm text-muted py-2';
         infoDiv.innerHTML = `
-            <i class="fas fa-info-circle mr-1"></i>
+            {% icon 'info' 'mr-1' %}
             {% trans "Los títulos y descripciones de las" as js_msg %}{{ js_msg|escapejs }} ${selectedFiles.length - maxFields} {% trans "imágenes restantes se generarán automáticamente." as js_msg %}{{ js_msg|escapejs }}
         `;
         individualFields.appendChild(infoDiv);
@@ -760,7 +761,7 @@ document.getElementById('bulk-upload-form').addEventListener('submit', (e) => {
     
     // Mostrar indicador de carga
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>{% trans "Subiendo..." as js_msg %}{{ js_msg|escapejs }}';
+    submitBtn.innerHTML = '{% icon 'spinner' 'animate-spin mr-2' %}{% trans "Subiendo..." as js_msg %}{{ js_msg|escapejs }}';
 });
 
 // Limpiar URLs de objetos cuando se cierre la página
@@ -828,16 +829,6 @@ img {
 /* Mejorar rendimiento de scroll */
 .overflow-hidden {
     contain: layout style paint;
-}
-
-/* Optimizar animaciones */
-.fa-spinner {
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
 }
 
 /* Reducir repaints */

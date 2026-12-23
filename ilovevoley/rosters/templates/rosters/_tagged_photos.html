@@ -9,14 +9,14 @@ Parámetros:
 {% endcomment %}
 {% if tagged_images_count %}
 <div class="bg-surface rounded-[20px] border border-line p-6 mb-6">
-    <div class="flex justify-between items-center mb-4">
+    <div class="flex justify-between items-center gap-4 mb-4">
         <div class="border-l-4 border-csj-purple pl-4">
             <h2 class="text-xl font-bold text-ink">{% trans "Fotos" %}</h2>
             <p class="text-sm text-muted">{% trans "Imágenes donde aparece" %} {{ person.full_name }}</p>
         </div>
         <a href="{% url 'content:image_gallery_individual' %}?person={{ person.id }}&season=&show_all=1"
            class="text-sm text-brand-text hover:text-purple-700 whitespace-nowrap">
-            {% trans "Ver todas" %} <i class="fas fa-arrow-right ml-1"></i>
+            {% trans "Ver todas" %} {% icon 'arrow-right' 'ml-1' %}
         </a>
     </div>
 

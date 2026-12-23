@@ -15,17 +15,17 @@
                 </h1>
                 <div class="flex flex-col space-y-1 sm:space-y-0 sm:flex-row sm:items-center text-muted sm:space-x-3 lg:space-x-4">
                     <div class="flex items-center min-w-0">
-                        <i class="fas fa-calendar-alt mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0"></i>
+                        {% icon 'calendar' 'mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0' %}
                         <span class="text-xs sm:text-sm lg:text-base truncate">{{ match.match_date|date:"d/m/Y H:i" }}</span>
                     </div>
                     {% if match.venue %}
                         <div class="flex items-center min-w-0">
-                            <i class="fas fa-map-marker-alt mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0"></i>
+                            {% icon 'map-pin' 'mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0' %}
                             <span class="text-xs sm:text-sm lg:text-base truncate">{{ match.venue }}</span>
                         </div>
                     {% endif %}
                     <div class="flex items-center min-w-0">
-                        <i class="fas fa-trophy mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0"></i>
+                        {% icon 'trophy' 'mr-1 sm:mr-2 text-xs sm:text-sm flex-shrink-0' %}
                         <span class="text-xs sm:text-sm lg:text-base truncate">{{ match.league.name }}</span>
                     </div>
                 </div>
@@ -78,7 +78,7 @@
                 {% if is_tenant_manager %}
                     <a href="{% url 'content:image_tag_bulk' %}?match={{ match.id }}"
                        class="inline-flex items-center px-2.5 py-1 bg-tint text-ink rounded-full hover:opacity-80 transition-colors duration-200 text-xs">
-                        <i class="fas fa-user-tag mr-1"></i>{% trans "Etiquetar deportistas" %}
+                        {% icon 'tag' 'mr-1' %}{% trans "Etiquetar deportistas" %}
                     </a>
                 {% endif %}
 
@@ -99,7 +99,7 @@
                     </a>
                 </li>
                 <li class="flex-shrink-0">
-                    <i class="fas fa-chevron-right text-muted mx-1 sm:mx-2 text-xs"></i>
+                    {% icon 'chevron-right' 'text-muted mx-1 sm:mx-2 text-xs' %}
                 </li>
                 <li class="flex-shrink-0">
                     <a href="{% url 'competitions:match_detail' match.id %}" class="text-brand-text hover:text-purple-700 whitespace-nowrap">
@@ -107,7 +107,7 @@
                     </a>
                 </li>
                 <li class="flex-shrink-0">
-                    <i class="fas fa-chevron-right text-muted mx-1 sm:mx-2 text-xs"></i>
+                    {% icon 'chevron-right' 'text-muted mx-1 sm:mx-2 text-xs' %}
                 </li>
                 <li class="text-muted flex-shrink-0 whitespace-nowrap">{% trans "Imágenes" %}</li>
             </ol>
@@ -148,14 +148,14 @@
                         {% endif %}
                         
                         <div class="flex flex-col space-y-1 text-xs text-muted">
-                            <span class="truncate"><i class="fas fa-user mr-1"></i>{{ image.uploaded_by.username }}</span>
+                            <span class="truncate">{% icon 'user' 'mr-1' %}{{ image.uploaded_by.username }}</span>
                             <span>{{ image.upload_date|date:"d/m/Y" }}</span>
                         </div>
                         
                         <div class="mt-2">
                             <a href="{% url 'content:image_detail' image.id %}" 
                                class="text-brand-text hover:text-purple-700 text-xs sm:text-sm">
-                                {% trans "Ver detalles" %} <i class="fas fa-arrow-right ml-1"></i>
+                                {% trans "Ver detalles" %} {% icon 'arrow-right' 'ml-1' %}
                             </a>
                         </div>
                     </div>
@@ -189,12 +189,12 @@
         {% endif %}
     {% else %}
         <div class="text-center py-8 sm:py-12">
-            <i class="fas fa-images text-muted text-4xl sm:text-6xl mb-4"></i>
+            {% icon 'image' 'text-muted text-4xl sm:text-6xl mb-4' %}
             <h3 class="text-base sm:text-lg font-medium text-ink mb-2">{% trans "No hay imágenes de este partido" %}</h3>
             <p class="text-sm sm:text-base text-muted mb-4">{% trans "Sé el primero en subir imágenes de este partido." %}</p>
             <a href="{% url 'content:image_upload' %}?match={{ match.id }}" 
                class="bg-csj-purple-dark text-white px-3 py-1.5 rounded-full hover:opacity-90 transition-colors duration-200 text-sm">
-                <i class="fas fa-plus mr-1"></i>{% trans "Subir primera imagen" %}
+                {% icon 'plus' 'mr-1' %}{% trans "Subir primera imagen" %}
             </a>
         </div>
     {% endif %}

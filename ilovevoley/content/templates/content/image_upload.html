@@ -29,7 +29,7 @@
                 {% else %}
                 <div id="drop-zone" class="border-2 border-dashed border-line rounded-3xl p-8 text-center hover:border-accent transition-colors duration-200 cursor-pointer">
                     <div id="drop-zone-content">
-                        <i class="fas fa-cloud-upload-alt text-muted text-4xl mb-4"></i>
+                        {% icon 'upload' 'text-muted text-4xl mb-4' %}
                         <p class="text-muted mb-2">{% trans "Arrastra tu imagen aquí o haz clic para seleccionar" %}</p>
                         <p class="text-sm text-muted">{% trans "Formatos: JPG, PNG, WebP, HEIC • Compresión automática (máx. 10MB)" %}</p>
                     </div>
@@ -38,7 +38,7 @@
                         <img id="preview-img" src="" alt="{% trans "Preview" %}" class="max-w-full h-48 object-contain mx-auto rounded">
                         <p id="preview-filename" class="mt-2 text-sm text-muted"></p>
                         <button type="button" data-call="clearPreview" class="mt-2 text-red-500 dark:text-red-400 hover:text-red-700 text-sm">
-                            <i class="fas fa-times mr-1"></i>{% trans "Cambiar imagen" %}
+                            {% icon 'x' 'mr-1' %}{% trans "Cambiar imagen" %}
                         </button>
                     </div>
                 </div>
