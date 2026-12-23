@@ -283,7 +283,8 @@
 
 <script nonce="{{ csp_nonce }}">
 let selectedFiles = [];
-let previewCache = new Map(); // Cache para previews optimizados
+// Título y descripción escritos a mano, por archivo: quitar una foto regenera los campos.
+const drafts = new WeakMap();
 let isProcessing = false;
 
 // Elementos del DOM
@@ -551,7 +552,8 @@ function createIndividualFieldsOptimized() {
         fieldDiv.className = 'border border-line rounded-lg p-3';
         
         const contextTitle = getContextBaseTitle(index);
-        const defaultTitle = contextTitle || file.name.replace(/\.[^/.]+$/, '');
+        const draft = drafts.get(file) || {};
+        const title = draft.title ?? (contextTitle || file.name.replace(/\.[^/.]+$/, ''));
         
         fieldDiv.innerHTML = `
             <div class="flex items-start gap-3">
@@ -568,7 +570,8 @@ function createIndividualFieldsOptimized() {
                         </label>
                         <input type="text" 
                                name="title_${index}" 
-                               value="${escapeHtml(defaultTitle)}"
+                               value="${escapeHtml(title)}"
+                               ${draft.title === undefined ? '' : 'data-user-edited="true"'}
                                placeholder="{% trans "Título de la imagen" as js_msg %}{{ js_msg|escapejs }}"
                                class="w-full px-2 py-1 text-sm border border-line rounded focus:ring-1 focus:ring-accent focus:border-transparent">
                     </div>
@@ -578,6 +581,7 @@ function createIndividualFieldsOptimized() {
                         </label>
                         <input type="text" 
                                name="description_${index}" 
+                               value="${escapeHtml(draft.description || '')}"
                                placeholder="{% trans "Descripción breve" as js_msg %}{{ js_msg|escapejs }}"
                                class="w-full px-2 py-1 text-sm border border-line rounded focus:ring-1 focus:ring-accent focus:border-transparent">
                     </div>
@@ -624,7 +628,6 @@ function clearSelection() {
 
 function clearAllImages() {
     selectedFiles = [];
-    previewCache.clear();
     imagesInput.value = '';
     imagesPreview.classList.add('hidden');
     individualData.classList.add('hidden');
@@ -709,9 +712,11 @@ if (sharedTitleInput) {
 
 if (individualFields) {
     individualFields.addEventListener('input', function(e) {
-        if (e.target && e.target.name && e.target.name.startsWith('title_')) {
-            e.target.dataset.userEdited = 'true';
-        }
+        const [field, index] = e.target.name.split('_');
+        const file = selectedFiles[index];
+        if (!file) return;
+        drafts.set(file, { ...drafts.get(file), [field]: e.target.value });
+        if (field === 'title') e.target.dataset.userEdited = 'true';
     });
 }
 
@@ -759,10 +764,6 @@ document.getElementById('bulk-upload-form').addEventListener('submit', (e) => {
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>{% trans "Subiendo..." as js_msg %}{{ js_msg|escapejs }}';
 });
 
-// Limpiar URLs de objetos cuando se cierre la página
-window.addEventListener('beforeunload', () => {
-    previewCache.clear();
-});
 </script>
 
 <style nonce="{{ csp_nonce }}">
