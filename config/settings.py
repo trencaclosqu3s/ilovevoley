@@ -212,13 +212,11 @@ SECURE_CSP = {
     'script-src': [
         CSP.SELF,
         CSP.NONCE,
-        'https://cdn.jsdelivr.net',
         'https://cdnjs.cloudflare.com',
     ],
     'style-src': [
         CSP.SELF,
         CSP.NONCE,
-        'https://cdn.jsdelivr.net',
         'https://cdnjs.cloudflare.com',
     ],
     'img-src': [

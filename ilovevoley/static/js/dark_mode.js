@@ -1,6 +1,9 @@
 // Dark Mode Toggle Handler
 (function() {
     'use strict';
+
+    // Textos traducidos desde la plantilla (base.html)
+    const texts = document.currentScript.dataset;
     
     // Obtener tema actual
     function getTheme() {
@@ -34,14 +37,14 @@
             if (darkIconsDesktop) darkIconsDesktop.classList.add('hidden');
             if (lightIconsMobile) lightIconsMobile.classList.remove('hidden');
             if (darkIconsMobile) darkIconsMobile.classList.add('hidden');
-            if (themeLabelMobile) themeLabelMobile.textContent = 'Claro';
+            if (themeLabelMobile) themeLabelMobile.textContent = texts.light;
         } else {
             // Mostrar icono de luna (para cambiar a dark)
             if (lightIconsDesktop) lightIconsDesktop.classList.add('hidden');
             if (darkIconsDesktop) darkIconsDesktop.classList.remove('hidden');
             if (lightIconsMobile) lightIconsMobile.classList.add('hidden');
             if (darkIconsMobile) darkIconsMobile.classList.remove('hidden');
-            if (themeLabelMobile) themeLabelMobile.textContent = 'Oscuro';
+            if (themeLabelMobile) themeLabelMobile.textContent = texts.dark;
         }
     }
     
@@ -53,7 +56,7 @@
         
         // Mostrar notificación
         if (window.showToast) {
-            const message = newTheme === 'dark' ? '🌙 Modo oscuro activado' : '☀️ Modo claro activado';
+            const message = newTheme === 'dark' ? texts.darkOn : texts.lightOn;
             window.showToast('info', message);
         }
     }

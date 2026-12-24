@@ -38,7 +38,7 @@
                         <h2 class="text-lg sm:text-xl font-bold text-ink">{{ selected_league.name }}</h2>
                         <div class="flex flex-wrap gap-1 mt-1">
                             {% for category in selected_league.categories.all %}
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-csj-purple bg-opacity-20 text-csj-purple-dark">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-brand-text">
                                 {{ category.name }}
                             </span>
                             {% endfor %}

@@ -1,0 +1,48 @@
+{# Tokens de color del club (claro y oscuro) y tema activo. Los comparten base.html y base_auth.html. #}
+    <!-- Dark Mode Script - debe ejecutarse antes de renderizar -->
+    <script nonce="{{ csp_nonce }}">
+            // Script inline para evitar flash de contenido
+            (function () {
+                // Sin elección guardada, manda la preferencia del sistema.
+                const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+    </script>
+    <style nonce="{{ csp_nonce }}">
+      :root {
+        --brand: {{ tenant_color }};
+        --brand-rgb: {{ tenant_color_rgb }};
+        --brand-dark: {{ tenant_color_dark }};
+        --brand-dark-rgb: {{ tenant_color_dark_rgb }};
+        --brand-gradient-from: {{ tenant_gradient_from }};
+        --brand-gradient-from-rgb: {{ tenant_gradient_from_rgb }};
+        --brand-gradient-to: {{ tenant_gradient_to }};
+        --brand-gradient-to-rgb: {{ tenant_gradient_to_rgb }};
+        /* Tokens del rediseño: todo derivado del color del tenant, sin hex propios. */
+        --bg: color-mix(in oklab, var(--brand) 5%, #fbfaf9);
+        --surface: #ffffff;
+        --line: color-mix(in oklab, var(--brand) 14%, #e7e5e4);
+        --tint: color-mix(in oklab, var(--brand) 14%, white);
+        --brand-solid: color-mix(in oklab, var(--brand) 78%, black);
+        --accent: var(--brand-dark);
+        --brand-text: var(--brand-solid);
+        --logo: var(--brand);
+        --ink: #1c1917;
+        --muted: #57534e;
+      }
+      input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+      input::placeholder, textarea::placeholder { color: var(--muted); }
+      ::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+      .dark {
+        --bg: color-mix(in oklab, var(--brand) 7%, #0c0a09);
+        --surface: color-mix(in oklab, var(--brand) 6%, #1c1917);
+        --line: color-mix(in oklab, var(--brand) 20%, #292524);
+        --tint: color-mix(in oklab, var(--brand) 22%, #1c1917);
+        --brand-text: color-mix(in oklab, var(--brand) 45%, white);
+        --logo: var(--brand-text);
+        --ink: #fafaf9;
+        --muted: #a8a29e;
+      }
+    </style>

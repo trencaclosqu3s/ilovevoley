@@ -37,18 +37,26 @@
             awayEl.value = scores.length - homeWon;
         }
 
+        // Los inputs de cada fila solo dicen el equipo: el número de set lo da el grupo.
+        function numberRows() {
+            Array.prototype.forEach.call(rowsEl.children, function (row, i) {
+                row.setAttribute('aria-label', 'Set ' + (i + 1));
+            });
+        }
+
         function addRow(home, away) {
             if (rowsEl.children.length >= maxSets) return;
             var row = document.createElement('div');
             row.className = 'flex items-center justify-center gap-2';
+            row.setAttribute('role', 'group');
             row.innerHTML =
-                '<input type="number" min="0" max="99" inputmode="numeric" ' +
+                '<input type="number" min="0" max="99" inputmode="numeric" aria-labelledby="homeTeamLabel" ' +
                 'class="set-home w-16 px-2 py-1.5 border border-gray-300 dark:border-gray-600 ' +
                 'rounded-lg text-center dark:bg-gray-700 dark:text-gray-100 ' +
                 'focus:ring-2 focus:ring-accent focus:border-transparent" value="' +
                 (home === undefined || home === null ? '' : home) + '">' +
                 '<span class="text-gray-500 font-semibold">-</span>' +
-                '<input type="number" min="0" max="99" inputmode="numeric" ' +
+                '<input type="number" min="0" max="99" inputmode="numeric" aria-labelledby="awayTeamLabel" ' +
                 'class="set-away w-16 px-2 py-1.5 border border-gray-300 dark:border-gray-600 ' +
                 'rounded-lg text-center dark:bg-gray-700 dark:text-gray-100 ' +
                 'focus:ring-2 focus:ring-accent focus:border-transparent" value="' +
@@ -57,10 +65,12 @@
                 'aria-label="Quitar set">&times;</button>';
             row.querySelector('.set-remove').addEventListener('click', function () {
                 row.remove();
+                numberRows();
                 update();
             });
             someInputs(row, update);
             rowsEl.appendChild(row);
+            numberRows();
             update();
         }
 

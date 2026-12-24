@@ -151,7 +151,8 @@ class ImageUploadForm(forms.ModelForm):
         fields = ['image', 'title', 'description', 'image_type', 'categories', 'tags', 'match', 'set_number', 'season']
         widgets = {
             'image': forms.FileInput(attrs={
-                'class': 'hidden',
+                # sr-only y no hidden: es el control que recibe el foco del teclado.
+                'class': 'sr-only peer',
                 'id': 'image-input',
                 'accept': 'image/jpeg,image/jpg,image/png,image/webp,image/heic,image/heif',
                 'multiple': False

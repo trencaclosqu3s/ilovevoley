@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from ilovevoley.competitions.models import Match
-from ilovevoley.core.mixins import get_club_team_filter, get_club_team_name_filter
+from ilovevoley.core.mixins import get_club_team_filter, get_club_team_name_filter, is_tenant_team
 from ilovevoley.core.models import Category, Organization
 from ilovevoley.teams.models import Club, Team
 
@@ -43,6 +43,22 @@ class HybridClubFilterTest(TestCase):
         Match.objects.create(
             league=None, home_team=team, match_date=timezone.now(), home_team_text=text,
         )
+
+    def test_is_tenant_team_highlights_only_own_club(self):
+        """Evita resaltar a otro club, o dejar sin resaltar al propio (#712)."""
+        sin_nombres = Organization(slug='sin-nombres', name='Sin nombres', club=self.other_club)
+        casos = [
+            ('club propio con otro nombre', self.fk_team, self.org, True),
+            ('sin club, casa por nombre', self.string_team, self.org, True),
+            ('otro club con nombre parecido', self.foreign_name_team, self.org, False),
+            ('texto libre en minúsculas', 'Cv Sant Josep Femení', self.org, True),
+            ('sin equipo', None, self.org, False),
+            ('tenant sin nombres propios', self.string_team, sin_nombres, False),
+            ('dominio raíz', self.fk_team, None, False),
+        ]
+        for caso, team, tenant, esperado in casos:
+            with self.subTest(caso):
+                self.assertIs(is_tenant_team(team, tenant), esperado)
 
     def test_match_filter_includes_team_by_club_fk(self):
         self._matches_with(self.fk_team)
